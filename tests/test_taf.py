@@ -30,8 +30,19 @@ def test_becmg_termine_devient_la_base():
 def test_groupe_actif_dans_la_fenetre_mais_pas_a_l_heure():
     eta = dt.datetime(2026, 12, 7, 10, 30, tzinfo=UTC)  # PROB30 finit à 10Z : dans ETA-1h
     res = T.at(T.parse(LFLP, REF), eta, 60)
-    assert etat(res, 0) == "actif dans la fenêtre ±60 min"
-    assert res["retenu"]["ceiling_ft"] == 300  # le pire des groupes actifs est retenu (règle 9)
+    assert etat(res, 0) == "pas actif à l'heure prévue ; recoupe la fenêtre ±60 min sur 30 min"
+    assert res["retenu"]["ceiling_ft"] == 300  # lecture prudente (règle 9)
+    assert res["a_eta"]["ceiling_ft"] == 800   # mais pas la condition annoncée à l'heure exacte
+
+
+def test_audit2_lfpo_tempo_hors_eta_separe_de_la_lecture_prudente():
+    """Audit 2, 2.5 : PROB40 TEMPO 0704/0709 n'est pas actif à 09h30Z ; il recoupe la fenêtre sur 30 min."""
+    eta = dt.datetime(2026, 12, 7, 9, 30, tzinfo=UTC)
+    res = T.at(T.parse(LFPO, REF), eta, 60)
+    g = next(x for x in res["groupes"] if x["type"] == "PROB TEMPO" and x["prob"] == 40 and x["debut"].day == 7)
+    assert g["actif_eta"] is False and g["recouvrement_min"] == 30
+    assert res["a_eta"]["ceiling_ft"] == 900                 # BECMG BKN009 en vigueur : rien de pire à 09h30Z
+    assert res["retenu"]["ceiling_ft"] == 200 and g in res["fenetre_seule"]
 
 
 def test_prob_tempo_et_vv_decodes():

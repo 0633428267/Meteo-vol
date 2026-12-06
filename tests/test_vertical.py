@@ -31,3 +31,16 @@ def test_surface_proche_donne_une_valeur_marquee():
 
 def test_sans_reference_pas_d_estimation():
     assert V.estimate(10000)["valeur"] is None
+
+
+def test_audit2_plage_nommee_scenarios_pas_intervalle():
+    r = V.estimate(10000, ref={"alt_ft": 6562, "t_c": 3.0, "source": "bulletin MétéoSuisse", "nature": "altitude"})
+    assert r["niveau"] == "B" and "scénarios de sensibilité" in r["plage"] and "pas un intervalle" in r["plage"]
+    assert "enveloppe" not in r["methode"]
+
+
+def test_audit2_altitude_metno_est_le_terrain_pas_un_niveau():
+    """met.no à 1 956 m : altitude du terrain ; même déclarée « altitude », la référence reste de surface."""
+    r = V.estimate(10000, ref={"alt_ft": 6417, "t_c": 3.2, "source": "met.no Locationforecast Courchevel",
+                               "nature": "altitude"})
+    assert r["niveau"] == "C" and r["valeur"] is None

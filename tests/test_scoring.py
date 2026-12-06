@@ -67,3 +67,55 @@ def test_seul_le_taf_couvrant_l_heure_de_passage_compte():
     t = S.first_covering_taf(dt.datetime(2026, 12, 6, 14, tzinfo=UTC), dt.datetime(2026, 12, 6, 15, tzinfo=UTC),
                              dt.datetime(2026, 12, 7, 0, tzinfo=UTC), dt.datetime(2026, 12, 7, 9, 40, tzinfo=UTC))
     assert t == dt.datetime(2026, 12, 7, 2, tzinfo=UTC)
+
+
+# ---------------------------------------------------------------- audit 2 (brief 20261206-2314)
+def test_audit2_croisiere_sur_preuve_de_surface_n_est_pas_favorable():
+    """2.1 / 2.7 : met.no à 1 956 m décrit la surface, pas l'air à 10 000 ft."""
+    st, why = S.phase_status({"phase": "Croisière 10 000 ft", "statut": "ok",
+                              "preuves": [{"source": "met.no Courchevel", "niveau": "surface", "couverture": "direct"}]})
+    assert st == S.NON_EVALUE and "surface" in why
+
+
+def test_audit2_transfert_regional_n_est_pas_une_preuve_directe():
+    """2.3 : le bulletin Suisse romande ne couvre pas la Tarentaise."""
+    st, why = S.phase_status({"phase": "Descente vers Courchevel", "statut": "ok",
+                              "preuves": [{"source": "bulletin MétéoSuisse", "niveau": "altitude",
+                                           "couverture": "transfert"}]})
+    assert st == S.NON_EVALUE and "transférées" in why
+
+
+def test_audit2_favorable_exige_une_preuve_et_ok_disparait():
+    assert S.phase_status({"phase": "Courchevel (météo)", "statut": "ok"})[0] == S.NON_EVALUE
+    st, _ = S.phase_status({"phase": "Courchevel (météo)", "statut": "ok",
+                            "preuves": [{"source": "met.no Courchevel", "niveau": "surface", "couverture": "direct"}]})
+    assert st == S.FAVORABLE and "ok" not in S.PHASE_STATUTS
+    st, _ = S.phase_status({"phase": "Croisière", "statut": "ok",
+                            "preuves": [{"source": "AROME", "niveau": "profil", "couverture": "direct"}]})
+    assert st == S.FAVORABLE
+
+
+def test_audit2_sommet_inconnu_n_est_pas_une_epaisseur():
+    """2.2 : OVC009 donne une base, pas un sommet."""
+    e = S.envelope([{"bas_ft": 1440, "haut_ft": None, "nom": "stratus"}], 538, 10000, "montée")
+    (l,) = e["couches"]
+    assert l["sommet_inconnu"] and "sommet inconnu" in l["tranche_txt"] and "1440-10000" not in l["tranche_txt"]
+
+
+def test_audit2_completude_reproductible():
+    """3.1 : le calcul publié redonne exactement le score."""
+    src = [{"nom": "a", "statut": "complet", "poids": 3}, {"nom": "b", "statut": "supersédé", "poids": 2},
+           {"nom": "c", "statut": "résumé seul", "poids": 1}, {"nom": "d", "statut": "non consulté", "poids": 3}]
+    rows, val, tot = S.completeness_detail(src)
+    assert round(100 * val / tot) == S.completeness(src)[0] == 47
+    assert [r["valeur"] for r in rows] == [1.0, 0.5, 0.25, 0.0]
+
+
+def test_audit2_validite_estimee_affiche_fenetre_et_borne_precoce():
+    """3.2 : une heure d'émission estimée n'est pas présentée comme certaine."""
+    now = dt.datetime(2026, 12, 6, 22, 14, tzinfo=UTC)
+    est = {"heure": dt.datetime(2026, 12, 7, 2, tzinfo=UTC), "motif": "nouveau TAF LFPN", "estime": True,
+           "marge_min": 60, "origine": S.CYCLE_TAF}
+    h, motif, _ = S.validity(now, [est, {"heure": dt.datetime(2026, 12, 7, 7, 30, tzinfo=UTC), "motif": "revalidation"}])
+    assert h == dt.datetime(2026, 12, 7, 1, tzinfo=UTC)
+    assert "ESTIMATION" in motif and "entre 01:00Z et 03:00Z" in motif and "non vérifié" in motif
