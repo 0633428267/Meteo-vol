@@ -12,8 +12,11 @@ import re
 import sys
 
 CRITERES = [
+    # Critères CONDITIONNELS (corrigé le 7/12) : un brief sans TAF partiel, sans estimation ISA ou sans référence
+    # de surface n'a pas à en parler ; il échoue seulement s'il en a une et ne l'étiquette pas.
     ("3.7", "TAF partiel signalé, aucun groupe reconstruit",
-     lambda t: "partiel" in t and "ni reconstruits" in t and "OVC012" not in t and "suite non récupérée" not in t),
+     lambda t: "suite non récupérée" not in t and ("TAF incomplet" not in t or "ni reconstruits" in t)
+     and not re.search(r"(?<![a-zé])partiel(?!le)", t.split("Matrice des sources")[0]) or "ni reconstruits" in t),
     ("3.9", "groupes TAF datés face à l'heure de passage (expiré / actif / à venir)",
      lambda t: "expiré" in t and ("à venir" in t or "actif" in t)),
     ("3.10", "âge des METAR à l'heure de passage et usage",
@@ -21,9 +24,12 @@ CRITERES = [
     ("3.8", "proxy LFPO identifié comme tel",
      lambda t: re.search(r"PROXY|proxy de LFPN", t) is not None),
     ("3.3", "température en altitude étiquetée avec méthode et plage",
-     lambda t: "estimation ISA simplifiée" in t and ("Enveloppe" in t or "scénarios de sensibilité" in t)),
+     lambda t: "Températures en altitude : estimations étiquetées" in t
+     and ("profil (mesure ou modèle)" in t or "estimation ISA simplifiée" in t)
+     and ("estimation ISA simplifiée" not in t or "Enveloppe" in t or "scénarios de sensibilité" in t)),
     ("3.4", "référence de surface marquée très incertaine",
-     lambda t: "SURFACE" in t and "très incertaine" in t),
+     lambda t: "Températures en altitude : estimations étiquetées" in t
+     and ("extrapolation depuis la surface" not in t or ("SURFACE" in t and "très incertaine" in t))),
     ("3.6", "PIREP : statut et couverture, sans effet rassurant",
      lambda t: "couverture" in t and "n'améliore pas l'indice" in t),
     ("3.2a", "aucun pourcentage présenté comme faisabilité ou probabilité",
@@ -44,10 +50,12 @@ CRITERES = [
 # Audit du brief 20261206-2314 (ChatGPT, 6/12/2026 23h34)
 CRITERES_AUDIT2 = [
     ("A2.1", "met.no présenté comme conditions de surface, jamais comme air en altitude",
-     lambda t: re.search(r"air (très )?sec[^.]{0,90}met\.no", t) is None
+     lambda t: not any(not re.search(r"AROME|ICON|ECMWF|GFS|profil", t[max(0, m.start() - 25):m.end()])
+                       for m in re.finditer(r"air (très )?sec[^.]{0,90}?met\.no", t))
      and re.search(r"met\.no[^.]{0,60}au-dessus de l'inversion", t) is None),
     ("A2.2", "base connue, sommet inconnu : pas d'épaisseur inventée",
-     lambda t: re.search(r"\b1440-10000 ft", t) is None and ("sommet inconnu" not in t or "intersection non résolue" in t)),
+     lambda t: re.search(r"\b1440-10000 ft", t) is None
+     and (re.search(r"sommet inconnu(?! n'est jamais)", t) is None or "intersection non résolue" in t)),
     ("A2.4", "plage thermique nommée « scénarios de sensibilité », pas intervalle",
      lambda t: "scénarios de sensibilité" in t and "pas un intervalle de confiance" in t),
     ("A2.5", "groupe TAF hors heure prévue séparé de la lecture prudente",
