@@ -53,3 +53,18 @@ def test_rejeu_2314_passe_les_criteres_de_l_audit_2(tmp_path):
     t = " ".join(acceptance.text_of(f).split())
     assert "déclassé : phase en altitude sans profil" in t          # croisière : met.no = surface
     assert "déclassé : preuves seulement transférées" in t           # descente : bulletin suisse hors Tarentaise
+
+
+FIX3 = os.path.join(os.path.dirname(__file__), "fixtures", "brief_reel_0019.json")
+
+
+def test_criteres_conditionnels_brief_sans_taf_partiel_ni_estimation_isa(tmp_path):
+    """Brief du 7/12 00h19 : TAF bruts complets, profils de niveau A. Les critères 3.7, 3.3 et 3.4 ne doivent
+    pas exiger de parler d'un TAF partiel ou d'une estimation ISA qui n'existent pas (correctif du 7/12)."""
+    now = dt.datetime(2026, 12, 6, 23, 19, tzinfo=dt.timezone.utc)
+    f, side = brief_pdf.build("", json.load(open(FIX3)), str(tmp_path), now)
+    for crit in (acceptance.CRITERES, acceptance.CRITERES_AUDIT2):
+        res = acceptance.check(f, crit)
+        assert all(ok for _, _, ok in res), [r for r in res if not r[2]]
+    t = " ".join(acceptance.text_of(f).split())
+    assert "profil (mesure ou modèle)" in t and side["verdict"] == "INDÉTERMINÉ"
