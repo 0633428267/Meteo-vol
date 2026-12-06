@@ -29,6 +29,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grid_align as GA  # noqa: E402
+
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 APP_ID = os.environ.get("METEOFRANCE_APPLICATION_ID", "").strip()
 if APP_ID.lower().startswith("basic "):
@@ -201,7 +204,7 @@ def fetch_model(name, previous):
             log["errors"].append(f"{name}: T ou HR isobare introuvable")
             continue
         for box in boxes:
-            cube, grid = {}, None
+            cube, grid, raw = {}, None, {}
             for key, ind in chosen.items():
                 tag = f"{name}/{kind}/{box}/{key}"
                 try:
@@ -213,24 +216,32 @@ def fetch_model(name, previous):
                 if res is None:
                     continue
                 lats, lons, hz, levs, arr = res
-                if grid is None:
-                    grid = (lats, lons, hz, levs)
-                elif arr.shape[0] != len(grid[2]) or arr.shape[2:] != (len(grid[0]), len(grid[1])):
-                    log["errors"].append(f"{tag}: grille différente, ignorée")
-                    continue
-                if kind == "profile" and len(levs) != len(grid[3]):
-                    log["errors"].append(f"{tag}: niveaux {levs} ≠ {grid[3]}, ignoré")
-                    continue
-                cube[key] = arr if kind == "profile" else arr[:, 0]
+                raw[key] = {"lats": lats, "lons": lons, "hz": hz, "levs": levs if kind == "profile" else None,
+                            "arr": arr}
                 save_log()
-            if not cube:
+            if not raw:
                 continue
+            # grille de référence : la température, sinon la première variable (correctif du 6/12)
+            ref_key = "t" if "t" in raw else ("t2m" if "t2m" in raw else next(iter(raw)))
+            ref = raw[ref_key]
+            for key, var in raw.items():
+                if key == ref_key:
+                    arr = var["arr"]
+                else:
+                    arr, note = GA.align(ref, var)
+                    if arr is None:
+                        log["errors"].append(f"{name}/{kind}/{box}/{key}: {note}, ignorée")
+                        continue
+                    if note:
+                        log.setdefault("notes", []).append(f"{name}/{kind}/{box}/{key}: {note}")
+                cube[key] = arr if kind == "profile" else arr[:, 0]
+            grid = (ref["lats"], ref["lons"], ref["hz"], ref["levs"])
             lats, lons, hz, levs = grid
             if "t" in cube and np.nanmean(cube["t"]) > 100:
                 cube["t"] -= 273.15
             if "t2m" in cube and np.nanmean(cube["t2m"]) > 100:
                 cube["t2m"] -= 273.15
-            if "z" in cube and np.nanmean(cube["z"]) > 20000:
+            if "z" in cube and np.nanmax(cube["z"]) > 6000:     # géopotentiel m²/s² -> m (700 hPa < 3 300 m)
                 cube["z"] /= 9.80665
             valid = np.array([(run_dt + h).strftime("%Y-%m-%dT%H:%MZ") for h in hz])
             s = stride
