@@ -1,0 +1,615 @@
+{
+ "demande_utc": "2026-12-06T23:17:00Z",
+ "revalidation_utc": "2026-12-07T07:30:00Z",
+ "vol": {
+  "fuseau": "Europe/Paris",
+  "gs_kt": 130,
+  "mode_montagne": true,
+  "point_focal": "LFLJ"
+ },
+ "route": {
+  "points": "LFPN,LFLP,LFLJ",
+  "escales": {},
+  "decollage": "2026-12-07T10:30",
+  "type_heure": "decollage",
+  "gs_kt": 130,
+  "troncons": [
+   {
+    "de": "LFPN",
+    "a": "LFLP",
+    "altitude_ft": 10000
+   },
+   {
+    "de": "LFLP",
+    "a": "LFLJ",
+    "altitude_ft": 10000
+   }
+  ]
+ },
+ "hypotheses": [
+  "Annecy est un point de passage (survol à 10 000 ft), pas une escale : heures de passage continues.",
+  "Altitude 10 000 ft sur toute la route, donnée par le pilote ; descente vers Courchevel non profilée.",
+  "METAR et TAF en texte brut intégral, récupérés par le dépôt GitHub à 22h50Z. Exception : le TAF d'Annecy a échoué au dépôt (erreur 504 du serveur NOAA) ; le TAF LFLP de 14Z (texte brut de 16h22Z) est utilisé, marqué supersédé.",
+  "Profils verticaux : AROME (run 15Z) et ICON-CH1 (run 21Z), complétés par ICON-D2, ICON-EU, ECMWF et GFS via Open-Meteo. Les altitudes des coupes AROME sont recalculées depuis le géopotentiel (bug corrigé ce soir)."
+ ],
+ "verdict_texte": "Pas de critère no-go établi. Croisière sans signal défavorable (6 modèles : air sec, −1 °C à 10 000 ft). La question décisive est le départ : brouillard prévu à Toussus jusque vers 9h UTC (AROME), brouillard givrant possible à Orly (TAF), couche fine sous une forte inversion. Indéterminé tant que le TAF de Toussus et la TEMSI ne sont pas consultés.",
+ "prochaine_verification": "Demain 8h30 locale : METAR LFPN et LFPO (brouillard ? FZFG ?), TAF LFPN du matin, TEMSI, nouveau passage du dépôt (AROME 03Z/06Z, AROME-PI), webcams Courchevel et La Sambuy.",
+ "phases": [
+  {
+   "phase": "Départ Toussus (plafond, visibilité)",
+   "observe": "OVC009, 6 000 m, 02/01 à 22h30Z (veille, persistance seulement)",
+   "prevu": "TAF LFPN (AMD 18h53Z) finit à 3h UTC ; LFPO (proxy) TAF AMD 20h23Z : PROB40 0703/0710 BKN002, PROB40 TEMPO 0704/0709 0800 FZFG VV/// ; AROME : brouillard de 3 à 9h UTC (160 m à 6h, 900 m à 9h), dégagé à 12h",
+   "statut": "limite",
+   "preuves": [
+    {
+     "source": "METAR LFPN 22h30Z",
+     "niveau": "surface",
+     "couverture": "direct"
+    },
+    {
+     "source": "AROME surface LFPN",
+     "niveau": "surface",
+     "couverture": "direct"
+    },
+    {
+     "source": "TAF LFPO (proxy)",
+     "niveau": "surface",
+     "couverture": "transfert"
+    }
+   ]
+  },
+  {
+   "phase": "Montée Toussus (traversée du brouillard / stratus)",
+   "observe": "base au sol ou OVC009",
+   "prevu": "AROME : couche humide sous une forte inversion (+1 °C vers 1 000 ft, +6 °C vers 2 400 ft) : sommet vers 2 000-2 400 ft ; surface −1 à −2 °C (met.no, ECMWF) : brouillard potentiellement givrant, traversée courte",
+   "statut": "risque possible (inféré)",
+   "preuves": [
+    {
+     "source": "AROME profil LFPN 9h30Z",
+     "niveau": "profil",
+     "couverture": "direct"
+    },
+    {
+     "source": "met.no Toussus",
+     "niveau": "surface",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Croisière 10 000 ft",
+   "observe": "—",
+   "prevu": "AROME : −1,1 à −1,6 °C, HR 10-25 %, vent 360-040°/11-16 kt ; ICON-CH1, ICON-D2, ICON-EU, ECMWF, GFS : non propice au givrage à la croisière",
+   "statut": "aucun signal défavorable (sources consultées)",
+   "preuves": [
+    {
+     "source": "AROME profil route",
+     "niveau": "profil",
+     "couverture": "direct"
+    },
+    {
+     "source": "ICON-D2 / ICON-EU / ECMWF / GFS (Open-Meteo)",
+     "niveau": "profil",
+     "couverture": "direct"
+    },
+    {
+     "source": "ICON-CH1 profil",
+     "niveau": "profil",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Survol Annecy (dégagement en route)",
+   "observe": "OVC009 à 22h30Z",
+   "prevu": "TAF 14Z : OVC008 à 11h18Z ; AROME : brouillard à 9h UTC (450 m), dégagé à 12h ; ICON-CH1 : couche saturée 2 500-3 000 ft, 0 à −1 °C",
+   "statut": "limite",
+   "preuves": [
+    {
+     "source": "METAR LFLP 22h30Z",
+     "niveau": "surface",
+     "couverture": "direct"
+    },
+    {
+     "source": "TAF LFLP 14Z (supersédé)",
+     "niveau": "surface",
+     "couverture": "direct"
+    },
+    {
+     "source": "ICON-CH1 profil Annecy",
+     "niveau": "profil",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Descente vers Courchevel",
+   "observe": "—",
+   "prevu": "ICON-CH1 à l'arrivée : 7 000-8 500 ft, +1,4 à 0 °C, HR 24-27 % ; couche givrante inférée vers 2 500-3 000 ft dans la vallée (Albertville-Moûtiers), sous la trajectoire jusqu'à l'altiport (6 588 ft)",
+   "statut": "aucun signal défavorable (sources consultées)",
+   "preuves": [
+    {
+     "source": "ICON-CH1 profil Annecy-Courchevel",
+     "niveau": "profil",
+     "couverture": "direct"
+    },
+    {
+     "source": "AROME profil",
+     "niveau": "profil",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Courchevel (météo)",
+   "observe": "pas de METAR ; webcams de nuit",
+   "prevu": "conditions de surface prévues au point met.no Courchevel (terrain 1 956 m) : ciel clair 10-14h UTC, vent ≤ 2 kt, +3 °C ; ICON-CH1 : air sec à 7 000 ft",
+   "statut": "aucun signal défavorable (sources consultées)",
+   "preuves": [
+    {
+     "source": "met.no Courchevel (terrain 1 956 m)",
+     "niveau": "surface",
+     "couverture": "direct"
+    },
+    {
+     "source": "ICON-CH1 profil arrivée",
+     "niveau": "profil",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Dégagements",
+   "observe": "LSGG OVC009, LFLB OVC017, LFLS BKN006, LFLL 4 200 m BR BKN004 (22h20-22h30Z)",
+   "prevu": "brouillard givrant possible tôt à LFLL, LFLY, LFLS (TAF) ; vallées sous un stratus à température négative selon ICON",
+   "statut": "limite",
+   "preuves": [
+    {
+     "source": "METAR/TAF LSGG, LFLB, LFLS, LFLL",
+     "niveau": "surface",
+     "couverture": "direct"
+    }
+   ]
+  },
+  {
+   "phase": "Retour",
+   "observe": "—",
+   "prevu": "non précisé",
+   "statut": "inconnu"
+  }
+ ],
+ "signaux_voisins": 2,
+ "observations": [
+  {
+   "station": "LFPN",
+   "role": "départ",
+   "pour": "LFPN",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LFPN 062130Z AUTO VRB02KT 6000 OVC009 00/M00 Q1039 TEMPO 4000 BR BECMG BKN013",
+    "METAR LFPN 062200Z AUTO 08003KT 050V110 6000 OVC009 01/00 Q1039",
+    "METAR LFPN 062230Z AUTO 07003KT 6000 OVC009 02/01 Q1039"
+   ],
+   "taf": "TAF AMD LFPN 061853Z 0618/0703 05005KT 9999 BKN013 PROB40 TEMPO 0620/0703 BKN008 PROB30 TEMPO 0621/0703 4000 BR",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFPO",
+   "role": "voisin",
+   "pour": "LFPN",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LFPO 062100Z 07005KT 8000 BKN010 02/01 Q1040 TEMPO 4000 BR",
+    "METAR LFPO 062130Z 07006KT 5000 BR BKN010 02/01 Q1039 TEMPO 4000 BR",
+    "METAR LFPO 062200Z 09003KT 5000 BR BKN009 02/01 Q1040 TEMPO 4000 BR"
+   ],
+   "taf": "TAF AMD LFPO 062023Z 0620/0724 05005KT 8000 FEW011 PROB30 TEMPO 0620/0624 BKN008 PROB40 0621/0711 4000 BR PROB40 0703/0710 BKN002 PROB40 TEMPO 0704/0709 0800 FZFG VV///",
+   "taf_statut": "complete",
+   "proxy_de": "LFPN"
+  },
+  {
+   "station": "LFLP",
+   "role": "point de passage",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "METAR : dépôt (brut) ; TAF : échec au dépôt (504), TAF de 14Z en texte brut récupéré à 16h22Z",
+   "metar": [
+    "METAR LFLP 062130Z AUTO 36004KT 320V030 9999 OVC009 01/M00 Q1036",
+    "METAR LFLP 062200Z AUTO 02005KT 9999 OVC009 01/M00 Q1036",
+    "METAR LFLP 062230Z AUTO 35004KT 9999 OVC009 01/M00 Q1036"
+   ],
+   "taf": "TAF LFLP 061400Z 0615/0715 06004KT 9999 OVC011 BECMG 0615/0617 OVC008 PROB30 0700/0710 4000 BR OVC003 PROB40 0713/0715 SCT010",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LSGG",
+   "role": "voisin (même cuvette)",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LSGG 062120Z AUTO 06005KT 9999 OVC008 02/M00 Q1036 NOSIG",
+    "METAR LSGG 062150Z AUTO 02004KT 9999 OVC008 02/M01 Q1036 NOSIG",
+    "METAR LSGG 062220Z AUTO 04003KT 9999 OVC009 01/M01 Q1037 NOSIG"
+   ],
+   "taf": "TAF LSGG 062025Z 0621/0803 07005KT 9000 OVC008 TX02/0715Z TN01/0706Z PROB40 0703/0708 4500 BR OVC004 PROB30 TEMPO 0713/0718 SCT010 BKN020",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFLB",
+   "role": "dégagement",
+   "pour": "LFLJ",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LFLB 062130Z AUTO 04007KT 010V080 9999 OVC017 04/01 Q1037",
+    "METAR LFLB 062200Z AUTO 04005KT 9999 OVC017 04/01 Q1037",
+    "METAR LFLB 062230Z AUTO 04003KT 9999 OVC017 04/01 Q1037"
+   ],
+   "taf": "TAF LFLB 061400Z 0615/0715 03004KT 9999 OVC016 PROB30 0700/0712 OVC012 PROB40 0713/0715 SCT015",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFLS",
+   "role": "dégagement",
+   "pour": "LFLJ",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LFLS 062130Z AUTO 36009KT 9000 OVC011 01/00 Q1036",
+    "METAR LFLS 062200Z AUTO 35009KT 9000 SCT005 OVC011 01/00 Q1036",
+    "METAR LFLS 062230Z AUTO 35009KT 6000 BKN006 OVC011 01/00 Q1036"
+   ],
+   "taf": "TAF AMD LFLS 061607Z 0616/0715 36007KT 6000 OVC006 BECMG 0616/0620 VRB03KT 4000 BR OVC004 TEMPO 0621/0709 2500 BR OVC002 PROB30 TEMPO 0700/0708 0800 FZFG VV/// BECMG 0709/0712 8000 NSW BKN006",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFLL",
+   "role": "dégagement",
+   "pour": "LFLJ",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "methode": "dépôt GitHub (texte brut, aviationweather.gov)",
+   "metar": [
+    "METAR LFLL 062130Z 34006KT 4200 BR OVC004 00/M00 Q1037 NOSIG",
+    "METAR LFLL 062200Z 34007KT 4200 BR OVC004 00/M00 Q1037 NOSIG",
+    "METAR LFLL 062230Z 34007KT 4200 BR BKN004 OVC009 00/M00 Q1038 NOSIG"
+   ],
+   "taf": "TAF AMD LFLL 062005Z 0620/0724 34005KT 4000 BR OVC004 TEMPO 0621/0711 2000 BR OVC002 PROB40 TEMPO 0700/0710 0300 FZFG VV/// BECMG 0711/0713 7000 NSW BKN011 BECMG 0713/0715 SCT011 BECMG 0716/0718 VRB03KT 3000 BR TEMPO 0721/0724 0400 FZFG VV///",
+   "taf_statut": "complete"
+  }
+ ],
+ "estimations_thermiques": [
+  {
+   "point": "croisière, Toussus 9h30Z",
+   "altitude_ft": 10000,
+   "profil": [
+    [
+     1037,
+     1.2
+    ],
+    [
+     2406,
+     6.2
+    ],
+    [
+     3123,
+     6.6
+    ],
+    [
+     3859,
+     6.2
+    ],
+    [
+     5393,
+     5.7
+    ],
+    [
+     7011,
+     3.2
+    ],
+    [
+     8719,
+     0.8
+    ],
+    [
+     10524,
+     -1.8
+    ]
+   ],
+   "reference": null
+  },
+  {
+   "point": "Annecy, sommet du stratus 11h18Z",
+   "altitude_ft": 3000,
+   "profil": [
+    [
+     2000,
+     1.5
+    ],
+    [
+     2500,
+     0.0
+    ],
+    [
+     3000,
+     -1.1
+    ],
+    [
+     3500,
+     -0.8
+    ],
+    [
+     4000,
+     0.9
+    ],
+    [
+     4500,
+     2.3
+    ],
+    [
+     5000,
+     3.0
+    ]
+   ],
+   "reference": null
+  }
+ ],
+ "couches": {
+  "LFPN": [
+   {
+    "bas_ft": 538,
+    "haut_ft": 2400,
+    "nom": "brouillard / stratus sous l'inversion ; sommet ≈ 2 000-2 400 ft (AROME)",
+    "temperature": "−2 à +1 °C (met.no surface, AROME 1 000 ft)",
+    "givrage": "possible (inféré), traversée courte",
+    "source": "AROME profil + METAR + met.no"
+   }
+  ],
+  "LFLP": [
+   {
+    "bas_ft": 2420,
+    "haut_ft": 3200,
+    "nom": "stratus survolé : base OVC009, sommet ≈ 3 000 ft (ICON-CH1)",
+    "temperature": "0 à −1 °C",
+    "givrage": "non traversé à 10 000 ft",
+    "source": "METAR LFLP + ICON-CH1"
+   }
+  ],
+  "LFLJ": []
+ },
+ "sources": [
+  {
+   "nom": "METAR LFPN, LFLP, LSGG, voisins (dépôt, brut)",
+   "categorie": "observation",
+   "statut": "complet",
+   "critique": true,
+   "poids": 3,
+   "emission_utc": "2026-12-06T22:30:00Z",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "note": "veille au soir : persistance seulement"
+  },
+  {
+   "nom": "TAF LFPN couvrant le décollage",
+   "categorie": "prévision aéronautique",
+   "statut": "absent",
+   "critique": true,
+   "poids": 2,
+   "note": "TAF AMD de 18h53Z : finit à 3h UTC ; le suivant sera émis le matin"
+  },
+  {
+   "nom": "TAF LFPO (proxy de LFPN)",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "proxy_de": "LFPN",
+   "poids": 1,
+   "emission_utc": "2026-12-06T20:23:00Z",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "note": "TAF AMD, texte brut du dépôt"
+  },
+  {
+   "nom": "Comparaison multi-modèles (ICON-D2, ICON-EU, ECMWF, GFS via Open-Meteo)",
+   "categorie": "modèle numérique",
+   "statut": "complet",
+   "poids": 2,
+   "emission_utc": "2026-12-06T21:00:00Z",
+   "recupere_utc": "2026-12-06T22:33:00Z",
+   "note": "heure du run GFS inconnue"
+  },
+  {
+   "nom": "TAF LFLP",
+   "categorie": "prévision aéronautique",
+   "statut": "supersédé",
+   "poids": 2,
+   "emission_utc": "2026-12-06T14:00:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "note": "texte brut de 14Z couvrant l'heure de passage ; la récupération du TAF courant a échoué au dépôt (504)"
+  },
+  {
+   "nom": "TAF LSGG",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "poids": 1,
+   "emission_utc": "2026-12-06T20:25:00Z",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "note": "texte brut du dépôt"
+  },
+  {
+   "nom": "TAF LFLP courant",
+   "categorie": "prévision aéronautique",
+   "statut": "échec",
+   "poids": 1,
+   "recupere_utc": "2026-12-06T22:14:00Z",
+   "note": "erreur 504 au dépôt à 22h50Z ; repris au prochain passage"
+  },
+  {
+   "nom": "TAF LFLB, LFLS, LFLL",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "poids": 1,
+   "emission_utc": "2026-12-06T14:00:00Z",
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "note": "texte brut du dépôt (LFLS 16h07Z, LFLL 20h05Z, LFLB 14h00Z)"
+  },
+  {
+   "nom": "SIGMET LFFF, LFMM, LFEE, LSAS",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "poids": 1,
+   "recupere_utc": "2026-12-06T22:50:00Z",
+   "note": "aucun pour LFFF, LFMM, LFEE, LSAS (dépôt)"
+  },
+  {
+   "nom": "PIREP / AIREP Europe",
+   "categorie": "observation",
+   "statut": "non consulté",
+   "poids": 1
+  },
+  {
+   "nom": "Bulletin MétéoSuisse Suisse romande",
+   "categorie": "prévision texte",
+   "statut": "complet",
+   "poids": 2,
+   "emission_utc": "2026-12-06T15:07:00Z",
+   "recupere_utc": "2026-12-06T22:11:00Z",
+   "prochaine_maj_utc": "2026-12-07T04:30:00Z",
+   "decisive": true,
+   "note": "région Suisse romande et Valais ; publié le 6/12 à 16h07 locale ; prévision pour lundi 7/12 ; domaine suisse : ne couvre ni la route française ni la Tarentaise ; prévision texte, pas un profil ICON"
+  },
+  {
+   "nom": "MétéoSuisse prévision ponctuelle Genève",
+   "categorie": "prévision ponctuelle de surface",
+   "statut": "non accessible",
+   "poids": 1,
+   "note": "accès refusé ce soir"
+  },
+  {
+   "nom": "met.no Locationforecast (Toussus, Annecy, Courchevel)",
+   "categorie": "prévision ponctuelle de surface",
+   "statut": "partiel",
+   "poids": 1,
+   "emission_utc": "2026-12-06T19:16:00Z",
+   "recupere_utc": "2026-12-06T22:13:00Z",
+   "note": "points 48,752/2,107 ; 45,931/6,104 ; 45,398/6,634 (terrain 1 956 m) ; conditions de surface ; updated_at 19h16Z = mise à jour du produit, pas l'heure du run ; valeurs extraites par l'outil, JSON brut non conservé"
+  },
+  {
+   "nom": "Profils verticaux AROME (15Z) et ICON-CH1 (21Z) du dépôt",
+   "categorie": "modèle numérique",
+   "statut": "complet",
+   "critique": true,
+   "poids": 3,
+   "note": "ARPEGE incomplet (température seule)",
+   "emission_utc": "2026-12-06T21:00:00Z",
+   "recupere_utc": "2026-12-06T22:50:00Z"
+  },
+  {
+   "nom": "TEMSI / cartes de givrage / ADWICE",
+   "categorie": "produit spécialisé de givrage",
+   "statut": "non consulté",
+   "critique": true,
+   "poids": 3
+  },
+  {
+   "nom": "GRAMET",
+   "categorie": "produit graphique",
+   "statut": "non consulté",
+   "poids": 1
+  },
+  {
+   "nom": "Webcams (dépôt, 33 caméras)",
+   "categorie": "observation",
+   "statut": "inexploitable",
+   "poids": 1,
+   "emission_utc": "2026-12-06T21:42:00Z",
+   "recupere_utc": "2026-12-06T22:15:00Z",
+   "note": "nuit : inexploitables pour le ciel"
+  }
+ ],
+ "sigmet": {
+  "statut": "complet",
+  "texte": "aucun SIGMET en vigueur pour LFFF, LFMM, LFEE, LSAS (dépôt)",
+  "recupere_utc": "2026-12-06T22:50:00Z"
+ },
+ "pirep": {
+  "statut": "non consulté",
+  "source": "aucune (pas d'accès PIREP européen)",
+  "zone": "France et Suisse",
+  "periode": "—",
+  "nb": "n/d",
+  "couverture": "AWC : surtout États-Unis et Atlantique Nord"
+ },
+ "produits": [
+  {
+   "produit": "GRAMET Autorouter",
+   "statut": "non consulté",
+   "note": "accès API à activer par ticket"
+  },
+  {
+   "produit": "Sondage Trappes (Paris) / Payerne",
+   "statut": "non consulté",
+   "note": "capture demandée à le pilote : sommet et température du stratus parisien"
+  },
+  {
+   "produit": "TEMSI France (Aéroweb)",
+   "statut": "non consulté",
+   "note": "connexion requise"
+  },
+  {
+   "produit": "SIGWX Low Alps, GAFOR (Skybriefing)",
+   "statut": "non consulté",
+   "note": "connexion requise"
+  },
+  {
+   "produit": "ADWICE / WAWFOR (DWD)",
+   "statut": "non accessible",
+   "note": "accès à demander"
+  },
+  {
+   "produit": "WAFS givrage",
+   "statut": "non accessible",
+   "note": "compte WIFS ; commence à FL050"
+  }
+ ],
+ "givrage_altitude": "Prévision spécialisée : aucune consultée (TEMSI, ADWICE, cartes). Environnement propice inféré des modèles : à 10 000 ft, non propice selon AROME, ICON-CH1, ICON-D2, ICON-EU, ECMWF et GFS (air sec, HR 10-25 %, −1 à −2 °C ; isotherme 0 °C vers 9 000-9 300 ft). Sous 3 000 ft : couches saturées à température négative dans les cuvettes (Annecy 2 500-3 000 ft selon ICON-CH1 et ICON-EU, Tarentaise vers 3 000 ft, classée « fort » par ICON-CH1) ; elles sont survolées. Départ : couche humide fine sous l'inversion à Toussus (sommet ≈ 2 000-2 400 ft selon AROME). Observation : aucune (PIREP non consultés).",
+ "basses_couches": "Toussus : OVC009, 6 000 m, 02/01 à 22h30Z. AROME prévoit du brouillard de 3 à 9h UTC (visibilité 160 m à 6h, 900 m à 9h), dissipé à 12h ; met.no et ECMWF donnent −1 à −2 °C en surface : brouillard potentiellement givrant, à confirmer par METAR FZFG. Orly (proxy, pas Toussus) : PROB40 TEMPO 0704/0709 0800 FZFG VV/// et PROB40 0703/0710 BKN002. Annecy : OVC009 ; AROME brouillard à 9h UTC (450 m), dégagé à 12h. Lyon, Bron, Grenoble : brouillard givrant possible en début de matinée (TAF).",
+ "webcams": [
+  {
+   "webcam": "33 webcams (Annecy, Courchevel, Genève, Chambéry, Toussus, La Sambuy)",
+   "altitude": "—",
+   "capture": "6/12 21h42Z",
+   "age": "≈ 30 min",
+   "statut": "nuit",
+   "lecture": "soleil à −61° : images inexploitables pour le ciel. À revoir demain dès 8h15 locale (relevé auto toutes les 30 min)."
+  }
+ ],
+ "operationnel": [
+  "Courchevel : arrivée prévue 12h36 locale (11h36 UTC). AFIS 8h00-15h45 à partir du 1er lundi de décembre, soit demain 7/12, premier jour : NOTAM à vérifier.",
+  "Tours de piste interdits de 12h30 à 14h30 (règle donnée par le pilote) : l'arrivée tombe 6 min après le début de la plage. Si la séance comprend des tours de piste, ils ne pourront commencer qu'à 14h30.",
+  "Soleil en finale 22 : à 13h00, azimut 189°, hauteur 21° (hors critère) ; éblouissement à partir de ≈ 14h30-15h. Lever 7h59, coucher 16h50 à Courchevel ; nuit aéronautique 17h20.",
+  "Survol d'Annecy vers 12h18 locale (11h18 UTC), à 10 000 ft."
+ ],
+ "liens": [
+  {
+   "titre": "METAR, TAF, SIGMET – NOAA AWC",
+   "url": "https://aviationweather.gov/api/data/"
+  },
+  {
+   "titre": "Bulletin MétéoSuisse (search.ch)",
+   "url": "https://search.ch/meteo/ch/index.fr.html"
+  },
+  {
+   "titre": "met.no Locationforecast",
+   "url": "https://api.met.no/weatherapi/locationforecast/2.0/"
+  },
+  {
+   "titre": "Dépôt meteo-vol (webcams)",
+   "url": "https://github.com/0633428267/meteo-vol"
+  },
+  {
+   "titre": "Dépôt meteo-vol, branche data",
+   "url": "https://github.com/0633428267/meteo-vol/tree/data"
+  }
+ ],
+ "depot_etat": "en service : AROME 15Z, AROME-PI 22Z, ICON-CH1 21Z, Open-Meteo, METAR/TAF bruts (branche data de 22h51Z) ; ARPEGE incomplet (bug corrigé, effet au prochain passage)"
+}
