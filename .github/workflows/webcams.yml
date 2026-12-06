@@ -1,0 +1,56 @@
+name: webcams
+
+on:
+  schedule:
+    - cron: "*/30 6-16 * * *"   # toutes les 30 min de 7h à 17h30 (heure de Paris, hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: webcams
+  cancel-in-progress: false
+
+jobs:
+  webcams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer l'index précédent (détection des webcams figées)
+        run: |
+          mkdir -p out_webcams
+          if git ls-remote --exit-code origin webcams >/dev/null 2>&1; then
+            git fetch --depth 1 origin webcams
+            git show origin/webcams:index.json > out_webcams/index.json 2>/dev/null || true
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Dépendances
+        run: pip install pillow numpy
+
+      - name: Télécharger et mesurer les webcams
+        env:
+          WINDY_WEBCAMS_API_KEY: ${{ secrets.WINDY_WEBCAMS_API_KEY }}
+          OUT_DIR: out_webcams
+          WEBCAMS_CONF: webcams.json
+        run: python scripts/fetch_webcams.py
+
+      - name: Publier sur la branche webcams
+        if: always()
+        run: |
+          cd out_webcams
+          [ -f index.json ] || exit 0
+          git init -q
+          git config user.name "meteo-bot"
+          git config user.email "meteo-bot@users.noreply.github.com"
+          git checkout -q --orphan webcams
+          git add -A
+          git commit -q -m "Webcams $(date -u +%Y-%m-%dT%H:%MZ)"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q -f origin webcams

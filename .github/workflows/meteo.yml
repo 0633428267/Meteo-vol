@@ -1,0 +1,104 @@
+name: meteo-grilles
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"          # Météo-France AROME, ARPEGE, AROME-PI : toutes les 3 h
+    - cron: "47 5-20 * * *"         # AROME-PI seul : toutes les heures de 6h à 21h (Paris)
+    - cron: "40 2,8,14,20 * * *"    # MétéoSuisse ICON-CH1 + Open-Meteo : toutes les 6 h
+  workflow_dispatch:
+    inputs:
+      quoi:
+        description: "Que télécharger"
+        type: choice
+        options: [tout, meteofrance, arome-pi, suisse-openmeteo]
+        default: tout
+      force:
+        description: "Retélécharger même si le run Météo-France est déjà présent"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meteo-grilles
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OUT_DIR: out
+      ROUTE: LFPN,LFLP,LFLJ
+      MANUEL: ${{ github.event_name == 'workflow_dispatch' }}
+      QUOI: ${{ inputs.quoi }}
+      CRON: ${{ github.event.schedule }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les données précédentes (branche data)
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code origin data >/dev/null 2>&1; then
+            git fetch --depth 1 origin data
+            git --work-tree=out checkout origin/data -- . || true
+            git reset -q
+          fi
+          ls -la out
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer eccodes et les dépendances
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libeccodes-dev
+          pip install -r requirements.txt
+
+      - name: Météo-France (AROME, ARPEGE, AROME-PI)
+        if: env.CRON == '17 */3 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'meteofrance'))
+        continue-on-error: true
+        env:
+          METEOFRANCE_APPLICATION_ID: ${{ secrets.METEOFRANCE_APPLICATION_ID }}
+          MODELS: arome,arpege,aromepi
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: python scripts/fetch_grids.py
+
+      - name: Météo-France AROME-PI seul
+        if: env.CRON == '47 5-20 * * *' || (env.MANUEL == 'true' && env.QUOI == 'arome-pi')
+        continue-on-error: true
+        env:
+          METEOFRANCE_APPLICATION_ID: ${{ secrets.METEOFRANCE_APPLICATION_ID }}
+          MODELS: aromepi
+        run: python scripts/fetch_grids.py
+
+      - name: Open-Meteo (ICON-D2, ICON-EU, ECMWF, GFS, surface ICON-CH1/CH2)
+        if: env.CRON == '40 2,8,14,20 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'))
+        continue-on-error: true
+        run: python scripts/fetch_openmeteo.py
+
+      - name: MétéoSuisse ICON-CH1 (profils, maille 1 km)
+        if: env.CRON == '40 2,8,14,20 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'))
+        continue-on-error: true
+        run: python scripts/fetch_icon_ch1.py
+
+      - name: METAR, TAF et SIGMET (aviationweather.gov)
+        continue-on-error: true
+        run: python scripts/fetch_metar_taf.py
+
+      - name: Publier sur la branche data
+        if: always()
+        run: |
+          cd out
+          ls *.json >/dev/null 2>&1 || exit 0
+          git init -q
+          git config user.name "meteo-bot"
+          git config user.email "meteo-bot@users.noreply.github.com"
+          git checkout -q --orphan data
+          git add -A
+          git commit -q -m "Données $(date -u +%Y-%m-%dT%H:%MZ)"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q -f origin data
