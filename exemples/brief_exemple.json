@@ -1,0 +1,466 @@
+{
+ "_aide": {
+  "demande_utc": "heure UTC de la demande du pilote",
+  "heure_reference_utc": "facultatif : heure à laquelle calculer les âges (rejeu) ; sinon l'heure d'édition",
+  "rejeu_de": "facultatif : n° du brief rejoué avec les mêmes données",
+  "route.points": "points de passage par défaut ; escales seulement si demandées, avec leur durée en minutes",
+  "route.decollage": "heure LOCALE ; type_heure = decollage ou off-block (+ roulage_min)",
+  "route.troncons": "altitude CONFIRMÉE par tronçon (jamais supposée)",
+  "phases[].statut": "ok, limite, incertain, no-go ou inconnu ; météo seulement",
+  "observations": "METAR/TAF bruts tels que récupérés ; taf_statut complete, partial ou failed ; proxy_de pour un proxy ; pour = point de la route concerné",
+  "estimations_thermiques": "profil (niveau A) ou reference {alt_ft, t_c, source, nature altitude|surface}",
+  "couches": "par terrain : couches connues {bas_ft, haut_ft, nom, temperature, givrage, source} pour les enveloppes montée/descente",
+  "sources[].statut": "complet, partiel, échec, non accessible, non consulté, hors domaine, hors période, trop ancien, absent",
+  "sources[].critique": "true si son absence empêche un indice (profil vertical, TAF destination, produit spécialisé…)",
+  "operationnel": "AFIS, tours de piste, soleil, jour : hors météo, hors indice"
+ },
+ "demande_utc": "2026-12-06T16:17:52Z",
+ "revalidation_utc": "2026-12-07T07:30:00Z",
+ "vol": {
+  "fuseau": "Europe/Paris",
+  "gs_kt": 130,
+  "mode_montagne": true,
+  "point_focal": "LFLJ"
+ },
+ "route": {
+  "points": "LFPN,LFLP,LFLJ",
+  "escales": {
+   "LFLP": 72
+  },
+  "decollage": "2026-12-07T10:30",
+  "type_heure": "decollage",
+  "gs_kt": 130,
+  "troncons": [
+   {
+    "de": "LFPN",
+    "a": "LFLP",
+    "altitude_ft": 10000
+   },
+   {
+    "de": "LFLP",
+    "a": "LFLJ",
+    "altitude_ft": 7000
+   }
+  ]
+ },
+ "hypotheses": [
+  "Escale à Annecy : choisie par le pilote le 6/12 (option « escale à Annecy, séance avec l'instructeur ») ; durée NON donnée, 72 min supposées (départ d'Annecy à 13h30). Règle corrigée : demander la durée.",
+  "Altitude 7 000 ft pour Annecy → Courchevel : donnée par le pilote, sous la verticale minimale de la VAC (7 100 ft) ; à confirmer avec l'instructeur."
+ ],
+ "verdict_texte": "Critère no-go à l'arrivée à Annecy : TAF 14Z, base OVC008 (800 ft sol) en vigueur à 11h18Z, sous le seuil de 1 500 ft ; descente dans un stratus dont le sommet est estimé entre 0 et −2 °C (estimation indirecte). Ce critère tient même si d'autres données manquent.",
+ "prochaine_verification": "Demain 8h30 locale : METAR LFPN, LFLP, LSGG ; bulletin MétéoSuisse de 5h30 ; webcams ; sondage de Payerne.",
+ "phases": [
+  {
+   "phase": "Départ Toussus (montée)",
+   "observe": "CAVOK 03/M00 à 16h00Z (veille, persistance seulement)",
+   "prevu": "TAF LFPN absent pour l'heure ; met.no (surface) : brouillard 08-10Z",
+   "statut": "limite"
+  },
+  {
+   "phase": "Croisière 10 000 ft",
+   "observe": "—",
+   "prevu": "air sec (7Timer GFS, humidité seule) ; T estimée −4 °C (niveau B)",
+   "statut": "incertain"
+  },
+  {
+   "phase": "Descente et arrivée Annecy",
+   "observe": "OVC010 à 16h00Z (veille)",
+   "prevu": "TAF 14Z : base OVC008 en vigueur à l'heure de passage",
+   "statut": "no-go"
+  },
+  {
+   "phase": "Annecy → Courchevel",
+   "observe": "—",
+   "prevu": "dépend de la dissipation du stratus ; PROB40 SCT010 seulement à partir de 13Z",
+   "statut": "incertain"
+  },
+  {
+   "phase": "Courchevel (météo)",
+   "observe": "pas de METAR",
+   "prevu": "met.no (surface) : ciel clair, air sec",
+   "statut": "ok"
+  },
+  {
+   "phase": "Dégagements",
+   "observe": "LSGG OVC008, LFLB OVC018, LFLS BR OVC006, LFLL OVC006 (veille)",
+   "prevu": "TAF LFLB, LFLS, LFLL partiels",
+   "statut": "limite"
+  },
+  {
+   "phase": "Retour",
+   "observe": "—",
+   "prevu": "non précisé",
+   "statut": "inconnu"
+  }
+ ],
+ "signaux_voisins": 2,
+ "observations": [
+  {
+   "station": "LFPN",
+   "role": "départ",
+   "pour": "LFPN",
+   "recupere_utc": "2026-12-06T16:20:00Z",
+   "methode": "WebFetch, lignes citées",
+   "metar": [
+    "METAR LFPN 061500Z AUTO 04005KT CAVOK 04/00 Q1037 NOSIG",
+    "METAR LFPN 061530Z AUTO 06004KT CAVOK 04/00 Q1038 NOSIG",
+    "METAR LFPN 061600Z AUTO 05003KT CAVOK 03/M00 Q1038 NOSIG"
+   ],
+   "taf": "TAF LFPN 061400Z 0615/0624 06005KT 9999 FEW012 PROB30 TEMPO 0621/0624 4000 BR",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFPO",
+   "role": "voisin",
+   "proxy_de": "LFPN",
+   "pour": "LFPN",
+   "recupere_utc": "2026-12-06T16:24:00Z",
+   "methode": "WebFetch, lignes citées",
+   "metar": [
+    "METAR LFPO 061600Z 05006KT 9999 FEW017 SCT260 03/01 Q1038 NOSIG"
+   ],
+   "taf": "TAF LFPO 061100Z 0612/0718 04008KT 9999 OVC016 PROB40 TEMPO 0612/0615 OVC014 BECMG 0615/0617 OVC014 BECMG 0620/0622 BKN009 PROB40 TEMPO 0704/0709 4000 BR BKN002 PROB30 TEMPO 0705/0708 0800 FG VV///",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFLP",
+   "role": "escale (destination de l'aller)",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "methode": "WebFetch, lignes citées",
+   "metar": [
+    "METAR LFLP 061400Z AUTO 08003KT 050V130 9999 OVC011 03/01 Q1034 BECMG OVC008",
+    "METAR LFLP 061500Z AUTO 08006KT 9999 OVC010 02/01 Q1034 NOSIG",
+    "METAR LFLP 061600Z AUTO 07006KT 9999 OVC010 02/01 Q1035 NOSIG"
+   ],
+   "taf": "TAF LFLP 061400Z 0615/0715 06004KT 9999 OVC011 BECMG 0615/0617 OVC008 PROB30 0700/0710 4000 BR OVC003 PROB40 0713/0715 SCT010",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LSGG",
+   "role": "voisin (même cuvette)",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "methode": "WebFetch, lignes citées",
+   "metar": [
+    "METAR LSGG 061450Z AUTO 08003KT 030V110 9999 OVC008 02/00 Q1035 NOSIG",
+    "METAR LSGG 061550Z AUTO 07004KT 040V100 9000 OVC008 02/00 Q1035 NOSIG"
+   ],
+   "taf": "TAF LSGG 061425Z 0615/0721 05004KT 9999 OVC008 TX03/0615Z TN01/0706Z TX02/0715Z",
+   "taf_statut": "complete"
+  },
+  {
+   "station": "LFLB",
+   "role": "dégagement",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "methode": "WebFetch, première ligne seulement",
+   "metar": [
+    "METAR LFLB 061600Z AUTO VRB02KT 9999 OVC018 04/01 Q1035 NOSIG"
+   ],
+   "taf": "TAF LFLB 061400Z 0615/0715 03004KT 9999 OVC016",
+   "taf_statut": "partial"
+  },
+  {
+   "station": "LFLS",
+   "role": "dégagement",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "methode": "WebFetch, première ligne seulement",
+   "metar": [
+    "METAR LFLS 061600Z AUTO 34005KT 5000 BR OVC006 01/01 Q1035 BECMG NSW"
+   ],
+   "taf": "TAF AMD LFLS 061607Z 0616/0715 36007KT 6000 OVC006",
+   "taf_statut": "partial"
+  },
+  {
+   "station": "LFLL",
+   "role": "dégagement",
+   "pour": "LFLP",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "methode": "WebFetch, première ligne seulement",
+   "metar": [
+    "METAR LFLL 061600Z 32006KT 8000 OVC006 01/M00 Q1036 NOSIG"
+   ],
+   "taf": "TAF AMD LFLL 061223Z 0612/0718 35005KT 8000 OVC007",
+   "taf_statut": "partial"
+  }
+ ],
+ "estimations_thermiques": [
+  {
+   "point": "croisière",
+   "altitude_ft": 10000,
+   "reference": {
+    "alt_ft": 6562,
+    "t_c": 3.0,
+    "source": "bulletin MétéoSuisse (prévision texte, 2 000 m)",
+    "nature": "altitude"
+   }
+  },
+  {
+   "point": "Annecy, sommet du stratus (bas)",
+   "altitude_ft": 2950,
+   "reference": {
+    "alt_ft": 1411,
+    "t_c": 2.0,
+    "source": "METAR LSGG (surface)",
+    "nature": "surface"
+   }
+  },
+  {
+   "point": "Annecy, sommet du stratus (haut)",
+   "altitude_ft": 3600,
+   "reference": {
+    "alt_ft": 1411,
+    "t_c": 2.0,
+    "source": "METAR LSGG (surface)",
+    "nature": "surface"
+   }
+  },
+  {
+   "point": "croisière (contre-exemple)",
+   "altitude_ft": 10000,
+   "reference": {
+    "alt_ft": 538,
+    "t_c": 3.0,
+    "source": "METAR LFPN (surface)",
+    "nature": "surface"
+   }
+  }
+ ],
+ "couches": {
+  "LFPN": [
+   {
+    "bas_ft": 538,
+    "haut_ft": 1300,
+    "nom": "brouillard prévu (épaisseur inconnue)",
+    "temperature": "−2 à −1 °C (surface, met.no)",
+    "givrage": "possible, à confirmer FZFG",
+    "source": "met.no Locationforecast (surface)"
+   }
+  ],
+  "LFLP": [
+   {
+    "bas_ft": 2300,
+    "haut_ft": 3600,
+    "nom": "stratus : base TAF OVC008, sommet ≈ 900-1 100 m (bulletin)",
+    "temperature": "≈ 0 à −2 °C au sommet (estimation C)",
+    "givrage": "probable (inféré)",
+    "source": "TAF LFLP + bulletin MétéoSuisse ; estimation indirecte"
+   },
+   {
+    "bas_ft": 1521,
+    "haut_ft": 2300,
+    "nom": "sous la couche",
+    "temperature": "+1 à +2 °C",
+    "givrage": "aucun indice",
+    "source": "METAR/TAF LFLP"
+   }
+  ],
+  "LFLJ": []
+ },
+ "sources": [
+  {
+   "nom": "METAR LFLP / LSGG / voisins",
+   "categorie": "observation",
+   "statut": "complet",
+   "critique": true,
+   "poids": 3,
+   "emission_utc": "2026-12-06T16:00:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "note": "veille au soir : persistance seulement"
+  },
+  {
+   "nom": "TAF LFLP",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "critique": true,
+   "poids": 3,
+   "emission_utc": "2026-12-06T14:00:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z"
+  },
+  {
+   "nom": "TAF LSGG",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "poids": 1,
+   "emission_utc": "2026-12-06T14:25:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z"
+  },
+  {
+   "nom": "TAF LFPN",
+   "categorie": "prévision aéronautique",
+   "statut": "hors période",
+   "critique": true,
+   "poids": 2,
+   "emission_utc": "2026-12-06T14:00:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "note": "finit le 7 à 00Z"
+  },
+  {
+   "nom": "TAF LFPO",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "proxy_de": "LFPN",
+   "poids": 1,
+   "emission_utc": "2026-12-06T11:00:00Z",
+   "recupere_utc": "2026-12-06T16:24:00Z"
+  },
+  {
+   "nom": "TAF LFLB, LFLS, LFLL",
+   "categorie": "prévision aéronautique",
+   "statut": "partiel",
+   "poids": 1,
+   "emission_utc": "2026-12-06T14:00:00Z",
+   "recupere_utc": "2026-12-06T16:22:00Z",
+   "note": "première ligne seulement"
+  },
+  {
+   "nom": "SIGMET LFFF, LFMM, LFEE, LSAS",
+   "categorie": "prévision aéronautique",
+   "statut": "complet",
+   "poids": 1,
+   "recupere_utc": "2026-12-06T16:18:00Z",
+   "note": "aucun en vigueur"
+  },
+  {
+   "nom": "PIREP / AIREP Europe",
+   "categorie": "observation",
+   "statut": "non consulté",
+   "poids": 1
+  },
+  {
+   "nom": "Bulletin MétéoSuisse Suisse romande",
+   "categorie": "prévision texte",
+   "statut": "complet",
+   "poids": 2,
+   "emission_utc": "2026-12-06T15:07:00Z",
+   "recupere_utc": "2026-12-06T16:20:00Z",
+   "prochaine_maj_utc": "2026-12-07T04:30:00Z",
+   "decisive": true
+  },
+  {
+   "nom": "MétéoSuisse prévision ponctuelle Genève",
+   "categorie": "prévision ponctuelle de surface",
+   "statut": "complet",
+   "poids": 1,
+   "recupere_utc": "2026-12-06T16:20:00Z",
+   "note": "run non indiqué"
+  },
+  {
+   "nom": "met.no Locationforecast",
+   "categorie": "prévision ponctuelle de surface",
+   "statut": "complet",
+   "poids": 1,
+   "emission_utc": "2026-12-06T13:17:00Z",
+   "recupere_utc": "2026-12-06T16:24:00Z",
+   "note": "surface seulement"
+  },
+  {
+   "nom": "7Timer GFS",
+   "categorie": "modèle numérique (humidité seule)",
+   "statut": "complet",
+   "poids": 1,
+   "emission_utc": "2026-12-06T06:00:00Z",
+   "recupere_utc": "2026-12-06T16:24:00Z",
+   "note": "pas de température en altitude"
+  },
+  {
+   "nom": "Profil vertical (sondage Payerne, AROME, ICON-CH1)",
+   "categorie": "observation / modèle numérique",
+   "statut": "non accessible",
+   "critique": true,
+   "poids": 3
+  },
+  {
+   "nom": "TEMSI / cartes de givrage / ADWICE",
+   "categorie": "produit spécialisé de givrage",
+   "statut": "non consulté",
+   "critique": true,
+   "poids": 3
+  },
+  {
+   "nom": "GRAMET",
+   "categorie": "produit graphique",
+   "statut": "non consulté",
+   "poids": 1
+  },
+  {
+   "nom": "Webcams",
+   "categorie": "observation",
+   "statut": "non consulté",
+   "poids": 1,
+   "note": "nuit"
+  }
+ ],
+ "sigmet": {
+  "statut": "complet",
+  "texte": "aucun SIGMET en vigueur pour LFFF, LFMM, LFEE, LSAS",
+  "recupere_utc": "2026-12-06T16:18:00Z"
+ },
+ "pirep": {
+  "statut": "non consulté",
+  "source": "aucune (pas d'accès PIREP européen)",
+  "zone": "France et Suisse",
+  "periode": "—",
+  "nb": "n/d",
+  "couverture": "AWC : surtout États-Unis et Atlantique Nord"
+ },
+ "produits": [
+  {
+   "produit": "GRAMET Autorouter",
+   "statut": "non consulté",
+   "note": "accès API à activer par ticket ; /met/modeldate public : GFS 06/12 12Z"
+  },
+  {
+   "produit": "Skew-T / RAOBS Payerne",
+   "statut": "non consulté",
+   "note": "capture demandée à le pilote"
+  },
+  {
+   "produit": "TEMSI France (Aéroweb)",
+   "statut": "non consulté",
+   "note": "connexion requise"
+  },
+  {
+   "produit": "SIGWX Low Alps, GAFOR, GAMET (Skybriefing)",
+   "statut": "non consulté",
+   "note": "connexion requise"
+  },
+  {
+   "produit": "ADWICE / WAWFOR (DWD)",
+   "statut": "non accessible",
+   "note": "accès à demander"
+  },
+  {
+   "produit": "WAFS givrage",
+   "statut": "non accessible",
+   "note": "compte WIFS ; commence à FL050"
+  }
+ ],
+ "givrage_altitude": "Prévision spécialisée : aucune consultée (TEMSI, ADWICE, cartes). Environnement propice inféré : couche de stratus d'Annecy entre ≈ 2 300 et 3 600 ft ; sommet donné par le bulletin MétéoSuisse (prévision texte), température au sommet estimée (niveau C, depuis la surface de Genève) : ≈ 0 à −2 °C, enveloppe large. Croisière : air sec selon GFS (humidité seule), température estimée −4 °C (niveau B), ce qui ne dit rien du givrage. Observation : aucune (PIREP non consultés).",
+ "basses_couches": "Toussus : brouillard prévu par met.no (surface) au décollage, −2 à −1 °C, épaisseur inconnue ; potentiellement givrant, à confirmer FZFG. Orly (proxy régional, pas Toussus) : PROB30 TEMPO FG 05-08Z. Annecy : stratus bas, pas de brouillard observé la veille sous la couche.",
+ "operationnel": [
+  "Courchevel : AFIS 8h00-15h45 à partir du 1er lundi de décembre (7/12, premier jour : NOTAM à vérifier) ; tours de piste interdits de 12h30 à 14h30 (règle donnée par le pilote) ; arrivée prévue 13h50, dans la plage interdite.",
+  "Soleil en finale 22 : éblouissement probable de ≈ 14h30 à 15h45. Lever 8h03 à Annecy, coucher 16h50, nuit aéronautique 17h20.",
+  "Altitude 7 000 ft vers Courchevel à confirmer (VAC : verticale mini 7 100 ft)."
+ ],
+ "liens": [
+  {
+   "titre": "METAR, TAF, SIGMET – NOAA AWC",
+   "url": "https://aviationweather.gov/api/data/"
+  },
+  {
+   "titre": "Bulletin MétéoSuisse (search.ch)",
+   "url": "https://search.ch/meteo/ch/index.fr.html"
+  },
+  {
+   "titre": "met.no Locationforecast",
+   "url": "https://api.met.no/weatherapi/locationforecast/2.0/"
+  },
+  {
+   "titre": "7Timer GFS",
+   "url": "https://www.7timer.info"
+  }
+ ]
+}
