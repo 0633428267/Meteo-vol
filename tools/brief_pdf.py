@@ -79,7 +79,9 @@ STATUS = {"ok": GREEN, "complet": GREEN, "reçu": GREEN, "utilisable": GREEN, "n
           "faible": "#fff3c4", "possible": ORANGE, "modéré": ORANGE, "demandé": AMBER,
           "no-go": RED, "échec": RED, "fort": "#f6c0c0", "probable": "#f6c0c0",
           "inconnu": GREY, "non consulté": GREY, "non accessible": GREY, "absent": GREY, "hors domaine": GREY,
-          "hors période": GREY, "trop ancien": GREY, "non disponible": GREY, "nuit": GREY}
+          "hors période": GREY, "trop ancien": GREY, "non disponible": GREY, "nuit": GREY,
+          "aucun signal défavorable": GREEN, "non évalué": GREY, "risque possible": ORANGE,
+          "supersédé": AMBER, "résumé seul": AMBER, "récupéré mais obsolète": GREY, "pas actif": GREY}
 VERDICT = {"GO CONDITIONNEL": "#2e7d4f", "INDÉTERMINÉ": "#b36b00", "NO-GO": "#b3261e"}
 
 ss = getSampleStyleSheet()
@@ -293,7 +295,11 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     compl, crit_missing = SC.completeness(srcs)
     vol_day = takeoff.astimezone(tz).date()
     hz = (vol_day - ref.astimezone(tz).date()).days
-    sc = SC.index(brief.get("phases", []), brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
+    phases = []
+    for p_ in brief.get("phases", []):
+        st_, why_ = SC.phase_status(p_)
+        phases.append(dict(p_, statut_declare=p_.get("statut"), statut=st_, raison=why_))
+    sc = SC.index(phases, brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
                   max(hz, 0), crit_missing, brief.get("nogo", []))
 
     # ---------------- validité motivée (B5, audit 3.16)
@@ -303,8 +309,8 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         # seuls les TAF des points de la route comptent, et seulement le premier qui couvrira l'heure de passage
         if tf and tf.status != "failed" and tf.station in codes and it["t"]:
             nxt = SC.first_covering_taf(tf.issued, tf.valid_from, tf.valid_to, it["t"])
-            events.append({"heure": nxt, "motif": f"nouveau TAF {tf.station} couvrant l'heure de passage "
-                                                  "(heure d'émission estimée)"})
+            events.append({"heure": nxt, "motif": f"nouveau TAF {tf.station} couvrant l'heure de passage",
+                           "estime": True, "marge_min": 60, "origine": SC.CYCLE_TAF})
     for s_ in srcs:
         if s_.get("prochaine_maj_utc") and s_.get("decisive", s_.get("critique")):
             events.append({"heure": pt(s_["prochaine_maj_utc"]), "motif": f"mise à jour : {s_['nom']}"})
@@ -353,13 +359,13 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                  default=None)
     ident = [["Brief n°", f"{version} ({meta['rang_txt']})"],
              ["Demande de JC", dual(asked, tz) if asked else "non précisée"],
-             ["Édité le", f"{ln:%d/%m/%Y %H:%M} (Paris) / {now:%H:%M}Z · durée de traitement : {{DUREE}}"],
+             ["Édité le", f"{ln:%d/%m/%Y %H:%M} (Paris) / {now:%H:%M}Z · {{DUREE}}"],
              ["Données à l'état du", dual(ref, tz)],
              ["Valable jusqu'à", f"{meta['validite_txt']} – motif : {motif}"],
              ["Donnée la plus récente", dual(newest, tz) if newest else "n/d"],
              ["Hypothèses de calcul", f"GS {gs:.0f} kt (planification, pas une performance certifiée) ; "
                                       "montée et descente non modélisées dans le temps"],
-             ["Dépôt GitHub (AROME, ICON-CH1…)", "utilisé" if repo_ok else "pas encore en service"]]
+             ["Dépôt GitHub (AROME, ICON-CH1…)", "utilisé" if repo_ok else brief.get("depot_etat", "pas encore en service")]]
     S.append(table(ident, [4.2 * cm, 13.3 * cm], header=False))
     S.append(Spacer(1, 6))
     vcol = colors.HexColor(VERDICT.get(sc["verdict"], "#5b6675"))
@@ -419,10 +425,19 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                 for g in at["groupes"]:
                     rows.append([f"{g['type']}{' ' + str(g['prob']) + ' %' if g['prob'] else ''} "
                                  f"{g['debut']:%d/%H}-{g['fin']:%d/%H}Z", f"{g['etat']} : {g['texte']}"])
+                ae_ = at["a_eta"]
+                rows.append(["Annoncé à l'heure prévue (exacte)",
+                             f"plafond {ceil_txt(ae_)}, visibilité {ae_.get('vis_m', 'n/d')} m "
+                             f"{' '.join(ae_.get('wx', []))}"])
                 rt_ = at["retenu"]
-                rows.append(["Retenu pour la décision (règle 9)",
+                fen = at.get("fenetre_seule", [])
+                rows.append(["Lecture prudente (règle 9, fenêtre ±60 min)",
                              f"plafond {ceil_txt(rt_)}, visibilité {rt_.get('vis_m', 'n/d')} m "
-                             f"{' '.join(rt_.get('wx', []))}"])
+                             f"{' '.join(rt_.get('wx', []))}"
+                             + (" – ajoute des groupes PAS actifs à l'heure prévue : "
+                                + " ; ".join(f"{g['texte']} (recouvrement {g['recouvrement_min']} min)" for g in fen)
+                                + ". Ce n'est pas la condition annoncée pour l'heure de passage."
+                                if fen else " – identique à l'heure prévue")])
             for n in (at or {}).get("notes", []) + tf.notes:
                 rows.append(["Note", n])
         elif o.get("taf_statut") in ("absent", "failed"):
@@ -442,16 +457,19 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         S.append(table(rows, [4.6 * cm, 12.9 * cm]))
     if est:
         S.append(P("Températures en altitude : estimations étiquetées", H3))
-        et = [["Point", "Altitude", "Valeur", "Enveloppe", "Niveau", "Méthode"]]
+        et = [["Point", "Altitude", "Valeur", "Plage (voir type)", "Niveau", "Méthode"]]
         for e, res in est:
             et.append([e.get("point", ""), f"{e['altitude_ft']} ft",
                        "—" if res["valeur"] is None else f"{res['valeur']:+.1f} °C",
-                       "—" if res["bas"] is None else f"{res['bas']:+.1f} à {res['haut']:+.1f} °C",
+                       "—" if res["bas"] is None else f"{res['bas']:+.1f} à {res['haut']:+.1f} °C – "
+                                                      f"{res.get('plage', '')}",
                        f"{res['niveau']} – {res['label']}", res["methode"] + ". " + " ; ".join(res["avertissements"])])
-        S.append(table(et, [2.2 * cm, 1.7 * cm, 1.6 * cm, 2.5 * cm, 3.3 * cm, 6.2 * cm]))
-        S.append(P("Niveau A : profil mesuré ou modèle ; B : référence en altitude + gradient standard 2 °C/1 000 ft, "
-                   "enveloppe 0 à 3 °C/1 000 ft ; C : référence de surface, très incertaine. Une température estimée "
-                   "ne dit rien de l'humidité ni du givrage.", SMALL))
+        S.append(table(et, [2.0 * cm, 1.5 * cm, 1.4 * cm, 3.4 * cm, 2.6 * cm, 6.6 * cm]))
+        S.append(P("Niveau A : profil mesuré ou modèle ; B : référence à une altitude atmosphérique connue + gradient "
+                   "standard 2 °C/1 000 ft, avec des scénarios de sensibilité Γ = 0 à 3 °C/1 000 ft (pas un intervalle "
+                   "de confiance ; une inversion peut donner plus chaud) ; C : référence de surface, très incertaine. "
+                   "L'altitude d'un point met.no est celle du terrain : ce n'est jamais un niveau atmosphérique. Une "
+                   "température estimée ne dit rien de l'humidité ni du givrage.", SMALL))
     if env:
         S.append(P("Enveloppes verticales de montée et de descente", H3))
         ev = [["Lieu", "Phase", "Tranche", "Couche", "Température", "Givrage", "Source"]]
@@ -460,7 +478,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                 ev.append([c, e["phase"], f"{e['de_ft']:.0f} → {e['a_ft']:.0f} ft", "aucune couche connue", "", "inconnu",
                            ""])
             for l in e["couches"]:
-                ev.append([c, e["phase"], f"{l['bas_ft']:.0f}-{l['haut_ft']:.0f} ft", l.get("nom", ""),
+                ev.append([c, e["phase"], l["tranche_txt"], l.get("nom", ""),
                            l.get("temperature", ""), l.get("givrage", ""), l.get("source", "")])
         S.append(table(ev, [1.4 * cm, 1.6 * cm, 2.3 * cm, 4.0 * cm, 2.6 * cm, 2.6 * cm, 3.0 * cm], status_cols=(5,)))
         S.append(P(env[0][1]["note"], SMALL))
@@ -468,14 +486,16 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     # ---------------- 3. matrice des sources et validité
     S.append(PageBreak())
     S.append(P("Matrice des sources", H2))
-    mt = [["Source", "Catégorie", "Statut", "Critique", "Émission / run", "Récupéré", "Âge à l'édition",
+    mt = [["Source", "Catégorie", "Statut", "Critique", "Émission / run", "Consulté (âge à l'édition)",
+           "Âge à l'édition",
            "Âge au décollage", "Prochaine mise à jour"]]
     for s_ in srcs:
         em = pt(s_.get("emission_utc"))
         mt.append([s_["nom"] + (f" (proxy de {s_['proxy_de']})" if s_.get("proxy_de") else "")
                    + (f" – {s_['note']}" if s_.get("note") else ""), s_.get("categorie", ""), s_["statut"],
                    "oui" if s_.get("critique") else "", dual(em, tz) if em else "n/d",
-                   dual(pt(s_.get("recupere_utc")), tz) if s_.get("recupere_utc") else "n/d",
+                   (f"{dual(pt(s_['recupere_utc']), tz)} (il y a {SC.age_txt(pt(s_['recupere_utc']), ref)})"
+                    if s_.get("recupere_utc") else "n/d"),
                    age(em, ref) if em else "n/d", age(em, takeoff) if em else "n/d",
                    dual(pt(s_.get("prochaine_maj_utc")), tz) if s_.get("prochaine_maj_utc") else "n/d"])
     for rr in repo_rows:
@@ -489,8 +509,21 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     S.append(P("Catégories : observation, prévision aéronautique, prévision texte, prévision ponctuelle de surface, "
                "modèle numérique, produit spécialisé de givrage. Une source de surface ne donne pas de température "
                "en altitude ; un bulletin texte n'est pas un profil ICON.", SMALL))
+    S.append(P("Calcul de la complétude des sources", H3))
+    rows_c, val_c, tot_c = SC.completeness_detail(srcs)
+    ct = [["Source", "Statut", "Poids", "Valeur du statut", "Contribution"]]
+    for r in rows_c:
+        ct.append([r["nom"], r["statut"], f"{r['poids']:g}", f"{r['valeur']:g}", f"{r['contribution']:g}"])
+    ct.append(["Total", "", f"{tot_c:g}", "", f"{val_c:g} / {tot_c:g} = {compl}/100"])
+    S.append(table(ct, [6.6 * cm, 3.4 * cm, 1.6 * cm, 2.4 * cm, 3.5 * cm], status_cols=(1,)))
+    S.append(P("Valeurs des statuts : " + " ; ".join(f"{k} {v:g}" for k, v in SC.STATUTS.items()
+                                                       if k != "trop ancien")
+               + ". Poids : choisis par source dans le brief (3 = décisive, 1 = d'appoint).", SMALL))
     S.append(P("Validité du brief : échéances connues", H3))
-    vt_ = [["Échéance", "Motif"]] + [[dual(e["heure"], tz), e["motif"]] for e in fut[:8]]
+    vt_ = [["Échéance", "Motif"]] + [[("≈ " if e.get("estime") else "") + dual(e["heure"], tz)
+                                       + (f" ± {e['marge_min']} min" if e.get("estime") else ""),
+                                       e["motif"] + (f" ({e['origine']})" if e.get("estime") else "")]
+                                      for e in fut[:8]]
     S.append(table(vt_, [4.2 * cm, 13.3 * cm]))
     S.append(P("Le brief expire à la première échéance. Fraîcheur du téléchargement, validité de la prévision et "
                "rétention chez le fournisseur sont trois choses distinctes, détaillées dans la matrice.", SMALL))
@@ -510,9 +543,12 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             S.append(P(o["taf"], MONOS))
     sg = brief.get("sigmet", {})
     S.append(P("SIGMET / AIRMET", H3))
-    S.append(P(f"{sg.get('statut', 'non consulté')} – {sg.get('texte', '')} – récupéré "
-               f"{dual(pt(sg.get('recupere_utc')), tz) if sg.get('recupere_utc') else 'n/d'}. Absence de SIGMET ≠ absence "
-               "de givrage.", BODY))
+    sg_t = pt(sg.get("recupere_utc"))
+    S.append(P(f"{sg.get('statut', 'non consulté')} – {sg.get('texte', '')} – consulté "
+               f"{dual(sg_t, tz) if sg_t else 'n/d'}"
+               + (f" (consulté il y a {SC.age_txt(sg_t, ref)} à l'édition)" if sg_t else "")
+               + ". Ce constat ne vaut qu'à l'instant de la consultation : reconsulter avant le vol. Absence de "
+                 "SIGMET ≠ absence de givrage.", BODY))
     pr = brief.get("pirep", {})
     S.append(P("PIREP / AIREP", H3))
     S.append(P(f"{pr.get('statut', 'non consulté')} – source : {pr.get('source', 'aucune')} – zone : "
@@ -533,10 +569,16 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     # ---------------- 6. météo détaillée
     S.append(CondPageBreak(8 * cm))
     S.append(P("Météo par phase (sans élément opérationnel)", H2))
-    ph = [["Phase", "Observé", "Prévu", "Statut"]]
-    for p_ in brief.get("phases", []):
-        ph.append([p_["phase"], p_.get("observe", ""), p_.get("prevu", ""), p_["statut"]])
-    S.append(table(ph, [3.4 * cm, 5.4 * cm, 6.4 * cm, 2.3 * cm], status_cols=(3,)))
+    ph = [["Phase", "Observé", "Prévu", "Preuves (niveau, couverture)", "Statut"]]
+    for p_ in phases:
+        pv = " ; ".join(f"{x['source']} ({x.get('niveau', 'surface')}, {x.get('couverture', 'direct')})"
+                        for x in p_.get("preuves", [])) or "—"
+        stt = p_["statut"] + (f" – déclassé : {p_['raison']}" if p_.get("raison") else "")
+        ph.append([p_["phase"], p_.get("observe", ""), p_.get("prevu", ""), pv, stt])
+    S.append(table(ph, [2.8 * cm, 3.6 * cm, 4.4 * cm, 3.4 * cm, 3.3 * cm], status_cols=(4,)))
+    S.append(P("Statuts de phase : no-go, limite, risque possible (inféré), non évalué (couverture insuffisante), "
+               "aucun signal défavorable (sources consultées). Le dernier n'exclut aucun risque ; il exige une preuve "
+               "directe, et de niveau atmosphérique pour une phase en altitude. « ok » n'est plus utilisé.", SMALL))
     for k, title in (("givrage_altitude", "A. Givrage en altitude"), ("basses_couches", "B. Brouillard givrant et "
                                                                                           "basses couches")):
         if brief.get(k):
@@ -597,7 +639,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             S.append(table(cr, [1.9 * cm, 2.6 * cm, 3.8 * cm, 2.6 * cm, 2.6 * cm, 4.0 * cm], status_cols=(4,)))
             S.append(P(coupe.ICE_NOTE, SMALL))
     else:
-        limits.append("Pas de coupe AROME / ICON-CH1 : dépôt GitHub pas encore en service")
+        limits.append("Pas de coupe AROME / ICON-CH1 : " + brief.get("depot_etat", "dépôt GitHub pas encore en service"))
 
     # ---------------- 7. contexte opérationnel (séparé)
     op = brief.get("operationnel")
@@ -634,9 +676,9 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                "appartient au pilote, avec l'instructeur.", SMALL))
 
     # durée de traitement réelle, puis rendu
-    duree = f"{max(time.time() - t_proc, 0.1):.1f} s de calcul"
+    duree = f"temps de calcul du PDF : {max(time.time() - t_proc, 0.1):.1f} s"
     if asked:
-        duree += f", {age(asked, now)} depuis la demande"
+        duree += f" · délai depuis la demande : {age(asked, now)}"
     ident[2][1] = ident[2][1].replace("{DUREE}", duree)
     S[S.index(next(x for x in S if isinstance(x, Table)))] = table(ident, [4.2 * cm, 13.3 * cm], header=False)
     doc = SimpleDocTemplate(fname, pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.7 * cm,

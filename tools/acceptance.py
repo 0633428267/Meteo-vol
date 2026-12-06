@@ -20,8 +20,8 @@ CRITERES = [
      lambda t: "à l'heure de passage" in t and "trop ancienne" in t),
     ("3.8", "proxy LFPO identifié comme tel",
      lambda t: re.search(r"PROXY|proxy de LFPN", t) is not None),
-    ("3.3", "température en altitude étiquetée avec méthode et enveloppe",
-     lambda t: "estimation ISA simplifiée" in t and "Enveloppe" in t),
+    ("3.3", "température en altitude étiquetée avec méthode et plage",
+     lambda t: "estimation ISA simplifiée" in t and ("Enveloppe" in t or "scénarios de sensibilité" in t)),
     ("3.4", "référence de surface marquée très incertaine",
      lambda t: "SURFACE" in t and "très incertaine" in t),
     ("3.6", "PIREP : statut et couverture, sans effet rassurant",
@@ -41,26 +41,54 @@ CRITERES = [
 ]
 
 
+# Audit du brief 20261206-2314 (ChatGPT, 6/12/2026 23h34)
+CRITERES_AUDIT2 = [
+    ("A2.1", "met.no présenté comme conditions de surface, jamais comme air en altitude",
+     lambda t: re.search(r"air (très )?sec[^.]{0,90}met\.no", t) is None
+     and re.search(r"met\.no[^.]{0,60}au-dessus de l'inversion", t) is None),
+    ("A2.2", "base connue, sommet inconnu : pas d'épaisseur inventée",
+     lambda t: re.search(r"\b1440-10000 ft", t) is None and ("sommet inconnu" not in t or "intersection non résolue" in t)),
+    ("A2.4", "plage thermique nommée « scénarios de sensibilité », pas intervalle",
+     lambda t: "scénarios de sensibilité" in t and "pas un intervalle de confiance" in t),
+    ("A2.5", "groupe TAF hors heure prévue séparé de la lecture prudente",
+     lambda t: "Annoncé à l'heure prévue" in t and "Lecture prudente" in t),
+    ("A2.6", "TAF supersédé ou résumé seul nommé tel quel (pas « trop ancien »)",
+     lambda t: re.search(r"trop ancien\b", t) is None),     # « trop ancienne » (usage d'un METAR) reste permis
+    ("A2.7", "aucun statut de phase « ok » ; statuts probants",
+     lambda t: re.search(r"(?<!« )\bok\b(?! »)", t.split("Météo par phase")[-1][:3000]) is None
+     and ("aucun signal défavorable" in t or "non évalué" in t)),
+    ("A3.1", "calcul de complétude publié",
+     lambda t: "Calcul de la complétude des sources" in t),
+    ("A3.2", "échéance estimée avec fenêtre et origine",
+     lambda t: ("ESTIMATION" in t and "hypothèse de cycle" in t) or "estimée" not in t),
+    ("A3.3", "âge de la consultation SIGMET",
+     lambda t: "consulté il y a" in t and "reconsulter avant le vol" in t),
+    ("A3.6", "temps de calcul et délai depuis la demande distingués",
+     lambda t: "temps de calcul" in t and "délai depuis la demande" in t),
+]
+
+
 def text_of(pdf):
     from pypdf import PdfReader
     return "\n".join(p.extract_text() or "" for p in PdfReader(pdf).pages)
 
 
-def check(pdf):
+def check(pdf, criteres=None):
     t = " ".join(text_of(pdf).split())           # espaces et retours à la ligne normalisés
     t = t.split("Historique des versions pour ce vol")[0] + (" Historique des versions"
                                                              if "Historique des versions" in t else "")
-    return [(ref, lib, bool(fn(t))) for ref, lib, fn in CRITERES]
+    return [(ref, lib, bool(fn(t))) for ref, lib, fn in (CRITERES if criteres is None else criteres)]
 
 
 def main():
-    res = [check(p) for p in sys.argv[1:]]
-    head = "audit  critère" + "".join(f" | {i + 1}" for i in range(len(res)))
-    print(head)
-    for k, (ref, lib, _) in enumerate(CRITERES):
-        print(f"{ref:6s} {lib[:62]:62s}" + "".join(f" | {'OK' if r[k][2] else '--'}" for r in res))
-    for i, (p, r) in enumerate(zip(sys.argv[1:], res)):
-        print(f"{i + 1}: {sum(x[2] for x in r)}/{len(r)}  {p}")
+    for titre, crit in (("Audit 1 (brief 1726)", CRITERES), ("Audit 2 (brief 2314)", CRITERES_AUDIT2)):
+        res = [check(p, crit) for p in sys.argv[1:]]
+        print(f"--- {titre}")
+        print("audit  critère" + "".join(f" | {i + 1}" for i in range(len(res))))
+        for k, (ref, lib, _) in enumerate(crit):
+            print(f"{ref:6s} {lib[:62]:62s}" + "".join(f" | {'OK' if r[k][2] else '--'}" for r in res))
+        for i, (p, r) in enumerate(zip(sys.argv[1:], res)):
+            print(f"{i + 1}: {sum(x[2] for x in r)}/{len(r)}  {p}")
 
 
 if __name__ == "__main__":

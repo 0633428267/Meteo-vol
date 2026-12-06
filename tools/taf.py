@@ -152,6 +152,11 @@ def parse(raw: str, ref: dt.datetime, status: str = "complete") -> Taf:
     return Taf(st, issued, vf, vt, groups, raw, status, notes)
 
 
+def _overlap_min(g, w0, w1):
+    a, b = max(g.start, w0), min(g.end, w1)
+    return max(0, int((b - a).total_seconds() // 60))
+
+
 def at(taf: Taf, t: dt.datetime, margin_min: int = 60):
     """Situation à l'heure t : base en vigueur, groupes actifs à t, groupes actifs dans t ± marge."""
     w0, w1 = t - dt.timedelta(minutes=margin_min), t + dt.timedelta(minutes=margin_min)
@@ -177,24 +182,36 @@ def at(taf: Taf, t: dt.datetime, margin_min: int = 60):
             if g.start <= t < g.end:
                 etat = "actif à l'heure prévue"
             elif g.start < w1 and g.end > w0:
-                etat = f"actif dans la fenêtre ±{margin_min} min"
+                etat = (f"pas actif à l'heure prévue ; recoupe la fenêtre ±{margin_min} min sur "
+                        f"{_overlap_min(g, w0, w1)} min")
             elif g.end <= w0:
                 etat = "expiré"
             else:
                 etat = "à venir"
         out["groupes"].append({"type": g.kind, "prob": g.prob, "debut": g.start, "fin": g.end, "texte": g.text,
-                               "etat": etat, "cond": g.cond})
-    # conditions retenues = la plus mauvaise de la base et des groupes actifs défavorables (règle 9)
-    worst = {"ceiling_ft": base.get("ceiling_ft"), "vis_m": base.get("vis_m"), "wx": list(base.get("wx", []))}
-    for g in out["groupes"]:
-        if g["etat"].startswith("actif") or g["etat"].startswith("en transition"):
+                               "etat": etat, "cond": g.cond, "actif_eta": g.start <= t < g.end,
+                               "recouvrement_min": _overlap_min(g, w0, w1)})
+    # Deux lectures séparées (audit 2, 2.5) :
+    # - a_eta : base + groupes actifs À L'HEURE PRÉVUE exacte (ce que le TAF annonce pour cette heure) ;
+    # - retenu : lecture PRUDENTE de la règle 9, qui ajoute les groupes défavorables recoupant la fenêtre
+    #   ±marge (l'heure de passage elle-même est incertaine). Ce n'est pas « la condition attendue ».
+    def worst_of(groups):
+        w = {"ceiling_ft": base.get("ceiling_ft"), "vis_m": base.get("vis_m"), "wx": list(base.get("wx", []))}
+        for g in groups:
             c = g["cond"]
-            if c.get("ceiling_ft") is not None and (worst["ceiling_ft"] is None or c["ceiling_ft"] < worst["ceiling_ft"]):
-                worst["ceiling_ft"] = c["ceiling_ft"]
-            if c.get("vis_m") is not None and (worst["vis_m"] is None or c["vis_m"] < worst["vis_m"]):
-                worst["vis_m"] = c["vis_m"]
-            worst["wx"] += [x for x in c.get("wx", []) if x not in worst["wx"]]
-    out["retenu"] = worst
+            if c.get("ceiling_ft") is not None and (w["ceiling_ft"] is None or c["ceiling_ft"] < w["ceiling_ft"]):
+                w["ceiling_ft"] = c["ceiling_ft"]
+            if c.get("vis_m") is not None and (w["vis_m"] is None or c["vis_m"] < w["vis_m"]):
+                w["vis_m"] = c["vis_m"]
+            w["wx"] += [x for x in c.get("wx", []) if x not in w["wx"]]
+        return w
+
+    at_eta = [g for g in out["groupes"] if g["etat"] in ("actif à l'heure prévue", "en transition à l'heure prévue")]
+    window = [g for g in out["groupes"] if g not in at_eta and (g["etat"].startswith("pas actif à l'heure prévue")
+                                                                or g["etat"] == "en transition dans la fenêtre")]
+    out["a_eta"] = worst_of(at_eta)
+    out["retenu"] = worst_of(at_eta + window)
+    out["fenetre_seule"] = window       # groupes qui ne jouent que dans la lecture prudente
     if taf.status != "complete":
         out["notes"].append("TAF incomplet : les groupes non récupérés ne sont ni reconstruits ni supposés ; "
                             "la situation retenue peut être plus mauvaise")
