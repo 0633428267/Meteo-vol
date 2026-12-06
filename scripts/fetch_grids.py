@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""
+Télécharge les grilles Météo-France utiles au vol à basse altitude et les écrit
+en fichiers .npz compacts dans OUT_DIR (publiés ensuite sur la branche `data`).
+
+- AROME 0,025° et ARPEGE 0,1° : profils isobares 1000 -> 700 hPa (~0-10 000 ft)
+  sur le couloir Paris -> Alpes (température, humidité, vent, géopotentiel,
+  eau liquide nuageuse si disponible).
+- AROME 0,025° et AROME-PI 0,01° : champs de surface pour le brouillard et les
+  phénomènes verglaçants (visibilité, diagnostic brouillard, type de
+  précipitation, nébulosité basse, T et HR à 2 m) s'ils existent dans l'API.
+
+Les noms des variables sont cherchés dans les capabilities ; la liste complète
+est enregistrée dans capabilities_<modèle>.json et chaque choix dans log.json.
+Une variable absente n'arrête jamais le run.
+
+Secret requis : METEOFRANCE_APPLICATION_ID (la chaîne après "Basic").
+Variable MODELS : liste des modèles à traiter (arome,arpege,aromepi).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+OUT = Path(os.environ.get("OUT_DIR", "out"))
+APP_ID = os.environ.get("METEOFRANCE_APPLICATION_ID", "").strip()
+if APP_ID.lower().startswith("basic "):
+    APP_ID = APP_ID[6:].strip()
+PAUSE_S = float(os.environ.get("PAUSE_S", 1.3))  # limite Météo-France ~50 requêtes/min
+
+BOXES = {
+    "route": ((45.0, 49.2), (1.5, 7.2)),   # Toussus -> Annecy -> Courchevel
+    "alpes": ((45.2, 46.4), (5.7, 7.1)),   # Annecy, Genève, Chambéry, Tarentaise
+    "paris": ((48.5, 49.0), (1.7, 2.6)),   # Toussus, Orly
+}
+LEVELS = [1000, 950, 925, 900, 850, 800, 750, 700]
+
+# clé : (nom exact probable, mots-clés obligatoires, mots exclus)
+PROFILE_VARS = {
+    "t": ("TEMPERATURE__ISOBARIC_SURFACE", ["TEMPERATURE", "ISOBARIC"], ["WET", "POTENTIAL", "DEW"]),
+    "rh": ("RELATIVE_HUMIDITY__ISOBARIC_SURFACE", ["RELATIVE_HUMIDITY", "ISOBARIC"], []),
+    "u": ("U_COMPONENT_OF_WIND__ISOBARIC_SURFACE", ["U_COMPONENT_OF_WIND", "ISOBARIC"], ["GUST"]),
+    "v": ("V_COMPONENT_OF_WIND__ISOBARIC_SURFACE", ["V_COMPONENT_OF_WIND", "ISOBARIC"], ["GUST"]),
+    "z": ("GEOPOTENTIAL__ISOBARIC_SURFACE", ["GEOPOTENTIAL", "ISOBARIC"], []),
+    "clw": (None, ["CLOUD", "WATER", "ISOBARIC"], ["ICE", "VAPOUR", "VAPOR", "RAIN", "SNOW", "GRAUPEL"]),
+}
+SURFACE_VARS = {
+    "vis": (None, ["VISIBILITY"], ["HYDRO", "PRECIP"]),
+    "vis_hydro": (None, ["VISIBILITY"], []),          # gardé seulement s'il diffère de vis
+    "fog": (None, ["FOG"], []),
+    "ptype": (None, ["PRECIPITATION_TYPE"], ["SEVER"]),
+    "ptype_sev": (None, ["SEVER", "PRECIPITATION_TYPE"], []),
+    "lcc": (None, ["LOW_CLOUD_COVER"], []),
+    "t2m": (None, ["TEMPERATURE", "SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND"], ["WET", "DEW", "MAX", "MIN"]),
+    "rh2m": (None, ["RELATIVE_HUMIDITY", "SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND"], []),
+    "freezing": (None, ["FREEZING"], []),
+}
+
+MODELS = {
+    # nom : classe meteole, kwargs, {type: (boîtes, pas en minutes, échéance max en h, sous-échantillonnage)}
+    "arome": ("AromeForecast", {"territory": "FRANCE", "precision": 0.025}, {
+        "profile": (["route"], 60 * int(os.environ.get("AROME_STEP_H", 3)), int(os.environ.get("AROME_MAX_H", 48)), 2),
+        "surface": (["route"], 60 * int(os.environ.get("AROME_STEP_H", 3)), int(os.environ.get("AROME_MAX_H", 48)), 2),
+    }),
+    "arpege": ("ArpegeForecast", {"territory": "EUROPE"}, {
+        "profile": (["route"], 60 * int(os.environ.get("ARPEGE_STEP_H", 6)), int(os.environ.get("ARPEGE_MAX_H", 96)), 1),
+    }),
+    "aromepi": ("AromePIForecast", {"territory": "FRANCE", "precision": 0.01}, {
+        "surface": (["alpes", "paris"], int(os.environ.get("PI_STEP_MIN", 30)), 6, 1),
+    }),
+}
+
+log: dict = {"started_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "models": {}, "errors": []}
+
+
+def save_log():
+    OUT.mkdir(parents=True, exist_ok=True)
+    log["finished_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (OUT / "log.json").write_text(json.dumps(log, indent=1, default=str))
+
+
+def find_indicator(indicators, exact, keywords, exclude):
+    if exact and exact in indicators:
+        return exact
+    c = [i for i in indicators if all(k in i for k in keywords) and not any(x in i for x in exclude)]
+    return sorted(c, key=len)[0] if c else None
+
+
+def coverage_id(caps, ind, run):
+    rows = caps[(caps["indicator"] == ind) & (caps["run"] == run)]
+    if rows.empty:
+        rows = caps[caps["indicator"] == ind]
+        run = rows["run"].max()
+        rows = rows[rows["run"] == run]
+    intervals = [i for i in rows["interval"].unique().tolist() if i]
+    if not intervals:
+        return f"{ind}___{run}"
+    pref = [i for i in intervals if i in ("PT1H", "PT15M")]
+    return f"{ind}___{run}_{(pref or intervals)[0]}"
+
+
+def value_column(df):
+    known = {"latitude", "longitude", "run", "forecast_horizon", "number", "ensemble_number"}
+    return [c for c in df.columns if c not in known][0]
+
+
+def grid_from_df(df):
+    piv = df.pivot_table(index="latitude", columns="longitude", values=value_column(df))
+    return piv.index.values.astype("float32"), piv.columns.values.astype("float32"), piv.values
+
+
+def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
+    """Renvoie (lats, lons, horizons, array[time, level, lat, lon]) ou None."""
+    axis = fc.get_coverage_description(cid)
+    hz = [h for h in axis["forecast_horizons"]
+          if h.total_seconds() % (step_min * 60) == 0 and h.total_seconds() <= max_h * 3600]
+    if levels is None:  # champ de surface
+        heights = [int(x) for x in axis["heights"]]
+        lev_list = [("h", 2 if 2 in heights else heights[0])] if heights else [(None, None)]
+    else:
+        avail = [int(p) for p in axis["pressures"]]
+        lev_list = [("p", p) for p in levels if p in avail]
+    la, lo = fc._check_and_format_coords(*BOXES[box], axis)
+    lats = lons = arr = None
+    for ti, h in enumerate(hz):
+        for li, (kind, val) in enumerate(lev_list):
+            for attempt in range(2):
+                try:
+                    mlog["requests"] += 1
+                    df = fc._get_data_single_forecast(
+                        coverage_id=cid, forecast_horizon=h, ensemble_number=None,
+                        pressure=val if kind == "p" else None,
+                        height=val if kind == "h" else None, lat=la, lon=lo)
+                    gl, go, g = grid_from_df(df)
+                    if arr is None:
+                        lats, lons = gl, go
+                        arr = np.full((len(hz), len(lev_list), len(lats), len(lons)), np.nan, "float32")
+                    if g.shape == arr.shape[2:]:
+                        arr[ti, li] = g
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if attempt == 1:
+                        mlog["failures"] += 1
+                        log["errors"].append(f"{tag} {val} +{h}: {str(e)[:200]}")
+                    time.sleep(5)
+            time.sleep(PAUSE_S)
+    if arr is None:
+        return None
+    return lats, lons, hz, [v for _, v in lev_list], arr
+
+
+def fetch_model(name, previous):
+    import meteole
+
+    cls_name, kwargs, plan = MODELS[name]
+    mlog = log["models"].setdefault(name, {"variables": {}, "requests": 0, "failures": 0})
+    fc = getattr(meteole, cls_name)(application_id=APP_ID, **kwargs)
+    caps = fc.capabilities
+    indicators = sorted(caps["indicator"].unique().tolist())
+    (OUT / f"capabilities_{name}.json").write_text(json.dumps(indicators, indent=1))
+    mlog["n_indicators"] = len(indicators)
+
+    run = caps["run"].max()
+    mlog["run"] = run
+    if previous.get(name, {}).get("run") == run and not os.environ.get("FORCE"):
+        mlog["skipped"] = "run déjà téléchargé"
+        return previous[name]
+    run_dt = dt.datetime.strptime(run, "%Y-%m-%dT%H.%M.%SZ")
+    meta = {"model": name, "run": run, "files": [], "variables": {},
+            "fetched_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    for kind, (boxes, step_min, max_h, stride) in plan.items():
+        wanted = PROFILE_VARS if kind == "profile" else SURFACE_VARS
+        chosen = {}
+        for key, (exact, kws, excl) in wanted.items():
+            if key == "vis_hydro":
+                excl = [chosen.get("vis") or "§"]
+                ind = next((i for i in sorted(indicators, key=len)
+                            if "VISIBILITY" in i and i not in excl), None)
+            else:
+                ind = find_indicator(indicators, exact, kws, excl)
+            mlog["variables"][f"{kind}:{key}"] = ind
+            if ind:
+                chosen[key] = ind
+        if kind == "profile" and not {"t", "rh"} <= set(chosen):
+            log["errors"].append(f"{name}: T ou HR isobare introuvable")
+            continue
+        for box in boxes:
+            cube, grid = {}, None
+            for key, ind in chosen.items():
+                tag = f"{name}/{kind}/{box}/{key}"
+                try:
+                    res = fetch_cube(fc, mlog, tag, coverage_id(caps, ind, run), box, step_min, max_h,
+                                     LEVELS if kind == "profile" else None)
+                except Exception as e:  # noqa: BLE001
+                    log["errors"].append(f"{tag}: {str(e)[:300]}")
+                    continue
+                if res is None:
+                    continue
+                lats, lons, hz, levs, arr = res
+                if grid is None:
+                    grid = (lats, lons, hz, levs)
+                elif arr.shape[0] != len(grid[2]) or arr.shape[2:] != (len(grid[0]), len(grid[1])):
+                    log["errors"].append(f"{tag}: grille différente, ignorée")
+                    continue
+                if kind == "profile" and len(levs) != len(grid[3]):
+                    log["errors"].append(f"{tag}: niveaux {levs} ≠ {grid[3]}, ignoré")
+                    continue
+                cube[key] = arr if kind == "profile" else arr[:, 0]
+                save_log()
+            if not cube:
+                continue
+            lats, lons, hz, levs = grid
+            if "t" in cube and np.nanmean(cube["t"]) > 100:
+                cube["t"] -= 273.15
+            if "t2m" in cube and np.nanmean(cube["t2m"]) > 100:
+                cube["t2m"] -= 273.15
+            if "z" in cube and np.nanmean(cube["z"]) > 20000:
+                cube["z"] /= 9.80665
+            valid = np.array([(run_dt + h).strftime("%Y-%m-%dT%H:%MZ") for h in hz])
+            s = stride
+            sl = (slice(None),) * (2 if kind == "profile" else 1) + (slice(None, None, s), slice(None, None, s))
+            fname = f"{name}_{box}.npz" if kind == "profile" else f"{name}_surface_{box}.npz"
+            extra = {"levels": np.array(levs)} if kind == "profile" else {}
+            np.savez_compressed(OUT / fname, lat=lats[::s], lon=lons[::s], valid=valid, run=np.array(run),
+                                **extra, **{k: v[sl].astype("float16") for k, v in cube.items()})
+            meta["files"].append(fname)
+            meta["variables"][fname] = sorted(cube)
+            if name == "arome" and kind == "profile" and box == "route":
+                lo_b, la_b = BOXES["alpes"][1], BOXES["alpes"][0]
+                mla = (lats >= la_b[0]) & (lats <= la_b[1])
+                mlo = (lons >= lo_b[0]) & (lons <= lo_b[1])
+                np.savez_compressed(OUT / "arome_alpes.npz", lat=lats[mla], lon=lons[mlo], valid=valid,
+                                    run=np.array(run), levels=np.array(levs),
+                                    **{k: v[:, :, mla][:, :, :, mlo].astype("float16") for k, v in cube.items()})
+                meta["files"].append("arome_alpes.npz")
+            meta.setdefault("valid", {})[fname] = [valid[0], valid[-1]]
+    if not meta["files"]:
+        raise RuntimeError(f"{name}: aucune donnée récupérée")
+    return meta
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    if not APP_ID:
+        log["errors"].append("Secret METEOFRANCE_APPLICATION_ID absent")
+        save_log()
+        sys.exit(1)
+    prev_path = OUT / "manifest.json"
+    previous = json.loads(prev_path.read_text()) if prev_path.exists() else {}
+    manifest = dict(previous)
+    ok = False
+    for name in [m.strip() for m in os.environ.get("MODELS", "arome,arpege,aromepi").split(",")]:
+        if name not in MODELS:
+            continue
+        try:
+            manifest[name] = fetch_model(name, previous)
+            ok = True
+        except Exception as e:  # noqa: BLE001
+            log["errors"].append(f"{name}: {e}")
+            log["errors"].append(traceback.format_exc()[-1500:])
+        save_log()
+    manifest["updated_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    prev_path.write_text(json.dumps(manifest, indent=1, default=str))
+    save_log()
+    print(json.dumps(log, indent=1, default=str)[:4000])
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

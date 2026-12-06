@@ -1,0 +1,8 @@
+meteole==0.2.8
+meteodata-lab
+cfgrib
+eccodes
+xarray
+pandas
+numpy
+scipy
