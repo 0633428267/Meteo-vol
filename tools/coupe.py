@@ -35,6 +35,14 @@ AIRFIELDS = {  # lat, lon, altitude ft
 FT = 3.28084
 
 
+def z_to_m(z):
+    """Géopotentiel (m²/s²) -> altitude (m). Les niveaux 1000-700 hPa sont sous ~3 300 m : une valeur
+    au-delà de 6 000 ne peut être qu'un géopotentiel non converti (cas des fichiers du 6/12/2026, où
+    l'ancien seuil sur la moyenne avait laissé passer z en m²/s² par haute pression)."""
+    z = np.asarray(z, dtype="float64")
+    return z / 9.80665 if np.nanmax(z) > 6000 else z
+
+
 def load(src: str, name: str) -> dict:
     import os
     if src.startswith("http") or not os.path.isdir(src):
@@ -202,6 +210,8 @@ def section(d, wps, depart, tas_kt):
                 b = bilinear(arr[ti, li], lats, lons, la, lo)
                 res[li, k] = (1 - w) * a + w * b
         out[key] = res
+    if "z" in out:
+        out["z"] = z_to_m(out["z"])
     out["alt_ft"] = (out["z"] if "z" in out else
                      np.repeat(std_alt_m(levels)[:, None], len(pts), 1)) * FT
     if "t" in out and "rh" in out:
@@ -385,6 +395,10 @@ def compare_rows(repo, wps, names, depart, gs, alt_ft=None, models=MODELS_ALL):
             r["run"] = str(d["run"])[:22]
         except Exception as e:  # noqa: BLE001
             r["statut"] = f"indisponible ({str(e)[:50]})"
+            rows.append(r)
+            continue
+        if "t" not in s or "rh" not in s:
+            r["statut"] = "données incomplètes (T ou HR absente du fichier)"
             rows.append(r)
             continue
         if np.all(np.isnan(s["t"])):
