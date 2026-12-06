@@ -130,6 +130,9 @@ def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
         lev_list = [("p", p) for p in levels if p in avail]
     la, lo = fc._check_and_format_coords(*BOXES[box], axis)
     lats = lons = arr = None
+    total = len(hz) * len(lev_list)
+    t0 = time.time()
+    print(f"[{tag}] {total} requêtes ({len(hz)} échéances x {len(lev_list)} niveaux)", flush=True)
     for ti, h in enumerate(hz):
         for li, (kind, val) in enumerate(lev_list):
             for attempt in range(2):
@@ -152,6 +155,9 @@ def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
                         log["errors"].append(f"{tag} {val} +{h}: {str(e)[:200]}")
                     time.sleep(5)
             time.sleep(PAUSE_S)
+        done = (ti + 1) * len(lev_list)
+        print(f"[{tag}] {done}/{total} requêtes, {time.time() - t0:.0f} s, échecs cumulés : {mlog['failures']}",
+              flush=True)
     if arr is None:
         return None
     return lats, lons, hz, [v for _, v in lev_list], arr
@@ -162,6 +168,7 @@ def fetch_model(name, previous):
 
     cls_name, kwargs, plan = MODELS[name]
     mlog = log["models"].setdefault(name, {"variables": {}, "requests": 0, "failures": 0})
+    print(f"=== {name} : début", flush=True)
     fc = getattr(meteole, cls_name)(application_id=APP_ID, **kwargs)
     caps = fc.capabilities
     indicators = sorted(caps["indicator"].unique().tolist())
