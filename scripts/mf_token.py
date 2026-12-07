@@ -18,12 +18,20 @@ from __future__ import annotations
 import time
 
 TOKEN_URL = "https://portail-api.meteofrance.fr/token"
+
+
+class PortailBloque(RuntimeError):
+    """Le pare-feu de Météo-France rejette nos demandes (« Request Rejected »).
+    On s'arrête tout de suite : réessayer ne ferait qu'aggraver le blocage (correctif du 7/12, 10h45)."""
+    fatal = True
+
+
 VARIANTES = (("avec grant_type=client_credentials", {"grant_type": "client_credentials"}),
              ("sans grant_type (méthode meteole)", None))
 
 
 def _excerpt(text: str, secret: str) -> str:
-    t = (text or "")[:240]
+    t = (text or "")[:420]   # assez long pour garder le « support ID » du pare-feu Météo-France
     if secret:
         t = t.replace(secret, "***")
     return " ".join(t.split())
@@ -54,6 +62,12 @@ def get_token(app_id: str, post=None, tries: int = 3, wait_s: float = 20.0, slee
                     journal.append(entry)
                     return tok
                 entry["debut_reponse"] = _excerpt(getattr(r, "text", ""), app_id)
+                if "Request Rejected" in (getattr(r, "text", "") or ""):
+                    entry["resultat"] = "pare-feu : arrêt immédiat, aucun autre essai"
+                    journal.append(entry)
+                    raise PortailBloque("pare-feu Météo-France (Request Rejected) : " + entry["debut_reponse"])
+            except PortailBloque:
+                raise
             except Exception as e:  # noqa: BLE001 – réseau, délai, TLS : on note et on continue
                 entry["erreur"] = f"{type(e).__name__}: {str(e)[:200]}"
             journal.append(entry)

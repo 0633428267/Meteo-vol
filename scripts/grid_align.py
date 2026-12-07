@@ -56,6 +56,10 @@ def with_retry(fn, tries=3, wait_s=30.0, sleep=None, note=None):
             return fn()
         except Exception as e:  # noqa: BLE001 – on journalise tout, puis on relance la dernière erreur
             last = e
+            if getattr(e, "fatal", False):      # pare-feu Météo-France : on ne réessaie jamais
+                if note is not None:
+                    note(f"essai {k}/{tries} : {type(e).__name__} : {str(e)[:200]} (arrêt, pas de nouvel essai)")
+                raise
             if note is not None:
                 note(f"essai {k}/{tries} : {type(e).__name__} : {str(e)[:200]}")
             if k < tries:

@@ -185,7 +185,10 @@ if __name__ == "__main__":
 
     if "--test" in sys.argv:
         c = Client(os.environ.get("AUTOROUTER_EMAIL", "").strip(), os.environ.get("AUTOROUTER_PASSWORD", ""))
-        for line in check_access(c):
+        lignes = check_access(c)
+        for line in lignes:
             print(line)
         for line in c.journal:
             print("journal :", line)
+        # croix rouge dans GitHub quand l'accès n'est pas actif (le verdict reste écrit ci-dessus)
+        sys.exit(0 if any(line.startswith("jeton : OK") for line in lignes) else 1)

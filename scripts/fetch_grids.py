@@ -15,7 +15,15 @@ est enregistrée dans capabilities_<modèle>.json et chaque choix dans log.json.
 Une variable absente n'arrête jamais le run.
 
 Secret requis : METEOFRANCE_APPLICATION_ID (la chaîne après "Basic").
-Variable MODELS : liste des modèles à traiter (arome,arpege,aromepi).
+
+Depuis le 7/12/2026 : téléchargement À LA DEMANDE seulement, limité à la fenêtre du vol.
+  VOL_DEPART     décollage en heure de Paris, « AAAA-MM-JJ HH:MM » (obligatoire)
+  VOL_DUREE_H    durée couverte après le décollage, en heures (défaut 3)
+  MODELS         « auto » (défaut) : AROME si le vol est à moins de 48 h, ARPEGE au-delà de 42 h,
+                 AROME-PI si le décollage est dans moins de 6 h ; ou une liste explicite.
+  MAX_REQUETES   plafond de requêtes par passage (défaut 700) ; au-delà, arrêt.
+On ne garde que les échéances comprises entre (décollage − 1 h) et (fin + 1 h).
+À la première page « Request Rejected » du pare-feu Météo-France, tout s'arrête.
 """
 from __future__ import annotations
 
@@ -38,6 +46,45 @@ APP_ID = os.environ.get("METEOFRANCE_APPLICATION_ID", "").strip()
 if APP_ID.lower().startswith("basic "):
     APP_ID = APP_ID[6:].strip()
 PAUSE_S = float(os.environ.get("PAUSE_S", 1.3))  # limite Météo-France ~50 requêtes/min
+MAX_REQUETES = int(os.environ.get("MAX_REQUETES", 700))
+MARGE = dt.timedelta(hours=1)
+
+
+class PlafondAtteint(RuntimeError):
+    fatal = True
+
+
+def fenetre_vol(depart_local: str, duree_h: float = 3.0):
+    """« 2026-12-08 10:30 » (heure de Paris) -> (début, fin) en UTC naïf, marge de 1 h comprise."""
+    import zoneinfo
+    if not depart_local or not depart_local.strip():
+        raise ValueError("VOL_DEPART manquant : le téléchargement Météo-France ne se fait que pour un vol donné")
+    t = dt.datetime.strptime(depart_local.strip().replace("T", " ")[:16], "%Y-%m-%d %H:%M")
+    t = t.replace(tzinfo=zoneinfo.ZoneInfo("Europe/Paris")).astimezone(dt.timezone.utc).replace(tzinfo=None)
+    return t - MARGE, t + dt.timedelta(hours=float(duree_h)) + MARGE
+
+
+def modeles_auto(debut, fin, now=None):
+    """Seulement les modèles utiles à cette échéance (évite ARPEGE et AROME-PI pour rien)."""
+    now = now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    out = []
+    if fin - now <= dt.timedelta(hours=48):
+        out.append("arome")
+    if fin - now > dt.timedelta(hours=42):
+        out.append("arpege")
+    if debut - now <= dt.timedelta(hours=6) and fin > now:
+        out.append("aromepi")
+    return out
+
+
+def dans_fenetre(run_dt, horizons, fenetre, step_min):
+    """Échéances dont l'heure de validité tombe dans la fenêtre, au pas demandé."""
+    debut, fin = fenetre
+    return [h for h in horizons
+            if h.total_seconds() % (step_min * 60) == 0 and debut <= run_dt + h <= fin]
+
+
+FENETRE = None   # fixée dans main()
 
 BOXES = {
     "route": ((45.0, 49.2), (1.5, 7.2)),   # Toussus -> Annecy -> Courchevel
@@ -82,7 +129,7 @@ MODELS = {
 }
 
 log: dict = {"started_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-             "models": {}, "errors": []}
+             "models": {}, "errors": [], "total_requetes": 0}
 
 
 def save_log():
@@ -96,6 +143,7 @@ def save_log():
     except ValueError:
         hist = []
     resume = {"debut": log.get("started_utc"), "fin": log.get("finished_utc"), "modeles_tentes": ",".join(log.get("models", {})),
+              "fenetre_utc": log.get("fenetre_utc"), "total_requetes": log.get("total_requetes"),
               "modeles": {k: {"run": v.get("run"), "requetes": v.get("requests"), "echecs": v.get("failures"),
                               "connexion": v.get("connexion"),
                               "jeton": MT.resume(v.get("diagnostic_jeton", [])) or None}
@@ -135,11 +183,17 @@ def grid_from_df(df):
     return piv.index.values.astype("float32"), piv.columns.values.astype("float32"), piv.values
 
 
-def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
+def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels, run_dt=None):
     """Renvoie (lats, lons, horizons, array[time, level, lat, lon]) ou None."""
     axis = fc.get_coverage_description(cid)
-    hz = [h for h in axis["forecast_horizons"]
-          if h.total_seconds() % (step_min * 60) == 0 and h.total_seconds() <= max_h * 3600]
+    hz = [h for h in axis["forecast_horizons"] if h.total_seconds() <= max_h * 3600]
+    if FENETRE is not None and run_dt is not None:
+        hz = dans_fenetre(run_dt, hz, FENETRE, step_min)
+    else:
+        hz = [h for h in hz if h.total_seconds() % (step_min * 60) == 0]
+    if not hz:
+        log.setdefault("notes", []).append(f"{tag} : aucune échéance dans la fenêtre du vol, rien demandé")
+        return None
     if levels is None:  # champ de surface
         heights = [int(x) for x in axis["heights"]]
         lev_list = [("h", 2 if 2 in heights else heights[0])] if heights else [(None, None)]
@@ -154,8 +208,11 @@ def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
     for ti, h in enumerate(hz):
         for li, (kind, val) in enumerate(lev_list):
             for attempt in range(2):
+                if log["total_requetes"] >= MAX_REQUETES:
+                    raise PlafondAtteint(f"plafond de {MAX_REQUETES} requêtes atteint, arrêt du passage")
                 try:
                     mlog["requests"] += 1
+                    log["total_requetes"] += 1
                     df = fc._get_data_single_forecast(
                         coverage_id=cid, forecast_horizon=h, ensemble_number=None,
                         pressure=val if kind == "p" else None,
@@ -168,6 +225,8 @@ def fetch_cube(fc, mlog, tag, cid, box, step_min, max_h, levels):
                         arr[ti, li] = g
                     break
                 except Exception as e:  # noqa: BLE001
+                    if getattr(e, "fatal", False):
+                        raise
                     if attempt == 1:
                         mlog["failures"] += 1
                         log["errors"].append(f"{tag} {val} +{h}: {str(e)[:200]}")
@@ -198,11 +257,16 @@ def fetch_model(name, previous):
 
     run = caps["run"].max()
     mlog["run"] = run
-    if previous.get(name, {}).get("run") == run and not os.environ.get("FORCE"):
-        mlog["skipped"] = "run déjà téléchargé"
-        return previous[name]
+    prev = previous.get(name, {})
+    fen_txt = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")] if FENETRE else None
+    deja = prev.get("run") == run and (FENETRE is None or (prev.get("fenetre") and
+                                                           prev["fenetre"][0] <= fen_txt[0] and
+                                                           prev["fenetre"][1] >= fen_txt[1]))
+    if deja and not os.environ.get("FORCE"):
+        mlog["skipped"] = "run déjà téléchargé pour cette fenêtre : aucune requête de données"
+        return prev
     run_dt = dt.datetime.strptime(run, "%Y-%m-%dT%H.%M.%SZ")
-    meta = {"model": name, "run": run, "files": [], "variables": {},
+    meta = {"model": name, "run": run, "files": [], "variables": {}, "fenetre": fen_txt,
             "fetched_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
     for kind, (boxes, step_min, max_h, stride) in plan.items():
@@ -227,8 +291,10 @@ def fetch_model(name, previous):
                 tag = f"{name}/{kind}/{box}/{key}"
                 try:
                     res = fetch_cube(fc, mlog, tag, coverage_id(caps, ind, run), box, step_min, max_h,
-                                     LEVELS if kind == "profile" else None)
+                                     LEVELS if kind == "profile" else None, run_dt)
                 except Exception as e:  # noqa: BLE001
+                    if getattr(e, "fatal", False):
+                        raise
                     log["errors"].append(f"{tag}: {str(e)[:300]}")
                     continue
                 if res is None:
@@ -285,16 +351,31 @@ def fetch_model(name, previous):
 
 
 def main():
+    global FENETRE
     OUT.mkdir(parents=True, exist_ok=True)
     if not APP_ID:
         log["errors"].append("Secret METEOFRANCE_APPLICATION_ID absent")
         save_log()
         sys.exit(1)
+    try:
+        FENETRE = fenetre_vol(os.environ.get("VOL_DEPART", ""), float(os.environ.get("VOL_DUREE_H") or 3))
+    except ValueError as e:
+        log["errors"].append(str(e))
+        save_log()
+        print(e, flush=True)
+        sys.exit(1)
+    log["fenetre_utc"] = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")]
+    choix = os.environ.get("MODELS", "auto").strip() or "auto"
+    noms = modeles_auto(*FENETRE) if choix == "auto" else [m.strip() for m in choix.split(",")]
+    log["modeles_demandes"] = noms
+    print(f"Fenêtre {log['fenetre_utc'][0]} -> {log['fenetre_utc'][1]} UTC ; modèles : {noms or 'aucun'}", flush=True)
+    if not noms:
+        log["errors"].append("aucun modèle Météo-France ne couvre cette fenêtre (vol passé ou trop lointain)")
     prev_path = OUT / "manifest.json"
     previous = json.loads(prev_path.read_text()) if prev_path.exists() else {}
     manifest = dict(previous)
     ok = False
-    for name in [m.strip() for m in os.environ.get("MODELS", "arome,arpege,aromepi").split(",")]:
+    for name in noms:
         if name not in MODELS:
             continue
         try:
@@ -302,8 +383,13 @@ def main():
             ok = True
         except Exception as e:  # noqa: BLE001
             log["errors"].append(f"{name}: {e}")
+            if getattr(e, "fatal", False):
+                log["errors"].append("arrêt immédiat : aucun autre modèle tenté (on ne relance pas sur un refus)")
+                save_log()
+                break
             log["errors"].append(traceback.format_exc()[-1500:])
         save_log()
+    print(f"Requêtes Météo-France pour ce passage : {log['total_requetes']}", flush=True)
     manifest["updated_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     prev_path.write_text(json.dumps(manifest, indent=1, default=str))
     save_log()
