@@ -207,8 +207,15 @@ def at(taf: Taf, t: dt.datetime, margin_min: int = 60):
         return w
 
     at_eta = [g for g in out["groupes"] if g["etat"] in ("actif à l'heure prévue", "en transition à l'heure prévue")]
-    window = [g for g in out["groupes"] if g not in at_eta and (g["etat"].startswith("pas actif à l'heure prévue")
-                                                                or g["etat"] == "en transition dans la fenêtre")]
+    def defavorable(g):  # un groupe favorable (CAVOK, plafond qui remonte) n'entre jamais dans la lecture prudente
+        c = g["cond"]
+        return ((c.get("ceiling_ft") is not None and (base.get("ceiling_ft") is None
+                                                      or c["ceiling_ft"] < base["ceiling_ft"]))
+                or (c.get("vis_m") is not None and (base.get("vis_m") is None or c["vis_m"] < base["vis_m"]))
+                or any(w for w in c.get("wx", []) if w not in base.get("wx", [])))
+
+    window = [g for g in out["groupes"] if g not in at_eta and defavorable(g)
+              and (g["etat"].startswith("pas actif à l'heure prévue") or g["etat"] == "en transition dans la fenêtre")]
     out["a_eta"] = worst_of(at_eta)
     out["retenu"] = worst_of(at_eta + window)
     out["fenetre_seule"] = window       # groupes qui ne jouent que dans la lecture prudente
