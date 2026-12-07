@@ -32,14 +32,24 @@ def test_html_puis_jeton_avec_grant_type():
 
 def test_echec_complet_donne_un_diagnostic_lisible_sans_secret():
     def post(url, headers, data, timeout):
-        return R(403, "text/html", f"<html>Request Rejected {SECRET}</html>")
+        return R(403, "text/html", f"<html>Forbidden {SECRET}</html>")
 
     j = []
     with pytest.raises(RuntimeError) as e:
         MT.get_token(SECRET, post=post, journal=j, tries=2, sleep=lambda s: None)
     msg = str(e.value)
-    assert "HTTP 403 text/html" in msg and "Request Rejected" in msg and SECRET not in msg
+    assert "HTTP 403 text/html" in msg and "Forbidden" in msg and SECRET not in msg
     assert len(j) == 4 and all(SECRET not in str(x) for x in j)
+
+
+def test_pare_feu_secret_masque_et_arret():
+    def post(url, headers, data, timeout):
+        return R(200, "text/html", f"<html>Request Rejected {SECRET} Your support ID is 42</html>")
+
+    j = []
+    with pytest.raises(MT.PortailBloque) as e:
+        MT.get_token(SECRET, post=post, journal=j, sleep=lambda s: None)
+    assert len(j) == 1 and SECRET not in str(e.value) and "support ID is 42" in str(e.value)
 
 
 def test_secret_absent():
