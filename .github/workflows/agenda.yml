@@ -1,0 +1,47 @@
+name: agenda
+
+# Lit l'agenda Google de JC toutes les 15 minutes (événements « VOL … ») et ne lance le
+# téléchargement que pour un vol dans les 36 h, au plus une fois toutes les 6 h par vol.
+# La lecture de l'agenda ne fait aucune requête Météo-France.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lancer: ${{ steps.lire.outputs.lancer }}
+      depart: ${{ steps.lire.outputs.depart }}
+      duree_h: ${{ steps.lire.outputs.duree_h }}
+      route: ${{ steps.lire.outputs.route }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Lire l'agenda
+        id: lire
+        env:
+          AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 scripts/agenda.py
+
+  telecharger:
+    needs: verifier
+    if: needs.verifier.outputs.lancer == 'true'
+    uses: ./.github/workflows/meteo.yml
+    with:
+      depart: ${{ needs.verifier.outputs.depart }}
+      duree_h: ${{ needs.verifier.outputs.duree_h }}
+      route: ${{ needs.verifier.outputs.route }}
+      quoi: tout
+    secrets: inherit
