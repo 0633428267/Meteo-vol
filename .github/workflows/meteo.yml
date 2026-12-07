@@ -1,19 +1,24 @@
 name: meteo-grilles
 
 on:
-  schedule:
-    - cron: "17 */3 * * *"          # Météo-France AROME, ARPEGE, AROME-PI : toutes les 3 h
-    - cron: "47 5-20 * * *"         # AROME-PI seul : toutes les heures de 6h à 21h (Paris)
-    - cron: "40 2,8,14,20 * * *"    # MétéoSuisse ICON-CH1 + Open-Meteo : toutes les 6 h
+  # Plus aucun lancement automatique (7/12/2026) : on ne télécharge que pour un vol donné.
   workflow_dispatch:
     inputs:
+      depart:
+        description: "Décollage, heure de Paris (AAAA-MM-JJ HH:MM)"
+        required: true
+        type: string
+      duree_h:
+        description: "Heures à couvrir après le décollage (aller seul ≈ 3, aller-retour dans la journée ≈ 8)"
+        type: string
+        default: "3"
       quoi:
         description: "Que télécharger"
         type: choice
-        options: [tout, meteofrance, arome-pi, suisse-openmeteo]
+        options: [tout, meteofrance, suisse-openmeteo]
         default: tout
       force:
-        description: "Retélécharger même si le run Météo-France est déjà présent"
+        description: "Retélécharger même si le run Météo-France couvre déjà ce vol"
         type: boolean
         default: false
 
@@ -27,14 +32,14 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: "1"
       OUT_DIR: out
       ROUTE: LFPN,LFLP,LFLJ
-      MANUEL: ${{ github.event_name == 'workflow_dispatch' }}
       QUOI: ${{ inputs.quoi }}
-      CRON: ${{ github.event.schedule }}
+      VOL_DEPART: ${{ inputs.depart }}
+      VOL_DUREE_H: ${{ inputs.duree_h }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,34 +64,26 @@ jobs:
           sudo apt-get install -y -qq libeccodes-dev
           pip install -r requirements.txt
 
-      - name: Météo-France (AROME, ARPEGE, AROME-PI)
-        timeout-minutes: 130
-        if: env.CRON == '17 */3 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'meteofrance'))
+      - name: Météo-France (seulement les modèles et échéances du vol)
+        timeout-minutes: 30
+        if: env.QUOI == 'tout' || env.QUOI == 'meteofrance'
         continue-on-error: true
         env:
           METEOFRANCE_APPLICATION_ID: ${{ secrets.METEOFRANCE_APPLICATION_ID }}
-          MODELS: arome,arpege,aromepi
+          MODELS: auto
+          MAX_REQUETES: "700"
           FORCE: ${{ inputs.force && '1' || '' }}
-        run: python scripts/fetch_grids.py
-
-      - name: Météo-France AROME-PI seul
-        timeout-minutes: 40
-        if: env.CRON == '47 5-20 * * *' || (env.MANUEL == 'true' && env.QUOI == 'arome-pi')
-        continue-on-error: true
-        env:
-          METEOFRANCE_APPLICATION_ID: ${{ secrets.METEOFRANCE_APPLICATION_ID }}
-          MODELS: aromepi
         run: python scripts/fetch_grids.py
 
       - name: Open-Meteo (ICON-D2, ICON-EU, ECMWF, GFS, surface ICON-CH1/CH2)
         timeout-minutes: 20
-        if: env.CRON == '40 2,8,14,20 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'))
+        if: env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'
         continue-on-error: true
         run: python scripts/fetch_openmeteo.py
 
       - name: MétéoSuisse ICON-CH1 (profils, maille 1 km)
         timeout-minutes: 45
-        if: env.CRON == '40 2,8,14,20 * * *' || (env.MANUEL == 'true' && (env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'))
+        if: env.QUOI == 'tout' || env.QUOI == 'suisse-openmeteo'
         continue-on-error: true
         run: python scripts/fetch_icon_ch1.py
 
