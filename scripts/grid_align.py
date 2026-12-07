@@ -43,3 +43,21 @@ def align(ref, var):
     if (iy < 0).any() or (ix < 0).any():
         manq.append("bords de grille")
     return out, ("recalée ; manquant en NaN : " + ", ".join(manq)) if manq else None
+
+
+def with_retry(fn, tries=3, wait_s=30.0, sleep=None, note=None):
+    """Appel réessayé (correctif du 7/12 : jeton Météo-France refusé à 6h59Z, réponse non JSON).
+    Chaque échec est noté avec son type et son message, pour le diagnostic dans le journal."""
+    import time as _t
+    sleep = sleep or _t.sleep
+    last = None
+    for k in range(1, tries + 1):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001 – on journalise tout, puis on relance la dernière erreur
+            last = e
+            if note is not None:
+                note(f"essai {k}/{tries} : {type(e).__name__} : {str(e)[:200]}")
+            if k < tries:
+                sleep(wait_s * k)
+    raise last

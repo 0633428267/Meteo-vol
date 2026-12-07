@@ -31,6 +31,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import grid_align as GA  # noqa: E402
+import mf_token as MT  # noqa: E402
 
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 APP_ID = os.environ.get("METEOFRANCE_APPLICATION_ID", "").strip()
@@ -88,6 +89,20 @@ def save_log():
     OUT.mkdir(parents=True, exist_ok=True)
     log["finished_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (OUT / "log.json").write_text(json.dumps(log, indent=1, default=str))
+    # historique des 30 derniers passages (le journal seul est écrasé à chaque passage)
+    hist_f = OUT / "log_historique.json"
+    try:
+        hist = json.loads(hist_f.read_text()) if hist_f.exists() else []
+    except ValueError:
+        hist = []
+    resume = {"debut": log.get("started_utc"), "fin": log.get("finished_utc"), "modeles_tentes": ",".join(log.get("models", {})),
+              "modeles": {k: {"run": v.get("run"), "requetes": v.get("requests"), "echecs": v.get("failures"),
+                              "connexion": v.get("connexion"),
+                              "jeton": MT.resume(v.get("diagnostic_jeton", [])) or None}
+                          for k, v in log.get("models", {}).items()},
+              "erreurs": [e[:300] for e in log.get("errors", [])]}
+    hist = [h for h in hist if h.get("debut") != resume["debut"]] + [resume]
+    hist_f.write_text(json.dumps(hist[-30:], indent=1, default=str))
 
 
 def find_indicator(indicators, exact, keywords, exclude):
@@ -172,7 +187,10 @@ def fetch_model(name, previous):
     cls_name, kwargs, plan = MODELS[name]
     mlog = log["models"].setdefault(name, {"variables": {}, "requests": 0, "failures": 0})
     print(f"=== {name} : début", flush=True)
-    fc = getattr(meteole, cls_name)(application_id=APP_ID, **kwargs)
+    jt = mlog.setdefault("diagnostic_jeton", [])
+    MT.patch_meteole(APP_ID, jt)          # jeton : grant_type, réessais, code HTTP et réponse notés (7/12)
+    fc = GA.with_retry(lambda: getattr(meteole, cls_name)(application_id=APP_ID, **kwargs), tries=2, wait_s=60,
+                       note=lambda m: mlog.setdefault("connexion", []).append(m))
     caps = fc.capabilities
     indicators = sorted(caps["indicator"].unique().tolist())
     (OUT / f"capabilities_{name}.json").write_text(json.dumps(indicators, indent=1))
