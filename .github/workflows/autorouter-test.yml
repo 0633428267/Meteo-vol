@@ -1,0 +1,25 @@
+name: autorouter-test
+
+# Test d'accès à l'API Autorouter, lancé à la main seulement (bouton « Run workflow »).
+# Il dit en une minute si l'accès API est actif sur le compte, sans rien enregistrer ni publier.
+# Secrets nécessaires : AUTOROUTER_EMAIL et AUTOROUTER_PASSWORD (jamais affichés).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tester l'accès Autorouter
+        env:
+          AUTOROUTER_EMAIL: ${{ secrets.AUTOROUTER_EMAIL }}
+          AUTOROUTER_PASSWORD: ${{ secrets.AUTOROUTER_PASSWORD }}
+        run: python scripts/autorouter.py --test
