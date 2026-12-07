@@ -48,3 +48,18 @@ def test_geopotentiel_converti_meme_par_haute_pression():
     m = coupe.z_to_m(z)
     assert abs(m[0] - 298) < 1 and abs(m[-1] - 3185) < 1
     assert (coupe.z_to_m(np.array([300.0, 1500.0, 3100.0])) == [300.0, 1500.0, 3100.0]).all()
+
+
+def test_connexion_reessayee_et_journalisee():
+    """7/12 6h59Z : jeton Météo-France refusé (réponse non JSON) -> 3 essais, chaque échec noté."""
+    import json as _j
+    appels, notes = [], []
+
+    def fn():
+        appels.append(1)
+        if len(appels) < 3:
+            raise _j.JSONDecodeError("Expecting value", "", 0)
+        return "client"
+
+    assert GA.with_retry(fn, tries=3, wait_s=0, sleep=lambda s: None, note=notes.append) == "client"
+    assert len(appels) == 3 and len(notes) == 2 and "JSONDecodeError" in notes[0]

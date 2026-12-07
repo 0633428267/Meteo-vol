@@ -68,3 +68,15 @@ def test_couverture_et_fin_de_mois():
 
 def test_entete_illisible_echec():
     assert T.parse("TAF", REF).status == "failed"
+
+
+LFPN_0705 = ("TAF LFPN 070500Z 0706/0715 07005KT 6000 OVC006 TEMPO 0706/0710 4000 BR OVC003 "
+             "BECMG 0710/0713 VRB03KT CAVOK")
+
+
+def test_becmg_favorable_hors_lecture_prudente():
+    """7/12 : le BECMG CAVOK en transition dans la fenêtre n'est pas listé comme groupe défavorable."""
+    res = T.at(T.parse(LFPN_0705, dt.datetime(2026, 12, 7, 6, 59, tzinfo=UTC)),
+               dt.datetime(2026, 12, 7, 9, 30, tzinfo=UTC), 60)
+    assert all("CAVOK" not in g["texte"] for g in res["fenetre_seule"])
+    assert res["a_eta"]["ceiling_ft"] == 300 and res["a_eta"]["vis_m"] == 4000
