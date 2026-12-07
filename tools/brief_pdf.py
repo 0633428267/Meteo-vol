@@ -387,6 +387,34 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     S.append(P(sc["note"] + " Barème : " + " ; ".join(f"{k} {v:+d}" for k, v in sc["facteurs"])
                + ". Complétude = part pondérée des sources complètes (partielles à 50 %).", SMALL))
 
+    # ---------------------------------------------------------------- résumé du vol (temps corrigé du vent)
+    resume = None
+    tas = float(brief.get("vol", {}).get("tas_kt") or gs)
+    alt_cr = max((t.get("altitude_ft") or 0) for t in r.get("troncons", [{}])) or None
+    if repo_ok and alt_cr and not r.get("escales"):
+        try:
+            import vol as VOL
+            mbl = {int(k): v for k, v in (brief.get("modeles_vent") or {}).items()}
+            resume = VOL.temps_de_vol(repo, [(p.code, p.lat, p.lon) for p in pts], takeoff, tas, alt_cr, mbl,
+                                      str(tz))
+        except Exception as e:  # noqa: BLE001 – le résumé ne doit jamais empêcher le brief
+            resume = None
+            print("résumé du vol indisponible :", e, file=sys.stderr)
+    resume = resume or brief.get("resume_vol")
+    if resume:
+        S.append(P("Résumé du vol", H2))
+        mp = brief.get("meteo_passage", {})
+        rv = [["Point", "Sans vent (130 kt)", "Corrigé du vent", "Écart", "Vent et vitesse sol", "Météo au passage"]]
+        for row in resume:
+            ec = row.get("ecart_min", 0)
+            rv.append([row["point"], row["sans_vent"], row["corrige"],
+                       "—" if row["detail"] == "décollage" else f"{ec:+d} min", row["detail"],
+                       mp.get(row["point"], "")])
+        S.append(table(rv, [1.4 * cm, 2.0 * cm, 2.1 * cm, 1.3 * cm, 5.3 * cm, 5.4 * cm]))
+        S.append(P(f"Vitesse propre {tas:.0f} kt supposée constante ; vent du modèle à {alt_cr} ft le long de la route, "
+                   "à l'heure de passage (pas d'observation) ; montée et descente non modélisées faute de manuel de vol "
+                   "et de masse : compter quelques minutes de plus à la montée vers 10 000 ft.", SMALL))
+
     S.append(P("Route continue et heures de passage", H2))
     rt = [["Point", "Type", "Distance cumulée", "Arrivée", "Départ", "Altitude ensuite"]]
     for row in tl:

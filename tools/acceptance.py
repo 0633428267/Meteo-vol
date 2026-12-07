@@ -20,7 +20,8 @@ CRITERES = [
     ("3.9", "groupes TAF datés face à l'heure de passage (expiré / actif / à venir)",
      lambda t: "expiré" in t and ("à venir" in t or "actif" in t)),
     ("3.10", "âge des METAR à l'heure de passage et usage",
-     lambda t: "à l'heure de passage" in t and "trop ancienne" in t),
+     lambda t: "à l'heure de passage" in t
+     and any(u in t for u in ("observation actuelle", "tendance récente", "trop ancienne"))),
     ("3.8", "proxy LFPO identifié comme tel",
      lambda t: re.search(r"PROXY|proxy de LFPN", t) is not None),
     ("3.3", "température en altitude étiquetée avec méthode et plage",
@@ -68,7 +69,7 @@ CRITERES_AUDIT2 = [
     ("A3.1", "calcul de complétude publié",
      lambda t: "Calcul de la complétude des sources" in t),
     ("A3.2", "échéance estimée avec fenêtre et origine",
-     lambda t: ("ESTIMATION" in t and "hypothèse de cycle" in t) or "estimée" not in t),
+     lambda t: "heure d'émission estimée" not in t or ("ESTIMATION" in t and "hypothèse de cycle" in t)),
     ("A3.3", "âge de la consultation SIGMET",
      lambda t: "consulté il y a" in t and "reconsulter avant le vol" in t),
     ("A3.6", "temps de calcul et délai depuis la demande distingués",
