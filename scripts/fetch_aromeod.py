@@ -346,6 +346,8 @@ def main():
     manifest = json.loads(man_f.read_text()) if man_f.exists() else {}
     faits = []
     for nom in noms:
+        if nom == "arpege" and "arome" in faits and fen[1] - now <= dt.timedelta(hours=45):
+            break                     # AROME suffit : ARPEGE ne sert qu'au-delà de 45 h ou en secours
         try:
             run, sorties = traiter(nom, MODELES[nom], fen, now, tmp)
             meta = ecrire(nom, MODELES[nom], run, sorties)
