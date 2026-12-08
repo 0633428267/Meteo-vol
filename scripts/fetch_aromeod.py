@@ -263,8 +263,8 @@ def choisir_run(nom, conf, fenetre, now, sondes=None):
 
 
 def traiter(nom, conf, fenetre, now, tmp):
-    mlog = log["modeles"].setdefault(nom, {"fichiers": [], "inventaire": {}})
-    run, groupes = choisir_run(nom, conf, fenetre, now)
+    mlog = log["modeles"].setdefault(nom, {"fichiers": [], "inventaire": {}, "sondes": []})
+    run, groupes = choisir_run(nom, conf, fenetre, now, mlog["sondes"])
     if not run:
         raise RuntimeError(f"{nom} : aucun run publié ne couvre la fenêtre du vol")
     mlog["run"] = f"{run:%Y-%m-%dT%H}.00.00Z"
