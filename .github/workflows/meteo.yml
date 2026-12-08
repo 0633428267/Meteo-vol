@@ -24,15 +24,15 @@ on:
         type: boolean
         default: false
       route:
-        description: "Route, codes OACI séparés par des virgules"
+        description: "Route si départ saisi à la main (codes OACI séparés par des virgules)"
         type: string
-        default: "LFPN,LFLP,LFLJ"
+        default: ""
   # Appelé par le workflow « agenda » quand un événement « VOL … » approche (7/12/2026).
   workflow_call:
     inputs:
       depart:
         type: string
-        required: true
+        default: ""
       duree_h:
         type: string
         default: "3"
