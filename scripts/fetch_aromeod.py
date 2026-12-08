@@ -245,13 +245,19 @@ def unites(cube):
 
 
 # ------------------------------------------------------------------ un modèle
-def choisir_run(nom, conf, fenetre, now):
+def choisir_run(nom, conf, fenetre, now, sondes=None):
+    """Run le plus récent dont tous les fichiers utiles sont publiés ; chaque essai est noté dans `sondes`."""
     paq0 = (conf["profil"] or conf["surface"]).split(",")[0].strip()
-    for run in runs_candidats(now, conf["pas_run"], conf["retard_h"]):
+    for run in runs_candidats(now, conf["pas_run"], conf["retard_h"], conf.get("n_runs", 6)):
         gr = groupes_utiles(run, fenetre, conf["groupes"])
         if not gr:
+            if sondes is not None:
+                sondes.append({"run": f"{run:%d/%m %H}Z", "resultat": "ne couvre pas le vol"})
             continue
-        if all(existe(url_de(conf, run, paq0, g))[0] for g in gr):
+        res = [existe(url_de(conf, run, paq0, g)) for g in gr]
+        if sondes is not None:
+            sondes.append({"run": f"{run:%d/%m %H}Z", "resultat": [r[1] if not r[0] else "publié" for r in res]})
+        if all(r[0] for r in res):
             return run, gr
     return None, None
 
