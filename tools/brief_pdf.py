@@ -790,7 +790,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     S[S.index(next(x for x in S if isinstance(x, Table)))] = table(ident, [4.2 * cm, 13.3 * cm], header=False)
     doc = SimpleDocTemplate(fname, pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.7 * cm,
                             bottomMargin=1.8 * cm, title=f"Brief {route_all} {vol_day:%d/%m/%Y} n° {version}",
-                            author="Claude pour JC – F-HIJC", subject=f"Brief n° {version}, valable jusqu'à "
+                            author=" – ".join(x for x in ("Claude pour JC", vol.get("immat", "")) if x), subject=f"Brief n° {version}, valable jusqu'à "
                                                                       f"{meta['validite_txt']}")
     fr_ = Frame(meta)
     doc.build(S, onFirstPage=fr_, onLaterPages=fr_)
