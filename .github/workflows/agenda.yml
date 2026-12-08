@@ -21,9 +21,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       lancer: ${{ steps.lire.outputs.lancer }}
-      depart: ${{ steps.lire.outputs.depart }}
-      duree_h: ${{ steps.lire.outputs.duree_h }}
-      route: ${{ steps.lire.outputs.route }}
     steps:
       - uses: actions/checkout@v4
         with:
