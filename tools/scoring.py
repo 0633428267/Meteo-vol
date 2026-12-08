@@ -181,3 +181,162 @@ def age_txt(t0, t1):
         return "n/d"
     m = max(0, int(round((t1 - t0).total_seconds() / 60)))   # consultation après la référence : 0
     return f"{m} min" if abs(m) < 60 else f"{m // 60} h {m % 60:02d}"
+
+
+# ---------------------------------------------------------------- verdict par secteur et confiance (8/12/2026)
+# Demande de JC : garder le verdict global, ajouter dessous un indice de confiance en %, et dire secteur par
+# secteur (départ, en route, arrivée, vallée) où se trouve le problème.
+NOMS = {"LFPN": "Toussus", "LFPO": "Orly", "LFLP": "Annecy", "LFLJ": "Courchevel", "LSGG": "Genève",
+        "LFLB": "Chambéry", "LFLS": "Grenoble", "LFLL": "Lyon St-Exupéry", "LFLY": "Lyon-Bron",
+        "LFGJ": "Dole", "LFLM": "Mâcon"}
+SECTEURS = ("depart", "route", "arrivee", "vallee")
+VERDICTS_SECTEUR = ("NO-GO", "INCERTAIN", "GO CONDITIONNEL", "GO")
+_MOTS = {
+    "vallee": ("vallée", "vallee", "alentours", "albertville", "moûtiers", "moutiers", "tarentaise", "transit",
+               "circulation", "local", "survol annecy", "annecy"),
+    "depart": ("départ", "depart", "montée", "montee", "décollage", "decollage"),
+    "arrivee": ("arrivée", "arrivee", "altiport", "atterrissage", "finale", "approche"),
+}
+
+
+def libelles_secteurs(codes):
+    dep = NOMS.get(codes[0], codes[0]) if codes else "départ"
+    arr = NOMS.get(codes[-1], codes[-1]) if codes else "arrivée"
+    mid = NOMS.get(codes[-2], codes[-2]) if len(codes) >= 3 else None
+    return {"depart": f"Départ {dep}", "route": "En route",
+            "arrivee": f"Arrivée {arr}",
+            "vallee": f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours"}
+
+
+def secteur_de(phase, codes=()):
+    """Secteur d'une phase : clé « secteur » du brief, sinon par mots-clés du nom de la phase."""
+    if phase.get("secteur") in SECTEURS:
+        return phase["secteur"]
+    n = phase.get("phase", "").lower()
+    for sect in ("vallee", "depart", "arrivee"):
+        if any(m in n for m in _MOTS[sect]):
+            return sect
+    if codes and NOMS.get(codes[-1], "§").lower() in n and "descente" not in n:
+        return "arrivee"
+    if codes and NOMS.get(codes[0], "§").lower() in n:
+        return "depart"
+    return "route"
+
+
+def nature_preuve(p):
+    """observation (METAR, webcam, PIREP…), produit (TAF, SIGMET, TEMSI…) ou modele."""
+    if p.get("nature"):
+        return p["nature"]
+    s = p.get("source", "").upper()
+    if "ÉQUIVALENT" in s or "EQUIVALENT" in s or "TOOLS/" in s:
+        return "modele"
+    if any(k in s for k in ("METAR", "WEBCAM", "PIREP", "AIREP", "OBSERV", "SATELLITE", "SONDAGE")):
+        return "observation"
+    if any(k in s for k in ("TAF", "SIGMET", "AIRMET", "TEMSI", "GRAMET", "ADWICE", "WAFS")):
+        return "produit"
+    return "modele"
+
+
+def verdict_secteur(statuts, horizon_jours=0):
+    if not statuts:
+        return "INCERTAIN"
+    if "no-go" in statuts:
+        return "NO-GO"
+    if any(s in ("limite", RISQUE) for s in statuts):
+        return "GO CONDITIONNEL"
+    if any(s in ("incertain", "inconnu", NON_EVALUE) for s in statuts):
+        return "INCERTAIN"
+    return "GO" if horizon_jours <= 0 else "GO CONDITIONNEL"   # jamais « faisable » la veille (règle 1)
+
+
+def _echeance(heures):
+    if heures is None:
+        return 0
+    for lim, pts in ((3, 0), (12, 5), (24, 10), (48, 20)):
+        if heures <= lim:
+            return pts
+    return 30
+
+
+def confiance_secteur(phases, verdict, heures_avant_vol=None, sources=(), ajustements=()):
+    """Indice de confiance (5-95 %) du verdict d'un secteur. Barème publié, non calibré.
+
+    Il mesure à quel point le verdict est sûr, pas si le vol est favorable : un NO-GO appuyé sur une
+    observation directe est plus sûr qu'un NO-GO tiré d'un seul modèle. Renvoie (valeur, facteurs)."""
+    nogo = verdict == "NO-GO"
+    k = 0.5 if nogo else 1.0      # une source manquante fragilise surtout un GO
+    pire = {"NO-GO": ("no-go",), "GO CONDITIONNEL": ("limite", RISQUE),
+            "INCERTAIN": ("incertain", "inconnu", NON_EVALUE)}.get(verdict)
+    decisives = [p for p in phases if pire and p["statut"] in pire] or list(phases)
+    f = [("départ", 100)]
+    natures = {nature_preuve(x) for p in decisives for x in (p.get("preuves") or [])
+               if x.get("couverture", "direct") == "direct"}
+    if not natures:
+        f.append(("aucune preuve directe citée", -30))
+    elif "observation" not in natures:
+        f.append(("sans observation directe (produits officiels)" if "produit" in natures
+                  else "verdict tiré des modèles seuls, sans observation", -5 if "produit" in natures else -15))
+    acc = [p["accord"] for p in decisives if isinstance(p.get("accord"), (list, tuple)) and p["accord"][1]]
+    if acc:
+        n, tot = min(acc, key=lambda a: a[0] / a[1])
+        if n < tot:
+            f.append((f"modèles d'accord : {n} sur {tot}", -round(30 * (1 - n / tot))))
+    marges = {"faible": -15, "moyenne": -7}
+    m = [marges[p["marge"]] for p in decisives if p.get("marge") in marges]
+    if m:
+        f.append(("près du seuil" if min(m) == -15 else "marge moyenne au seuil", min(m)))
+    contra = [p for p in decisives if p.get("contradiction")]
+    if contra:
+        f.append(("observations et modèles se contredisent", -15))
+    if not nogo:
+        nev = sum(1 for p in phases if p["statut"] in ("incertain", "inconnu", NON_EVALUE))
+        if nev:
+            f.append((f"{nev} phase(s) non évaluée(s)", -15 * nev))
+    e = _echeance(heures_avant_vol)
+    if e:
+        f.append((f"échéance : vol dans {heures_avant_vol:.0f} h", -e))
+    crit = [s["nom"] for s in sources if s.get("critique") and STATUTS.get(s.get("statut"), 0) < 1
+            and s.get("statut") != "supersédé"]
+    if crit:
+        f.append(("sources critiques non consultées : " + ", ".join(crit), -round(min(15, 5 * len(crit)) * k)))
+    indir = [s["nom"] for s in sources
+             if s.get("statut") in ("résumé seul", "supersédé", "non accessible", "partiel") or s.get("fournie_par")]
+    if indir:
+        f.append((f"{len(indir)} source(s) indirectes ou non récupérées par Claude", -round(min(10, 2 * len(indir)) * k)))
+    for a in ajustements:
+        f.append((a.get("motif", "ajustement"), int(a.get("points", 0))))
+    return max(5, min(95, sum(v for _, v in f))), f
+
+
+def niveau_confiance(v):
+    return "élevée" if v >= 85 else "bonne" if v >= 70 else "moyenne" if v >= 50 else "faible"
+
+
+def secteurs(phases, codes, horizon_jours=0, heures_avant_vol=None, sources=(), ajustements=(), resumes=None):
+    """phases : statuts déjà contrôlés par phase_status. Renvoie la liste des secteurs présents, dans l'ordre."""
+    lib = libelles_secteurs(codes)
+    out = []
+    for cle in SECTEURS:
+        ph = [p for p in phases if secteur_de(p, codes) == cle]
+        if not ph:
+            continue
+        v = verdict_secteur([p["statut"] for p in ph], horizon_jours)
+        aj = [a for a in ajustements if a.get("secteur") in (None, cle)]
+        c, fac = confiance_secteur(ph, v, heures_avant_vol, sources, aj)
+        auto = " ; ".join(f"{p['phase']} : {p['statut']}" for p in ph)
+        out.append({"cle": cle, "secteur": lib[cle], "verdict": v, "confiance": c, "facteurs": fac,
+                    "phases": [p["phase"] for p in ph], "resume": (resumes or {}).get(cle) or auto})
+    return out
+
+
+def confiance_globale(verdict, secs):
+    """Verdict global NO-GO : la raison no-go la plus solide suffit. Sinon : le maillon le plus faible."""
+    if not secs:
+        return None, None
+    if verdict == "NO-GO":
+        ng = [s for s in secs if s["verdict"] == "NO-GO"]
+        if ng:
+            s = max(ng, key=lambda x: x["confiance"])
+            return s["confiance"], s
+    s = min(secs, key=lambda x: x["confiance"])
+    return s["confiance"], s
