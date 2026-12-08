@@ -264,9 +264,14 @@ def fetch_model(name, previous):
     mlog["run"] = run
     prev = previous.get(name, {})
     fen_txt = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")] if FENETRE else None
-    deja = prev.get("run") == run and (FENETRE is None or (prev.get("fenetre") and
-                                                           prev["fenetre"][0] <= fen_txt[0] and
-                                                           prev["fenetre"][1] >= fen_txt[1]))
+    empr = os.environ.get("FENETRE_EMPREINTE", "").strip()
+    if empr:   # dépôt public : on ne publie que l'empreinte de la fenêtre (8/12/2026)
+        deja = prev.get("run") == run and prev.get("fenetre") == empr
+        fen_txt = empr
+    else:
+        deja = prev.get("run") == run and (FENETRE is None or (isinstance(prev.get("fenetre"), list) and
+                                                               prev["fenetre"][0] <= fen_txt[0] and
+                                                               prev["fenetre"][1] >= fen_txt[1]))
     if deja and not os.environ.get("FORCE"):
         mlog["skipped"] = "run déjà téléchargé pour cette fenêtre : aucune requête de données"
         return prev
