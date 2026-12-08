@@ -15,6 +15,8 @@ Seuls les événements « VOL » sont affichés dans le journal ; le reste de l'
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import hmac
 import json
 import os
 import re
