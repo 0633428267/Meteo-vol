@@ -374,12 +374,21 @@ def main():
         save_log()
         print(e, flush=True)
         sys.exit(1)
-    log["fenetre_utc"] = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")]
+    if os.environ.get("FENETRE_EMPREINTE", "").strip():
+        log["fenetre_empreinte"] = os.environ["FENETRE_EMPREINTE"].strip()
+        log["fenetre_utc"] = None
+    else:
+        log["fenetre_utc"] = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")]
     choix = os.environ.get("MODELS", "auto").strip() or "auto"
     noms = modeles_auto(*FENETRE) if choix == "auto" else [m.strip() for m in choix.split(",")]
+    sautes = [m.strip() for m in os.environ.get("SAUTER_MODELES", "").split(",") if m.strip()]
+    if sautes:   # déjà obtenus par les données ouvertes (fetch_aromeod.py) : pas de requête au portail
+        log["modeles_par_donnees_ouvertes"] = [m for m in noms if m in sautes]
+        noms = [m for m in noms if m not in sautes]
     log["modeles_demandes"] = noms
-    print(f"Fenêtre {log['fenetre_utc'][0]} -> {log['fenetre_utc'][1]} UTC ; modèles : {noms or 'aucun'}", flush=True)
-    if not noms:
+    print(f"Fenêtre du vol : {'masquée' if log.get('fenetre_empreinte') else log['fenetre_utc']} ; "
+          f"modèles : {noms or 'aucun'}", flush=True)
+    if not noms and not log.get("modeles_par_donnees_ouvertes"):
         log["errors"].append("aucun modèle Météo-France ne couvre cette fenêtre (vol passé ou trop lointain)")
     prev_path = OUT / "manifest.json"
     previous = json.loads(prev_path.read_text()) if prev_path.exists() else {}
