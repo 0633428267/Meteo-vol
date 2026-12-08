@@ -799,7 +799,8 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     side = {"version": version, "rang_du_jour": rang, "fichier": os.path.basename(fname),
             "demande_utc": asked.strftime("%Y-%m-%dT%H:%MZ") if asked else None,
             "edite_utc": now.strftime("%Y-%m-%dT%H:%MZ"), "reference_utc": ref.strftime("%Y-%m-%dT%H:%MZ"),
-            "verdict": sc["verdict"], "indice": sc["affichage"], "completude": compl,
+            "verdict": sc["verdict"], "confiance": conf, "indice": sc["affichage"], "completude": compl,
+            "secteurs": [{k: x[k] for k in ("secteur", "verdict", "confiance")} for x in secs],
             "critiques_manquantes": crit_missing,
             "valable_jusqu_utc": until.strftime("%Y-%m-%dT%H:%MZ") if until else None, "motif_expiration": motif,
             "rejeu_de": brief.get("rejeu_de")}
