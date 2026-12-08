@@ -5,7 +5,7 @@
   {"id": "courchevel", "label": "Courchevel et Tarentaise", "lat": 45.40, "lon": 6.62, "radius_km": 8, "max": 10},
   {"id": "geneve", "label": "Genève", "lat": 46.22, "lon": 6.12, "radius_km": 6, "max": 4},
   {"id": "chambery", "label": "Chambéry et Combe de Savoie", "lat": 45.60, "lon": 6.00, "radius_km": 12, "max": 4},
-  {"id": "toussus", "label": "Toussus et plateau de Saclay", "lat": 48.75, "lon": 2.11, "radius_km": 12, "max": 4}
+  {"id": "toussus", "label": "Toussus et plateau de Saclay", "lat": 48.75, "lon": 2.11, "radius_km": 12, "max": 6}, {"id": "orly", "label": "Orly et sud de Paris", "lat": 48.725, "lon": 2.37, "radius_km": 8, "max": 4}
  ],
  "webcam_ids": [
   {"id": "1575043270", "zone": "annecy", "note": "La Sambuy, au-dessus du lac : mer de nuages vue d'en haut"},
