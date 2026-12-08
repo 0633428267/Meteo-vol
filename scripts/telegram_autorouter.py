@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""
+Client Telegram de JC pour interroger @autorouter_bot (GRAMET, TEMSI…) depuis GitHub Actions (8/12/2026).
+
+Un bot Telegram ne peut pas parler à un autre bot : ce script se connecte donc avec le compte Telegram
+de JC (bibliothèque Telethon), avec son accord.
+
+Trois modes :
+  code   : demande à Telegram un code de connexion (reçu dans l'appli Telegram ou par SMS).
+  login  : termine la connexion avec ce code (et le mot de passe à deux étapes s'il existe).
+  fetch  : envoie les commandes à @autorouter_bot et récupère les réponses (images, PDF, texte).
+
+Secrets GitHub (jamais écrits dans le journal) :
+  TELEGRAM_API_ID, TELEGRAM_API_HASH  (my.telegram.org → API development tools)
+  TELEGRAM_PHONE                      numéro au format international, ex. +33612345678
+  TELEGRAM_SESSION_KEY                phrase secrète longue choisie par JC : chiffre la session
+  TELEGRAM_PASSWORD                   facultatif : mot de passe de la validation en deux étapes
+La session (qui donne accès au compte) n'est stockée que chiffrée (Fernet / AES-128 + HMAC), dans le
+fichier session.enc de la branche « telegram ». Le dépôt étant public, rien d'autre n'en sort.
+"""
+from __future__ import annotations
+
+import asyncio
+import base64
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import sys
+import zoneinfo
+
+BOT = os.environ.get("AUTOROUTER_BOT", "autorouter_bot")
+OUT = os.environ.get("TG_DIR", "tg")
+SESSION_FILE = os.path.join(OUT, "session.enc")
+JOURNAL = os.path.join(OUT, "journal.json")
+PARIS = zoneinfo.ZoneInfo("Europe/Paris")
+UTC = dt.timezone.utc
+
+
+# ------------------------------------------------------------------ chiffrement de la session
+def _fernet(passphrase: str):
+    from cryptography.fernet import Fernet
+    if not passphrase or len(passphrase) < 12:
+        raise SystemExit("TELEGRAM_SESSION_KEY absente ou trop courte (12 caractères minimum)")
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(passphrase.encode()).digest()))
+
+
+def chiffrer(data: dict, passphrase: str) -> bytes:
+    return _fernet(passphrase).encrypt(json.dumps(data).encode())
+
+
+def dechiffrer(blob: bytes, passphrase: str) -> dict:
+    return json.loads(_fernet(passphrase).decrypt(blob).decode())
+
+
+def _lire_session(passphrase):
+    if not os.path.exists(SESSION_FILE):
+        return {}
+    with open(SESSION_FILE, "rb") as f:
+        return dechiffrer(f.read(), passphrase)
+
+
+def _ecrire_session(data, passphrase):
+    os.makedirs(OUT, exist_ok=True)
+    with open(SESSION_FILE, "wb") as f:
+        f.write(chiffrer(data, passphrase))
+
+
+# ------------------------------------------------------------------ commandes autorouter
+def commande_gramet(route: str, depart_local: str | None, duree_min: int, now: dt.datetime | None = None):
+    """GRAMET LFPN LFLP LFLJ DEPn EETm : départ en heures à partir de maintenant, durée en minutes
+    (syntaxe de la page « instant messenger interface » du wiki autorouter, à confirmer au 1er essai)."""
+    pts = " ".join(re.findall(r"[A-Z]{4}", route.upper()))
+    cmd = f"GRAMET {pts}"
+    if depart_local:
+        now = now or dt.datetime.now(UTC)
+        t = dt.datetime.strptime(depart_local.strip()[:16].replace("T", " "), "%Y-%m-%d %H:%M").replace(tzinfo=PARIS)
+        h = max(0, round((t - now).total_seconds() / 3600))
+        cmd += f" DEP{h}"
+    if duree_min:
+        cmd += f" EET{int(duree_min)}"
+    return cmd
+
+
+def liste_commandes(env) -> list[str]:
+    brut = (env.get("TG_COMMANDES") or "").strip()
+    if brut:
+        return [c.strip() for c in brut.split(";") if c.strip()]
+    cmds = ["TEMSIFRANCE"]
+    route = env.get("TG_ROUTE") or "LFPN LFLP LFLJ"
+    cmds.append(commande_gramet(route, env.get("TG_DEPART") or None, int(env.get("TG_DUREE_MIN") or 0)))
+    return cmds
+
+
+# ------------------------------------------------------------------ Telegram
+def _client(session_str=""):
+    from telethon import TelegramClient
+    from telethon.sessions import StringSession
+    api_id = int(os.environ["TELEGRAM_API_ID"])
+    return TelegramClient(StringSession(session_str), api_id, os.environ["TELEGRAM_API_HASH"])
+
+
+async def mode_code(passphrase):
+    c = _client()
+    await c.connect()
+    r = await c.send_code_request(os.environ["TELEGRAM_PHONE"])
+    _ecrire_session({"session": c.session.save(), "phone_code_hash": r.phone_code_hash,
+                     "etape": "code envoyé", "quand": dt.datetime.now(UTC).isoformat()}, passphrase)
+    await c.disconnect()
+    print("Code demandé : regarde l'appli Telegram (ou tes SMS), puis lance le mode « login » avec ce code.")
+
+
+async def mode_login(passphrase, code):
+    from telethon.errors import SessionPasswordNeededError
+    st = _lire_session(passphrase)
+    if not st.get("phone_code_hash"):
+        raise SystemExit("Lance d'abord le mode « code ».")
+    c = _client(st["session"])
+    await c.connect()
+    try:
+        await c.sign_in(phone=os.environ["TELEGRAM_PHONE"], code=code.strip(), phone_code_hash=st["phone_code_hash"])
+    except SessionPasswordNeededError:
+        pw = os.environ.get("TELEGRAM_PASSWORD")
+        if not pw:
+            raise SystemExit("Ton compte a la validation en deux étapes : ajoute le secret TELEGRAM_PASSWORD, "
+                             "puis refais « code » et « login ».")
+        await c.sign_in(password=pw)
+    moi = await c.get_me()
+    _ecrire_session({"session": c.session.save(), "etape": "connecté",
+                     "quand": dt.datetime.now(UTC).isoformat()}, passphrase)
+    await c.disconnect()
+    print(f"Connecté au compte Telegram de {moi.first_name or 'JC'}. Session chiffrée enregistrée.")
+
+
+async def _reponses(c, apres_id, attente_max=150, silence=25):
+    """Attend les messages du bot postérieurs à apres_id : s'arrête après « silence » secondes sans nouveau
+    message, une fois au moins une réponse reçue."""
+    vus, debut, dernier = {}, asyncio.get_event_loop().time(), None
+    while True:
+        async for m in c.iter_messages(BOT, min_id=apres_id, limit=20):
+            if not m.out and m.id not in vus:
+                vus[m.id] = m
+                dernier = asyncio.get_event_loop().time()
+        t = asyncio.get_event_loop().time()
+        if vus and dernier and t - dernier > silence:
+            break
+        if t - debut > attente_max:
+            break
+        await asyncio.sleep(3)
+    return [vus[k] for k in sorted(vus)]
+
+
+async def mode_fetch(passphrase, commandes):
+    st = _lire_session(passphrase)
+    if st.get("etape") != "connecté":
+        raise SystemExit("Pas de session connectée : fais d'abord les modes « code » puis « login ».")
+    c = _client(st["session"])
+    await c.connect()
+    if not await c.is_user_authorized():
+        raise SystemExit("Session refusée par Telegram (déconnectée ?) : refais « code » puis « login ».")
+    journal = []
+    stamp = dt.datetime.now(UTC).strftime("%Y%m%dT%H%MZ")
+    for i, cmd in enumerate(commandes, 1):
+        envoi = await c.send_message(BOT, cmd)
+        print(f"→ {cmd}", flush=True)
+        msgs = await _reponses(c, envoi.id)
+        entree = {"commande": cmd, "envoye_utc": envoi.date.astimezone(UTC).isoformat(), "reponses": []}
+        for k, m in enumerate(msgs, 1):
+            r = {"recu_utc": m.date.astimezone(UTC).isoformat(), "texte": (m.message or "")[:1500]}
+            if m.media:
+                base = os.path.join(OUT, f"{stamp}_{i:02d}_{re.sub(r'[^A-Za-z0-9]+', '_', cmd)[:40]}_{k}")
+                chemin = await c.download_media(m, file=base)
+                r["fichier"] = os.path.relpath(chemin, OUT) if chemin else None
+            entree["reponses"].append(r)
+            print(f"   ← {r.get('fichier') or ''} {r['texte'][:200].replace(chr(10), ' ')}", flush=True)
+        if not msgs:
+            print("   ← aucune réponse du bot", flush=True)
+        journal.append(entree)
+    # session renouvelée (Telegram peut faire évoluer les clés)
+    _ecrire_session({"session": c.session.save(), "etape": "connecté",
+                     "quand": dt.datetime.now(UTC).isoformat()}, passphrase)
+    await c.disconnect()
+    ancien = []
+    if os.path.exists(JOURNAL):
+        try:
+            ancien = json.load(open(JOURNAL, encoding="utf-8"))
+        except ValueError:
+            ancien = []
+    ancien.insert(0, {"lancement_utc": dt.datetime.now(UTC).isoformat(), "commandes": journal})
+    json.dump(ancien[:30], open(JOURNAL, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def main():
+    mode = (os.environ.get("TG_MODE") or "fetch").strip()
+    passphrase = os.environ.get("TELEGRAM_SESSION_KEY", "")
+    for nom in ("TELEGRAM_API_ID", "TELEGRAM_API_HASH", "TELEGRAM_PHONE"):
+        if not os.environ.get(nom):
+            raise SystemExit(f"Secret GitHub {nom} absent")
+    os.makedirs(OUT, exist_ok=True)
+    if mode == "code":
+        asyncio.run(mode_code(passphrase))
+    elif mode == "login":
+        code = os.environ.get("TG_CODE", "")
+        if not code.strip():
+            raise SystemExit("Indique le code reçu dans le champ « code ».")
+        asyncio.run(mode_login(passphrase, code))
+    else:
+        asyncio.run(mode_fetch(passphrase, liste_commandes(os.environ)))
+
+
+if __name__ == "__main__":
+    main()
