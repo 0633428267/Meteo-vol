@@ -73,7 +73,9 @@ def temps_de_vol(repo, points, takeoff_utc, tas=130.0, alt_ft=10000, models_by_l
     """points : [(code, lat, lon)] ; renvoie une ligne par point avec heure sans vent et heure corrigée."""
     import zoneinfo
     zone = zoneinfo.ZoneInfo(tz)
-    loc = lambda t: t.astimezone(zone).strftime("%H:%M")  # noqa: E731
+    def loc(t):  # heure locale sur 12 h avec AM / PM
+        lt = t.astimezone(zone)
+        return f"{lt.hour % 12 or 12}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'}"
     rows = [{"point": points[0][0], "sans_vent": loc(takeoff_utc), "corrige": loc(takeoff_utc),
              "ecart_min": 0, "detail": "décollage"}]
     t_nowind, t_wind = takeoff_utc, takeoff_utc
