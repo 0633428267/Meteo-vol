@@ -2,11 +2,13 @@ name: meteo-grilles
 
 on:
   # Plus aucun lancement automatique (7/12/2026) : on ne télécharge que pour un vol donné.
+  # Sans rien remplir : prend le prochain vol de l'agenda, sans l'afficher dans le journal public.
+  # Les champs remplis à la main restent visibles dans le journal public (limite de GitHub).
   workflow_dispatch:
     inputs:
       depart:
-        description: "Décollage, heure de Paris (AAAA-MM-JJ HH:MM)"
-        required: true
+        description: "Vide = prochain vol de l'agenda (recommandé). Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM), visible publiquement"
+        required: false
         type: string
       duree_h:
         description: "Heures à couvrir après le décollage (aller seul ≈ 3, aller-retour dans la journée ≈ 8)"
@@ -22,15 +24,15 @@ on:
         type: boolean
         default: false
       route:
-        description: "Route, codes OACI séparés par des virgules"
+        description: "Route si départ saisi à la main (codes OACI séparés par des virgules)"
         type: string
-        default: "LFPN,LFLP,LFLJ"
+        default: ""
   # Appelé par le workflow « agenda » quand un événement « VOL … » approche (7/12/2026).
   workflow_call:
     inputs:
       depart:
         type: string
-        required: true
+        default: ""
       duree_h:
         type: string
         default: "3"
@@ -42,7 +44,7 @@ on:
         default: false
       route:
         type: string
-        default: "LFPN,LFLP,LFLJ"
+        default: ""
 
 permissions:
   contents: write
@@ -57,12 +59,19 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       OUT_DIR: out
-      ROUTE: ${{ inputs.route || 'LFPN,LFLP,LFLJ' }}
-      QUOI: ${{ inputs.quoi }}
-      VOL_DEPART: ${{ inputs.depart }}
-      VOL_DUREE_H: ${{ inputs.duree_h }}
+      QUOI: ${{ inputs.quoi || 'tout' }}
+      # VOL_DEPART, VOL_DUREE_H, ROUTE et FENETRE_EMPREINTE sont fixés (et masqués) par l'étape
+      # « Vol à préparer », jamais en clair ici : le journal d'un dépôt public est visible de tous.
     steps:
       - uses: actions/checkout@v4
+
+      - name: Vol à préparer (agenda ou saisie, masqué dans le journal)
+        env:
+          AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
+          IN_DEPART: ${{ inputs.depart }}
+          IN_DUREE_H: ${{ inputs.duree_h }}
+          IN_ROUTE: ${{ inputs.route }}
+        run: python3 scripts/agenda.py --env
 
       - name: Récupérer les données précédentes (branche data)
         run: |
@@ -84,6 +93,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libeccodes-dev
           pip install -r requirements.txt
+
+      - name: Météo-France données ouvertes (AROME, ARPEGE, sans clé ni portail)
+        timeout-minutes: 40
+        if: env.QUOI == 'tout' || env.QUOI == 'meteofrance'
+        continue-on-error: true
+        run: python scripts/fetch_aromeod.py
 
       - name: Météo-France (seulement les modèles et échéances du vol)
         timeout-minutes: 30

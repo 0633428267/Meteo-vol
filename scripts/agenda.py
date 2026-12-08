@@ -15,6 +15,8 @@ Seuls les événements « VOL » sont affichés dans le journal ; le reste de l'
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -122,10 +124,21 @@ def _t(s):
     return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
-def decision(vol, log, historique, now):
+def fenetre(vol):
+    """Fenêtre téléchargée pour un vol : décollage − 1 h, fin + 1 h (même calcul que fetch_grids.fenetre_vol)."""
+    return (vol["debut"] - dt.timedelta(hours=1),
+            vol["debut"] + dt.timedelta(hours=vol["duree_h"] + 1))
+
+
+def empreinte(debut, fin, cle):
+    """Empreinte HMAC de la fenêtre : le dépôt public ne montre pas l'heure du vol (8/12/2026)."""
+    msg = f"{debut:%Y-%m-%dT%H:%MZ}|{fin:%Y-%m-%dT%H:%MZ}".encode()
+    return hmac.new(cle.encode(), msg, hashlib.sha256).hexdigest()[:20]
+
+
+def decision(vol, log, historique, now, cle=None):
     """(lancer: bool, motif: str)."""
-    debut = vol["debut"] - dt.timedelta(hours=1)
-    fin = vol["debut"] + dt.timedelta(hours=vol["duree_h"] + 1)
+    debut, fin = fenetre(vol)
     # plafond sur 24 h
     total = 0
     for h in historique or []:
@@ -139,7 +152,12 @@ def decision(vol, log, historique, now):
     fen = log.get("fenetre_utc") or []
     dernier = _t(log.get("started_utc"))
     age_h = (now - dernier).total_seconds() / 3600 if dernier else 1e9
-    couvre = len(fen) == 2 and None not in (_t(fen[0]), _t(fen[1])) and _t(fen[0]) <= debut and _t(fen[1]) >= fin
+    if log.get("fenetre_empreinte") and cle:
+        couvre = hmac.compare_digest(log["fenetre_empreinte"],
+                                     empreinte(debut.astimezone(UTC), fin.astimezone(UTC), cle))
+    else:
+        couvre = (len(fen) == 2 and None not in (_t(fen[0]), _t(fen[1]))
+                  and _t(fen[0]) <= debut and _t(fen[1]) >= fin)
     if not couvre:
         if age_h < 0.75:
             return False, f"téléchargement lancé il y a {age_h * 60:.0f} min : on attend son résultat"
@@ -164,44 +182,85 @@ def _json_data(repo, nom):
 
 
 def _sortie(**kw):
+    """Écrit les sorties du job sans les afficher (le journal est public)."""
     chemin = os.environ.get("GITHUB_OUTPUT")
-    lignes = [f"{k}={v}" for k, v in kw.items()]
     if chemin:
         with open(chemin, "a", encoding="utf-8") as f:
-            f.write("\n".join(lignes) + "\n")
-    print("\n".join(lignes))
+            f.write("".join(f"{k}={v}\n" for k, v in kw.items()))
+
+
+def _masquer(*valeurs):
+    """Demande à GitHub de remplacer ces textes par *** dans tout le reste du journal du job."""
+    for v in valeurs:
+        if v:
+            print(f"::add-mask::{v}", flush=True)
+
+
+def prochain_vol(url, now=None):
+    now = now or dt.datetime.now(UTC)
+    vs = vols(evenements(_lire(url)), now)
+    return vs[0] if vs else None
+
+
+def ecrire_env(vol, route, cle=None):
+    """Mode --env : fixe VOL_DEPART, VOL_DUREE_H et ROUTE pour les étapes suivantes du job, masqués."""
+    depart = vol["debut"].astimezone(PARIS).strftime("%Y-%m-%d %H:%M")
+    d, f = fenetre(vol)
+    du, fu = d.astimezone(UTC), f.astimezone(UTC)
+    _masquer(depart, route, route.replace(",", " "), route.replace(",", "-"), vol.get("titre"),
+             f"{du:%Y-%m-%dT%H:%MZ}", f"{fu:%Y-%m-%dT%H:%MZ}",
+             vol["debut"].astimezone(PARIS).strftime("%H:%M"), vol["debut"].astimezone(UTC).strftime("%H:%MZ"))
+    chemin = os.environ.get("GITHUB_ENV")
+    lignes = [f"VOL_DEPART={depart}", f"VOL_DUREE_H={vol['duree_h']}", f"ROUTE={route}"]
+    if cle:
+        lignes.append(f"FENETRE_EMPREINTE={empreinte(du, fu, cle)}")
+    if chemin:
+        with open(chemin, "a", encoding="utf-8") as f_:
+            f_.write("\n".join(lignes) + "\n")
+    print("Fenêtre du vol fixée depuis l'agenda (détails masqués dans le journal public).")
 
 
 def main():
     url = os.environ.get("AGENDA_ICS_URL", "").strip()
+    cle = url or None                           # sert aussi de clé à l'empreinte de la fenêtre
+    mode_env = "--env" in sys.argv
+    if mode_env and os.environ.get("IN_DEPART", "").strip():
+        # lancement manuel : on prend ce que JC a saisi
+        dep = dt.datetime.strptime(os.environ["IN_DEPART"].strip()[:16].replace("T", " "), "%Y-%m-%d %H:%M")
+        vol = {"debut": dep.replace(tzinfo=PARIS), "duree_h": float(os.environ.get("IN_DUREE_H") or 3),
+               "codes": re.findall(r"[A-Z]{4}", (os.environ.get("IN_ROUTE") or ROUTE_DEFAUT).upper())}
+        route, _ = route_de(vol, _codes_connus(os.path.join(os.path.dirname(__file__), "points.py")))
+        ecrire_env(vol, route, cle)
+        return 0
     if not url:
         print("Secret AGENDA_ICS_URL absent : rien à lire.")
         _sortie(lancer="false")
-        return 0
+        return 0 if not mode_env else 1
     now = dt.datetime.now(UTC)
     try:
-        ics = _lire(url)
+        prochains = vols(evenements(_lire(url)), now)
     except Exception as e:  # noqa: BLE001
         print(f"Agenda illisible : {type(e).__name__}")   # jamais l'adresse elle-même
         _sortie(lancer="false")
-        return 0
-    prochains = vols(evenements(ics), now)
-    print(f"{now:%Y-%m-%d %H:%M}Z – vols dans les {HORIZON_H:.0f} h : {len(prochains)}")
-    for v in prochains:
-        print(f"  {v['titre']} – décollage {v['debut'].astimezone(PARIS):%d/%m %H:%M} (Paris), {v['duree_h']} h")
+        return 0 if not mode_env else 1
+    print(f"Vols dans les {HORIZON_H:.0f} prochaines heures : {len(prochains)}")
     if not prochains:
         _sortie(lancer="false")
+        if mode_env:
+            print("Aucun vol dans l'agenda : rien à télécharger pour un vol.")
+            return 1
         return 0
     vol = prochains[0]
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    lancer, motif = decision(vol, _json_data(repo, "log.json"), _json_data(repo, "log_historique.json"), now)
     route, note = route_de(vol, _codes_connus(os.path.join(os.path.dirname(__file__), "points.py")))
+    if mode_env:
+        ecrire_env(vol, route, cle)
+        return 0
     if note:
-        print("Note :", note)
+        print("Note : route du titre non reconnue, route par défaut utilisée.")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    lancer, motif = decision(vol, _json_data(repo, "log.json"), _json_data(repo, "log_historique.json"), now, cle)
     print(("LANCEMENT : " if lancer else "Pas de lancement : ") + motif)
-    _sortie(lancer="true" if lancer else "false",
-            depart=vol["debut"].astimezone(PARIS).strftime("%Y-%m-%d %H:%M"),
-            duree_h=str(vol["duree_h"]), route=route)
+    _sortie(lancer="true" if lancer else "false")
     return 0
 
 

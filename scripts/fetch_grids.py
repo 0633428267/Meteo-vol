@@ -143,13 +143,18 @@ def save_log():
     except ValueError:
         hist = []
     resume = {"debut": log.get("started_utc"), "fin": log.get("finished_utc"), "modeles_tentes": ",".join(log.get("models", {})),
-              "fenetre_utc": log.get("fenetre_utc"), "total_requetes": log.get("total_requetes"),
+              "fenetre_utc": log.get("fenetre_utc"), "fenetre_empreinte": log.get("fenetre_empreinte"),
+              "total_requetes": log.get("total_requetes"),
               "modeles": {k: {"run": v.get("run"), "requetes": v.get("requests"), "echecs": v.get("failures"),
                               "connexion": v.get("connexion"),
                               "jeton": MT.resume(v.get("diagnostic_jeton", [])) or None}
                           for k, v in log.get("models", {}).items()},
               "erreurs": [e[:300] for e in log.get("errors", [])]}
     hist = [h for h in hist if h.get("debut") != resume["debut"]] + [resume]
+    if resume.get("fenetre_empreinte"):
+        # dépôt public : on efface aussi les fenêtres en clair des anciens passages (8/12/2026)
+        for h in hist:
+            h.pop("fenetre_utc", None)
     hist_f.write_text(json.dumps(hist[-30:], indent=1, default=str))
 
 
@@ -259,9 +264,14 @@ def fetch_model(name, previous):
     mlog["run"] = run
     prev = previous.get(name, {})
     fen_txt = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")] if FENETRE else None
-    deja = prev.get("run") == run and (FENETRE is None or (prev.get("fenetre") and
-                                                           prev["fenetre"][0] <= fen_txt[0] and
-                                                           prev["fenetre"][1] >= fen_txt[1]))
+    empr = os.environ.get("FENETRE_EMPREINTE", "").strip()
+    if empr:   # dépôt public : on ne publie que l'empreinte de la fenêtre (8/12/2026)
+        deja = prev.get("run") == run and prev.get("fenetre") == empr
+        fen_txt = empr
+    else:
+        deja = prev.get("run") == run and (FENETRE is None or (isinstance(prev.get("fenetre"), list) and
+                                                               prev["fenetre"][0] <= fen_txt[0] and
+                                                               prev["fenetre"][1] >= fen_txt[1]))
     if deja and not os.environ.get("FORCE"):
         mlog["skipped"] = "run déjà téléchargé pour cette fenêtre : aucune requête de données"
         return prev
@@ -364,12 +374,21 @@ def main():
         save_log()
         print(e, flush=True)
         sys.exit(1)
-    log["fenetre_utc"] = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")]
+    if os.environ.get("FENETRE_EMPREINTE", "").strip():
+        log["fenetre_empreinte"] = os.environ["FENETRE_EMPREINTE"].strip()
+        log["fenetre_utc"] = None
+    else:
+        log["fenetre_utc"] = [FENETRE[0].strftime("%Y-%m-%dT%H:%MZ"), FENETRE[1].strftime("%Y-%m-%dT%H:%MZ")]
     choix = os.environ.get("MODELS", "auto").strip() or "auto"
     noms = modeles_auto(*FENETRE) if choix == "auto" else [m.strip() for m in choix.split(",")]
+    sautes = [m.strip() for m in os.environ.get("SAUTER_MODELES", "").split(",") if m.strip()]
+    if sautes:   # déjà obtenus par les données ouvertes (fetch_aromeod.py) : pas de requête au portail
+        log["modeles_par_donnees_ouvertes"] = [m for m in noms if m in sautes]
+        noms = [m for m in noms if m not in sautes]
     log["modeles_demandes"] = noms
-    print(f"Fenêtre {log['fenetre_utc'][0]} -> {log['fenetre_utc'][1]} UTC ; modèles : {noms or 'aucun'}", flush=True)
-    if not noms:
+    print(f"Fenêtre du vol : {'masquée' if log.get('fenetre_empreinte') else log['fenetre_utc']} ; "
+          f"modèles : {noms or 'aucun'}", flush=True)
+    if not noms and not log.get("modeles_par_donnees_ouvertes"):
         log["errors"].append("aucun modèle Météo-France ne couvre cette fenêtre (vol passé ou trop lointain)")
     prev_path = OUT / "manifest.json"
     previous = json.loads(prev_path.read_text()) if prev_path.exists() else {}
@@ -394,7 +413,7 @@ def main():
     prev_path.write_text(json.dumps(manifest, indent=1, default=str))
     save_log()
     print(json.dumps(log, indent=1, default=str)[:4000])
-    sys.exit(0 if ok else 1)
+    sys.exit(0 if ok or (not noms and log.get("modeles_par_donnees_ouvertes")) else 1)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Brief météo PDF versionné, F-HIJC (version 2, après l'audit du 6/12/2026).
+Brief météo PDF versionné (version 2, après l'audit du 6/12/2026).
 
 Plan (audit §7) :
   1. Résumé : identification, verdict météo, indice heuristique (jamais une probabilité), complétude des
@@ -83,6 +83,7 @@ STATUS = {"ok": GREEN, "complet": GREEN, "reçu": GREEN, "utilisable": GREEN, "n
           "aucun signal défavorable": GREEN, "non évalué": GREY, "risque possible": ORANGE,
           "supersédé": AMBER, "résumé seul": AMBER, "récupéré mais obsolète": GREY, "pas actif": GREY}
 VERDICT = {"GO CONDITIONNEL": "#2e7d4f", "INDÉTERMINÉ": "#b36b00", "NO-GO": "#b3261e"}
+VERDICT_SECTEUR = {"GO": "#1b6b3a", "GO CONDITIONNEL": "#2e7d4f", "INCERTAIN": "#b36b00", "NO-GO": "#b3261e"}
 
 ss = getSampleStyleSheet()
 H1 = ParagraphStyle("H1", parent=ss["Heading1"], fontName=BOLD, fontSize=16, leading=20, textColor=INK, spaceAfter=3)
@@ -307,6 +308,11 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         phases.append(dict(p_, statut_declare=p_.get("statut"), statut=st_, raison=why_))
     sc = SC.index(phases, brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
                   max(hz, 0), crit_missing, brief.get("nogo", []))
+    # verdict par secteur et indice de confiance (demande de JC, 8/12/2026)
+    h_avant = max((takeoff - ref).total_seconds() / 3600, 0) if ref else None
+    secs = SC.secteurs(phases, codes, max(hz, 0), h_avant, srcs, brief.get("confiance_ajustements", []),
+                       brief.get("secteurs_resume"))
+    conf, conf_sec = SC.confiance_globale(sc["verdict"], secs)
 
     # ---------------- validité motivée (B5, audit 3.16)
     events = []
@@ -347,17 +353,18 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     fname = os.path.join(out_dir, f"{stem}_v{version}.pdf")
     meta = {"version": version, "edite_court": f"{ln:%d/%m} {ampm(ln)} ({now:%H:%M}Z)",
             "validite_txt": dual(until, tz) if until else "à revalider avant décision", "validite_motif": motif,
-            "titre_court": f"F-HIJC · {' → '.join(codes)} · vol du {vol_day:%d/%m/%Y}",
+            "titre_court": " · ".join(x for x in (vol.get("immat", ""), " → ".join(codes),
+                                                  f"vol du {vol_day:%d/%m/%Y}") if x),
             "rang_txt": f"{rang}{'er' if rang == 1 else 'e'} brief édité le {ln:%d/%m} pour ce vol", "exemple": exemple}
 
     S = []
     S.append(P(f"Briefing météo et givrage – {' → '.join(codes)}", H1))
     S.append(P(f"Vol du {JOURS[vol_day.weekday()]} {vol_day.day} {MOIS[vol_day.month - 1]} {vol_day.year} · "
-               f"{vol.get('aeronef', 'Piper PA-32R-301T Saratoga F-HIJC (non certifié pour le givrage connu)')}",
+               f"{vol.get('aeronef', 'avion non certifié pour le givrage connu')}",
                SMALL))
     if brief.get("rejeu_de"):
         S.append(Spacer(1, 3))
-        S.append(P(f"REJEU du brief n° {brief['rejeu_de']} avec les règles corrigées, sur les mêmes données "
+        S.append(P(f"REJEU du brief n° {brief['rejeu_de']} {brief.get('rejeu_motif', 'avec les règles corrigées')}, sur les mêmes données "
                    f"(état au {dual(ref, tz)}). Ce n'est pas une actualisation météo.",
                    ParagraphStyle("R", parent=BODY, textColor=colors.HexColor("#b3261e"), fontName=BOLD)))
     S.append(Spacer(1, 5))
@@ -384,6 +391,37 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                             ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 6),
                             ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
     S.append(vt)
+    if conf is not None:
+        lim_ = [f"{m} ({v:+d})" for m, v in conf_sec["facteurs"][1:] if v]
+        ct = Table([[Paragraph(f"Indice de confiance<br/><font size=16>{conf} %</font>", ParagraphStyle(
+                         "IC", parent=BODY, fontName=BOLD, fontSize=11, leading=17, textColor=vcol)),
+                     P(f"Confiance {SC.niveau_confiance(conf)} dans ce verdict. "
+                       + (f"Elle repose sur le secteur « {conf_sec['secteur']} » "
+                          + ("(raison no-go la plus solide)" if sc["verdict"] == "NO-GO" else "(maillon le plus faible)")
+                          + ". " if len(secs) > 1 else "")
+                       + ("Ce qui la limite : " + " ; ".join(lim_) + "." if lim_ else ""), CELL)]],
+                   colWidths=[4.8 * cm, 12.7 * cm])
+        ct.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.8, vcol), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 4),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+        S.append(ct)
+        S.append(Spacer(1, 5))
+        S.append(P("Verdict par secteur : où est le problème", H3))
+        rows_ = [["Secteur", "Verdict", "Confiance", "Ce qui décide"]]
+        for x in secs:
+            rows_.append([x["secteur"], x["verdict"], f"{x['confiance']} %", x["resume"]])
+        st_ = table(rows_, [3.6 * cm, 2.9 * cm, 1.9 * cm, 9.1 * cm])
+        for i, x in enumerate(secs, start=1):
+            col_ = colors.HexColor(VERDICT_SECTEUR.get(x["verdict"], "#5b6675"))
+            st_.setStyle(TableStyle([("BACKGROUND", (1, i), (1, i), col_)]))
+            st_._cellvalues[i][1] = Paragraph(html.escape(x["verdict"]), ParagraphStyle(
+                f"VS{i}", parent=CELLB, textColor=colors.white))
+        S.append(st_)
+        S.append(P("Indice de confiance : barème heuristique publié (page des limites), pas une probabilité "
+                   "calibrée. Il dit à quel point le verdict est sûr (observations directes, accord des modèles, "
+                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; l'indice "
+                   "heuristique ci-dessous dit si les conditions sont favorables.", SMALL))
+        S.append(Spacer(1, 3))
     if brief.get("prochaine_verification"):
         S.append(P(f"Prochaine vérification : {brief['prochaine_verification']}", BODY))
     S.append(Spacer(1, 4))
@@ -712,14 +750,30 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             "Données absentes = inconnu, jamais « pas de givrage ». Absence de SIGMET, de PIREP ou de précipitation "
             "et température positive au sol ne prouvent rien."]:
         S.append(P(f"• {it_}"))
+    if secs:
+        S.append(P("Détail de l'indice de confiance par secteur", H3))
+        dc = [["Secteur", "Confiance", "Facteurs (départ 100, plafonné entre 5 et 95)"]]
+        for x in secs:
+            dc.append([x["secteur"], f"{x['confiance']} %",
+                       " ; ".join(f"{m} {v:+d}" for m, v in x["facteurs"][1:]) or "aucune retenue"])
+        S.append(table(dc, [3.6 * cm, 1.8 * cm, 12.1 * cm]))
+        S.append(P("Barème : sans observation directe −15 (produits officiels seuls −5) ; modèles en désaccord "
+                   "jusqu'à −30 ; près du seuil −15, marge moyenne −7 ; observations et modèles contradictoires −15 ; "
+                   "phase non évaluée −15 ; vol dans 3-12 h −5, 12-24 h −10, 24-48 h −20, au-delà −30 ; sources "
+                   "critiques non consultées −5 chacune (max −15) ; sources indirectes ou non récupérées par Claude "
+                   "−2 chacune (max −10). Pour un NO-GO, les deux dernières pèsent moitié moins : une donnée manquante "
+                   "ne rend jamais le vol plus faisable. Verdict global NO-GO : confiance du no-go le plus solide ; "
+                   "sinon celle du secteur le plus faible.", SMALL))
     S.append(P("Historique des versions pour ce vol", H3))
-    hv = [["Version", "Édité", "Verdict", "Indice", "Complétude", "Valable jusqu'à"]]
+    hv = [["Version", "Édité", "Verdict", "Confiance", "Indice", "Complétude", "Valable jusqu'à"]]
     for h_ in history:
-        hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"), h_.get("indice", "—"),
+        hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"),
+                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—", h_.get("indice", "—"),
                    str(h_.get("completude", "—")), h_.get("valable_jusqu_utc", "—")])
-    hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"], sc["affichage"], str(compl),
+    hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"],
+               f"{conf} %" if conf is not None else "—", sc["affichage"], str(compl),
                until.strftime("%Y-%m-%dT%H:%MZ") if until else "—"])
-    S.append(table(hv, [3.6 * cm, 3.0 * cm, 3.0 * cm, 3.4 * cm, 1.8 * cm, 2.7 * cm]))
+    S.append(table(hv, [2.9 * cm, 2.7 * cm, 1.9 * cm, 1.9 * cm, 3.5 * cm, 1.9 * cm, 2.7 * cm]))
     S.append(P("Sources", H3))
     for s_ in brief.get("liens", []):
         S.append(P(f"• {s_.get('titre', '')} – {s_.get('url', '')}"))
@@ -736,7 +790,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     S[S.index(next(x for x in S if isinstance(x, Table)))] = table(ident, [4.2 * cm, 13.3 * cm], header=False)
     doc = SimpleDocTemplate(fname, pagesize=A4, leftMargin=1.6 * cm, rightMargin=1.6 * cm, topMargin=1.7 * cm,
                             bottomMargin=1.8 * cm, title=f"Brief {route_all} {vol_day:%d/%m/%Y} n° {version}",
-                            author="Claude pour JC – F-HIJC", subject=f"Brief n° {version}, valable jusqu'à "
+                            author=" – ".join(x for x in ("Claude pour JC", vol.get("immat", "")) if x), subject=f"Brief n° {version}, valable jusqu'à "
                                                                       f"{meta['validite_txt']}")
     fr_ = Frame(meta)
     doc.build(S, onFirstPage=fr_, onLaterPages=fr_)
@@ -745,7 +799,8 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     side = {"version": version, "rang_du_jour": rang, "fichier": os.path.basename(fname),
             "demande_utc": asked.strftime("%Y-%m-%dT%H:%MZ") if asked else None,
             "edite_utc": now.strftime("%Y-%m-%dT%H:%MZ"), "reference_utc": ref.strftime("%Y-%m-%dT%H:%MZ"),
-            "verdict": sc["verdict"], "indice": sc["affichage"], "completude": compl,
+            "verdict": sc["verdict"], "confiance": conf, "indice": sc["affichage"], "completude": compl,
+            "secteurs": [{k: x[k] for k in ("secteur", "verdict", "confiance")} for x in secs],
             "critiques_manquantes": crit_missing,
             "valable_jusqu_utc": until.strftime("%Y-%m-%dT%H:%MZ") if until else None, "motif_expiration": motif,
             "rejeu_de": brief.get("rejeu_de")}
