@@ -750,14 +750,30 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             "Données absentes = inconnu, jamais « pas de givrage ». Absence de SIGMET, de PIREP ou de précipitation "
             "et température positive au sol ne prouvent rien."]:
         S.append(P(f"• {it_}"))
+    if secs:
+        S.append(P("Détail de l'indice de confiance par secteur", H3))
+        dc = [["Secteur", "Confiance", "Facteurs (départ 100, plafonné entre 5 et 95)"]]
+        for x in secs:
+            dc.append([x["secteur"], f"{x['confiance']} %",
+                       " ; ".join(f"{m} {v:+d}" for m, v in x["facteurs"][1:]) or "aucune retenue"])
+        S.append(table(dc, [3.6 * cm, 1.8 * cm, 12.1 * cm]))
+        S.append(P("Barème : sans observation directe −15 (produits officiels seuls −5) ; modèles en désaccord "
+                   "jusqu'à −30 ; près du seuil −15, marge moyenne −7 ; observations et modèles contradictoires −15 ; "
+                   "phase non évaluée −15 ; vol dans 3-12 h −5, 12-24 h −10, 24-48 h −20, au-delà −30 ; sources "
+                   "critiques non consultées −5 chacune (max −15) ; sources indirectes ou non récupérées par Claude "
+                   "−2 chacune (max −10). Pour un NO-GO, les deux dernières pèsent moitié moins : une donnée manquante "
+                   "ne rend jamais le vol plus faisable. Verdict global NO-GO : confiance du no-go le plus solide ; "
+                   "sinon celle du secteur le plus faible.", SMALL))
     S.append(P("Historique des versions pour ce vol", H3))
-    hv = [["Version", "Édité", "Verdict", "Indice", "Complétude", "Valable jusqu'à"]]
+    hv = [["Version", "Édité", "Verdict", "Confiance", "Indice", "Complétude", "Valable jusqu'à"]]
     for h_ in history:
-        hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"), h_.get("indice", "—"),
+        hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"),
+                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—", h_.get("indice", "—"),
                    str(h_.get("completude", "—")), h_.get("valable_jusqu_utc", "—")])
-    hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"], sc["affichage"], str(compl),
+    hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"],
+               f"{conf} %" if conf is not None else "—", sc["affichage"], str(compl),
                until.strftime("%Y-%m-%dT%H:%MZ") if until else "—"])
-    S.append(table(hv, [3.6 * cm, 3.0 * cm, 3.0 * cm, 3.4 * cm, 1.8 * cm, 2.7 * cm]))
+    S.append(table(hv, [2.9 * cm, 2.7 * cm, 1.9 * cm, 1.9 * cm, 3.5 * cm, 1.9 * cm, 2.7 * cm]))
     S.append(P("Sources", H3))
     for s_ in brief.get("liens", []):
         S.append(P(f"• {s_.get('titre', '')} – {s_.get('url', '')}"))
