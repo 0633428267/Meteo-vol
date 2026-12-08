@@ -152,7 +152,12 @@ def decision(vol, log, historique, now, cle=None):
     fen = log.get("fenetre_utc") or []
     dernier = _t(log.get("started_utc"))
     age_h = (now - dernier).total_seconds() / 3600 if dernier else 1e9
-    couvre = len(fen) == 2 and None not in (_t(fen[0]), _t(fen[1])) and _t(fen[0]) <= debut and _t(fen[1]) >= fin
+    if log.get("fenetre_empreinte") and cle:
+        couvre = hmac.compare_digest(log["fenetre_empreinte"],
+                                     empreinte(debut.astimezone(UTC), fin.astimezone(UTC), cle))
+    else:
+        couvre = (len(fen) == 2 and None not in (_t(fen[0]), _t(fen[1]))
+                  and _t(fen[0]) <= debut and _t(fen[1]) >= fin)
     if not couvre:
         if age_h < 0.75:
             return False, f"téléchargement lancé il y a {age_h * 60:.0f} min : on attend son résultat"
