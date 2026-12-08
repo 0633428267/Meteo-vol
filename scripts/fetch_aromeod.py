@@ -44,12 +44,13 @@ BOXES = {
 MARGE = dt.timedelta(hours=1)
 
 MODELES = {
-    "arome": {"chemin": "arome/0025", "prefixe": "arome__0025", "pas_run": 3, "retard_h": 2, "max_h": 51,
+    # n_runs : runs essayés en remontant (la publication ouverte a parfois des trous de plus d'un jour)
+    "arome": {"chemin": "arome/0025", "prefixe": "arome__0025", "pas_run": 3, "retard_h": 2, "max_h": 51, "n_runs": 16,
               "groupes": [(0, 6), (7, 12), (13, 18), (19, 24), (25, 30), (31, 36), (37, 42), (43, 48), (49, 51)],
               "format": "{a:02d}H{b:02d}H", "pas_grille": 2,
               "profil": os.environ.get("AROMEOD_PAQUETS_PROFIL", "IP1,IP2"),
               "surface": os.environ.get("AROMEOD_PAQUETS_SURFACE", "SP1,SP2,SP3")},
-    "arpege": {"chemin": "arpege/01", "prefixe": "arpege__01", "pas_run": 6, "retard_h": 3, "max_h": 102,
+    "arpege": {"chemin": "arpege/01", "prefixe": "arpege__01", "pas_run": 6, "retard_h": 3, "max_h": 102, "n_runs": 8,
                "groupes": [(0, 12), (13, 24), (25, 36), (37, 48), (49, 60), (61, 72), (73, 84), (85, 96), (97, 102)],
                "format": "{a:03d}H{b:03d}H", "pas_grille": 1,
                "profil": os.environ.get("ARPEGEOD_PAQUETS", "IP1"), "surface": ""},
@@ -94,6 +95,15 @@ def groupes_utiles(run, fenetre, groupes):
     if h1 < 0 or h1 > groupes[-1][1] + 0.999:
         return None
     return [(a, b) for a, b in groupes if b + 0.999 >= max(h0, 0) and a <= h1]
+
+
+def plan_modeles(fenetre, now):
+    """AROME si le vol est à moins de 48 h ; ARPEGE au-delà de 45 h, et toujours en secours si AROME manque."""
+    plan = []
+    if fenetre[1] - now <= dt.timedelta(hours=48):
+        plan.append("arome")
+    plan.append("arpege")
+    return plan
 
 
 def url_de(conf, run, paquet, groupe):
@@ -235,20 +245,26 @@ def unites(cube):
 
 
 # ------------------------------------------------------------------ un modèle
-def choisir_run(nom, conf, fenetre, now):
+def choisir_run(nom, conf, fenetre, now, sondes=None):
+    """Run le plus récent dont tous les fichiers utiles sont publiés ; chaque essai est noté dans `sondes`."""
     paq0 = (conf["profil"] or conf["surface"]).split(",")[0].strip()
-    for run in runs_candidats(now, conf["pas_run"], conf["retard_h"]):
+    for run in runs_candidats(now, conf["pas_run"], conf["retard_h"], conf.get("n_runs", 6)):
         gr = groupes_utiles(run, fenetre, conf["groupes"])
         if not gr:
+            if sondes is not None:
+                sondes.append({"run": f"{run:%d/%m %H}Z", "resultat": "ne couvre pas le vol"})
             continue
-        if all(existe(url_de(conf, run, paq0, g))[0] for g in gr):
+        res = [existe(url_de(conf, run, paq0, g)) for g in gr]
+        if sondes is not None:
+            sondes.append({"run": f"{run:%d/%m %H}Z", "resultat": [r[1] if not r[0] else "publié" for r in res]})
+        if all(r[0] for r in res):
             return run, gr
     return None, None
 
 
 def traiter(nom, conf, fenetre, now, tmp):
-    mlog = log["modeles"].setdefault(nom, {"fichiers": [], "inventaire": {}})
-    run, groupes = choisir_run(nom, conf, fenetre, now)
+    mlog = log["modeles"].setdefault(nom, {"fichiers": [], "inventaire": {}, "sondes": []})
+    run, groupes = choisir_run(nom, conf, fenetre, now, mlog["sondes"])
     if not run:
         raise RuntimeError(f"{nom} : aucun run publié ne couvre la fenêtre du vol")
     mlog["run"] = f"{run:%Y-%m-%dT%H}.00.00Z"
@@ -324,16 +340,14 @@ def main():
     if fen[1] < now:
         print("Vol passé : rien à télécharger.")
         return 0
-    noms = []
-    if fen[1] - now <= dt.timedelta(hours=48):
-        noms.append("arome")
-    if fen[1] - now > dt.timedelta(hours=45):
-        noms.append("arpege")
-    print(f"Données ouvertes Météo-France – modèles utiles pour ce vol : {', '.join(noms) or 'aucun'}", flush=True)
+    noms = plan_modeles(fen, now)
+    print(f"Données ouvertes Météo-France – modèles à essayer pour ce vol : {', '.join(noms)}", flush=True)
     man_f = OUT / "manifest.json"
     manifest = json.loads(man_f.read_text()) if man_f.exists() else {}
     faits = []
     for nom in noms:
+        if nom == "arpege" and "arome" in faits and fen[1] - now <= dt.timedelta(hours=45):
+            break                     # AROME suffit : ARPEGE ne sert qu'au-delà de 45 h ou en secours
         try:
             run, sorties = traiter(nom, MODELES[nom], fen, now, tmp)
             meta = ecrire(nom, MODELES[nom], run, sorties)

@@ -36,6 +36,22 @@ def test_groupes_qui_couvrent_la_fenetre():
     assert OD.groupes_utiles(run, loin, OD.MODELES["arpege"]["groupes"]) == [(73, 84)]
 
 
+def test_plan_avec_secours_arpege():
+    now = dt.datetime(2026, 12, 8, 11, 30)
+    assert OD.plan_modeles(OD.fenetre_vol("2026-12-09 10:30", 3), now) == ["arome", "arpege"]
+    assert OD.plan_modeles(OD.fenetre_vol("2026-12-11 10:30", 3), now) == ["arpege"]
+
+
+def test_choisir_run_remonte_et_note_les_sondes(monkeypatch):
+    publies = {dt.datetime(2026, 12, 8, 6)}
+    monkeypatch.setattr(OD, "existe", lambda url: (any(f"{r:%Y-%m-%dT%H}:00:00Z/arpege" in url for r in publies), 404))
+    sondes = []
+    run, gr = OD.choisir_run("arpege", OD.MODELES["arpege"], OD.fenetre_vol("2026-12-09 10:30", 3),
+                             dt.datetime(2026, 12, 8, 15, 0), sondes)
+    assert run == dt.datetime(2026, 12, 8, 6) and gr == [(25, 36)]
+    assert sondes[0]["resultat"] == [404, 404] and sondes[-1]["resultat"] == ["publié"]
+
+
 def test_meme_fenetre_que_fetch_grids():
     import fetch_grids as FG
     assert OD.fenetre_vol("2026-12-08 10:30", 3) == FG.fenetre_vol("2026-12-08 10:30", 3)
