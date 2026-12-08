@@ -340,12 +340,8 @@ def main():
     if fen[1] < now:
         print("Vol passé : rien à télécharger.")
         return 0
-    noms = []
-    if fen[1] - now <= dt.timedelta(hours=48):
-        noms.append("arome")
-    if fen[1] - now > dt.timedelta(hours=45):
-        noms.append("arpege")
-    print(f"Données ouvertes Météo-France – modèles utiles pour ce vol : {', '.join(noms) or 'aucun'}", flush=True)
+    noms = plan_modeles(fen, now)
+    print(f"Données ouvertes Météo-France – modèles à essayer pour ce vol : {', '.join(noms)}", flush=True)
     man_f = OUT / "manifest.json"
     manifest = json.loads(man_f.read_text()) if man_f.exists() else {}
     faits = []
