@@ -44,7 +44,7 @@ on:
         default: false
       route:
         type: string
-        default: "LFPN,LFLP,LFLJ"
+        default: ""
 
 permissions:
   contents: write
@@ -59,12 +59,19 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       OUT_DIR: out
-      ROUTE: ${{ inputs.route || 'LFPN,LFLP,LFLJ' }}
-      QUOI: ${{ inputs.quoi }}
-      VOL_DEPART: ${{ inputs.depart }}
-      VOL_DUREE_H: ${{ inputs.duree_h }}
+      QUOI: ${{ inputs.quoi || 'tout' }}
+      # VOL_DEPART, VOL_DUREE_H, ROUTE et FENETRE_EMPREINTE sont fixés (et masqués) par l'étape
+      # « Vol à préparer », jamais en clair ici : le journal d'un dépôt public est visible de tous.
     steps:
       - uses: actions/checkout@v4
+
+      - name: Vol à préparer (agenda ou saisie, masqué dans le journal)
+        env:
+          AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
+          IN_DEPART: ${{ inputs.depart }}
+          IN_DUREE_H: ${{ inputs.duree_h }}
+          IN_ROUTE: ${{ inputs.route }}
+        run: python3 scripts/agenda.py --env
 
       - name: Récupérer les données précédentes (branche data)
         run: |
