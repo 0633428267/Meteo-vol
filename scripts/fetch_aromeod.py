@@ -97,6 +97,15 @@ def groupes_utiles(run, fenetre, groupes):
     return [(a, b) for a, b in groupes if b + 0.999 >= max(h0, 0) and a <= h1]
 
 
+def plan_modeles(fenetre, now):
+    """AROME si le vol est à moins de 48 h ; ARPEGE au-delà de 45 h, et toujours en secours si AROME manque."""
+    plan = []
+    if fenetre[1] - now <= dt.timedelta(hours=48):
+        plan.append("arome")
+    plan.append("arpege")
+    return plan
+
+
 def url_de(conf, run, paquet, groupe):
     d = f"{run:%Y-%m-%dT%H}"
     g = conf["format"].format(a=groupe[0], b=groupe[1])
