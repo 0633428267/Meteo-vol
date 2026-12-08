@@ -2,11 +2,13 @@ name: meteo-grilles
 
 on:
   # Plus aucun lancement automatique (7/12/2026) : on ne télécharge que pour un vol donné.
+  # Sans rien remplir : prend le prochain vol de l'agenda, sans l'afficher dans le journal public.
+  # Les champs remplis à la main restent visibles dans le journal public (limite de GitHub).
   workflow_dispatch:
     inputs:
       depart:
-        description: "Décollage, heure de Paris (AAAA-MM-JJ HH:MM)"
-        required: true
+        description: "Vide = prochain vol de l'agenda (recommandé). Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM), visible publiquement"
+        required: false
         type: string
       duree_h:
         description: "Heures à couvrir après le décollage (aller seul ≈ 3, aller-retour dans la journée ≈ 8)"
