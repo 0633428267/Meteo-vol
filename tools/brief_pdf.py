@@ -353,17 +353,18 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     fname = os.path.join(out_dir, f"{stem}_v{version}.pdf")
     meta = {"version": version, "edite_court": f"{ln:%d/%m} {ampm(ln)} ({now:%H:%M}Z)",
             "validite_txt": dual(until, tz) if until else "à revalider avant décision", "validite_motif": motif,
-            "titre_court": f"F-HIJC · {' → '.join(codes)} · vol du {vol_day:%d/%m/%Y}",
+            "titre_court": " · ".join(x for x in (vol.get("immat", ""), " → ".join(codes),
+                                                  f"vol du {vol_day:%d/%m/%Y}") if x),
             "rang_txt": f"{rang}{'er' if rang == 1 else 'e'} brief édité le {ln:%d/%m} pour ce vol", "exemple": exemple}
 
     S = []
     S.append(P(f"Briefing météo et givrage – {' → '.join(codes)}", H1))
     S.append(P(f"Vol du {JOURS[vol_day.weekday()]} {vol_day.day} {MOIS[vol_day.month - 1]} {vol_day.year} · "
-               f"{vol.get('aeronef', 'Piper PA-32R-301T Saratoga F-HIJC (non certifié pour le givrage connu)')}",
+               f"{vol.get('aeronef', 'avion non certifié pour le givrage connu')}",
                SMALL))
     if brief.get("rejeu_de"):
         S.append(Spacer(1, 3))
-        S.append(P(f"REJEU du brief n° {brief['rejeu_de']} avec les règles corrigées, sur les mêmes données "
+        S.append(P(f"REJEU du brief n° {brief['rejeu_de']} {brief.get('rejeu_motif', 'avec les règles corrigées')}, sur les mêmes données "
                    f"(état au {dual(ref, tz)}). Ce n'est pas une actualisation météo.",
                    ParagraphStyle("R", parent=BODY, textColor=colors.HexColor("#b3261e"), fontName=BOLD)))
     S.append(Spacer(1, 5))
