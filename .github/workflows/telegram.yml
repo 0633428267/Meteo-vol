@@ -1,0 +1,100 @@
+name: telegram-autorouter
+
+# Interroge @autorouter_bot avec le compte Telegram de JC (TEMSI France, GRAMET de la route).
+# Mise en place une seule fois : mode « code », puis mode « login » avec le code reçu.
+# Ensuite : mode « fetch » (lancé par Claude via Make, ou par l'agenda).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "code = demander un code ; login = se connecter avec le code ; fetch = interroger le bot"
+        type: choice
+        options: [fetch, code, login]
+        default: fetch
+      code:
+        description: "Code de connexion reçu (mode login seulement)"
+        type: string
+        default: ""
+      depart:
+        description: "Décollage, heure de Paris (AAAA-MM-JJ HH:MM), pour le GRAMET"
+        type: string
+        default: ""
+      duree_min:
+        description: "Durée du vol en minutes, pour le GRAMET"
+        type: string
+        default: "130"
+      route:
+        description: "Points de la route"
+        type: string
+        default: "LFPN LFLP LFLJ"
+      commandes:
+        description: "Commandes à envoyer au bot, séparées par ; (vide = TEMSIFRANCE + GRAMET de la route)"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      depart:
+        type: string
+        default: ""
+      duree_min:
+        type: string
+        default: "130"
+      route:
+        type: string
+        default: "LFPN LFLP LFLJ"
+
+permissions:
+  contents: write
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: telegram-autorouter
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer Telethon
+        run: pip install -q telethon cryptography
+      - name: Récupérer la branche telegram
+        run: |
+          mkdir -p tg
+          if git ls-remote --exit-code --heads origin telegram >/dev/null; then
+            git fetch -q origin telegram
+            git archive origin/telegram | tar -x -C tg
+          fi
+      - name: Parler à @autorouter_bot
+        env:
+          PYTHONUNBUFFERED: "1"
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_PHONE: ${{ secrets.TELEGRAM_PHONE }}
+          TELEGRAM_SESSION_KEY: ${{ secrets.TELEGRAM_SESSION_KEY }}
+          TELEGRAM_PASSWORD: ${{ secrets.TELEGRAM_PASSWORD }}
+          TG_MODE: ${{ inputs.mode || 'fetch' }}
+          TG_CODE: ${{ inputs.code }}
+          TG_DEPART: ${{ inputs.depart }}
+          TG_DUREE_MIN: ${{ inputs.duree_min }}
+          TG_ROUTE: ${{ inputs.route }}
+          TG_COMMANDES: ${{ inputs.commandes }}
+        run: |
+          if [ -n "$TG_CODE" ]; then echo "::add-mask::$TG_CODE"; fi
+          python scripts/telegram_autorouter.py
+      - name: Publier sur la branche telegram
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd tg
+          [ -n "$(ls -A)" ] || exit 0
+          git init -q
+          git checkout -q --orphan telegram
+          git config user.name "meteo-vol"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Telegram $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" telegram
