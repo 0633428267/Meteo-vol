@@ -625,6 +625,25 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             wt.append([w.get("webcam", ""), w.get("altitude", ""), w.get("capture", ""), w.get("age", ""),
                        w.get("statut", ""), w.get("lecture", "")])
         S.append(table(wt, [3.3 * cm, 1.8 * cm, 2.6 * cm, 1.4 * cm, 1.8 * cm, 6.6 * cm], status_cols=(4,)))
+    imgs = [w for w in brief.get("webcam_images", []) if os.path.exists(w.get("fichier", ""))]
+    if imgs:  # vignettes des captures lues (demande de JC, 8/12/2026)
+        S.append(P("Captures webcam lues pour ce brief", H3))
+        cells, row = [], []
+        for w in imgs:
+            try:
+                im = Image(w["fichier"], width=8.3 * cm, height=8.3 * cm * 224 / 400)
+            except Exception:  # noqa: BLE001
+                continue
+            row.append([im, P(w.get("legende", ""), SMALL)])
+            if len(row) == 2:
+                cells.append(row)
+                row = []
+        if row:
+            cells.append(row + [""])
+        if cells:
+            g = Table(cells, colWidths=[8.75 * cm, 8.75 * cm])
+            g.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+            S.append(g)
     limits = []
     if repo_ok:
         for t_ in tron:
