@@ -345,7 +345,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             pass
     rang = 1 + sum(1 for h_ in history if str(h_.get("version", "")).startswith(f"{ln:%Y%m%d}"))
     fname = os.path.join(out_dir, f"{stem}_v{version}.pdf")
-    meta = {"version": version, "edite_court": f"{ln:%d/%m %H:%M} ({now:%H:%M}Z)",
+    meta = {"version": version, "edite_court": f"{ln:%d/%m} {ampm(ln)} ({now:%H:%M}Z)",
             "validite_txt": dual(until, tz) if until else "à revalider avant décision", "validite_motif": motif,
             "titre_court": f"F-HIJC · {' → '.join(codes)} · vol du {vol_day:%d/%m/%Y}",
             "rang_txt": f"{rang}{'er' if rang == 1 else 'e'} brief édité le {ln:%d/%m} pour ce vol", "exemple": exemple}
