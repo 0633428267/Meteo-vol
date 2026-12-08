@@ -124,10 +124,21 @@ def _t(s):
     return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
-def decision(vol, log, historique, now):
+def fenetre(vol):
+    """Fenêtre téléchargée pour un vol : décollage − 1 h, fin + 1 h (même calcul que fetch_grids.fenetre_vol)."""
+    return (vol["debut"] - dt.timedelta(hours=1),
+            vol["debut"] + dt.timedelta(hours=vol["duree_h"] + 1))
+
+
+def empreinte(debut, fin, cle):
+    """Empreinte HMAC de la fenêtre : le dépôt public ne montre pas l'heure du vol (8/12/2026)."""
+    msg = f"{debut:%Y-%m-%dT%H:%MZ}|{fin:%Y-%m-%dT%H:%MZ}".encode()
+    return hmac.new(cle.encode(), msg, hashlib.sha256).hexdigest()[:20]
+
+
+def decision(vol, log, historique, now, cle=None):
     """(lancer: bool, motif: str)."""
-    debut = vol["debut"] - dt.timedelta(hours=1)
-    fin = vol["debut"] + dt.timedelta(hours=vol["duree_h"] + 1)
+    debut, fin = fenetre(vol)
     # plafond sur 24 h
     total = 0
     for h in historique or []:
