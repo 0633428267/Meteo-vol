@@ -50,7 +50,7 @@ MODELES = {
               "format": "{a:02d}H{b:02d}H", "pas_grille": 2,
               "profil": os.environ.get("AROMEOD_PAQUETS_PROFIL", "IP1,IP2"),
               "surface": os.environ.get("AROMEOD_PAQUETS_SURFACE", "SP1,SP2,SP3")},
-    "arpege": {"chemin": "arpege/01", "prefixe": "arpege__01", "pas_run": 6, "retard_h": 3, "max_h": 102,
+    "arpege": {"chemin": "arpege/01", "prefixe": "arpege__01", "pas_run": 6, "retard_h": 3, "max_h": 102, "n_runs": 8,
                "groupes": [(0, 12), (13, 24), (25, 36), (37, 48), (49, 60), (61, 72), (73, 84), (85, 96), (97, 102)],
                "format": "{a:03d}H{b:03d}H", "pas_grille": 1,
                "profil": os.environ.get("ARPEGEOD_PAQUETS", "IP1"), "surface": ""},
