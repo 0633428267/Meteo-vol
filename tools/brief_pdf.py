@@ -145,11 +145,17 @@ def parse_local(s, tz):
     return t.replace(tzinfo=tz) if t.tzinfo is None else t
 
 
+def ampm(lt):
+    """Heure locale sur 12 h avec AM / PM (demande de JC, 7/12/2026) : 10:30 AM, 9:15 PM."""
+    h = lt.hour % 12 or 12
+    return f"{h}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'}"
+
+
 def dual(t, tz, date=True):
     if t is None:
         return "n/d"
     lt = t.astimezone(tz)
-    return f"{lt:%d/%m %H:%M} ({t:%H:%M}Z)" if date else f"{lt:%H:%M} ({t:%H:%M}Z)"
+    return f"{lt:%d/%m} {ampm(lt)} ({t:%H:%M}Z)" if date else f"{ampm(lt)} ({t:%H:%M}Z)"
 
 
 def age(a, b):
