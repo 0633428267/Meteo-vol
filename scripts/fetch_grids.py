@@ -413,7 +413,7 @@ def main():
     prev_path.write_text(json.dumps(manifest, indent=1, default=str))
     save_log()
     print(json.dumps(log, indent=1, default=str)[:4000])
-    sys.exit(0 if ok else 1)
+    sys.exit(0 if ok or (not noms and log.get("modeles_par_donnees_ouvertes")) else 1)
 
 
 if __name__ == "__main__":
