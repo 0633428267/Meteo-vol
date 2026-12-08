@@ -36,9 +36,7 @@ jobs:
     needs: verifier
     if: needs.verifier.outputs.lancer == 'true'
     uses: ./.github/workflows/meteo.yml
+    # aucun détail du vol transmis ici : meteo.yml relit l'agenda et masque l'heure et la route
     with:
-      depart: ${{ needs.verifier.outputs.depart }}
-      duree_h: ${{ needs.verifier.outputs.duree_h }}
-      route: ${{ needs.verifier.outputs.route }}
       quoi: tout
     secrets: inherit
