@@ -83,6 +83,7 @@ STATUS = {"ok": GREEN, "complet": GREEN, "reçu": GREEN, "utilisable": GREEN, "n
           "aucun signal défavorable": GREEN, "non évalué": GREY, "risque possible": ORANGE,
           "supersédé": AMBER, "résumé seul": AMBER, "récupéré mais obsolète": GREY, "pas actif": GREY}
 VERDICT = {"GO CONDITIONNEL": "#2e7d4f", "INDÉTERMINÉ": "#b36b00", "NO-GO": "#b3261e"}
+VERDICT_SECTEUR = {"GO": "#1b6b3a", "GO CONDITIONNEL": "#2e7d4f", "INCERTAIN": "#b36b00", "NO-GO": "#b3261e"}
 
 ss = getSampleStyleSheet()
 H1 = ParagraphStyle("H1", parent=ss["Heading1"], fontName=BOLD, fontSize=16, leading=20, textColor=INK, spaceAfter=3)
