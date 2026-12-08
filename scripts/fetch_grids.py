@@ -151,6 +151,10 @@ def save_log():
                           for k, v in log.get("models", {}).items()},
               "erreurs": [e[:300] for e in log.get("errors", [])]}
     hist = [h for h in hist if h.get("debut") != resume["debut"]] + [resume]
+    if resume.get("fenetre_empreinte"):
+        # dépôt public : on efface aussi les fenêtres en clair des anciens passages (8/12/2026)
+        for h in hist:
+            h.pop("fenetre_utc", None)
     hist_f.write_text(json.dumps(hist[-30:], indent=1, default=str))
 
 
