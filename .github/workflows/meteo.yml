@@ -94,6 +94,12 @@ jobs:
           sudo apt-get install -y -qq libeccodes-dev
           pip install -r requirements.txt
 
+      - name: Météo-France données ouvertes (AROME, ARPEGE, sans clé ni portail)
+        timeout-minutes: 40
+        if: env.QUOI == 'tout' || env.QUOI == 'meteofrance'
+        continue-on-error: true
+        run: python scripts/fetch_aromeod.py
+
       - name: Météo-France (seulement les modèles et échéances du vol)
         timeout-minutes: 30
         if: env.QUOI == 'tout' || env.QUOI == 'meteofrance'
