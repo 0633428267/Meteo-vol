@@ -391,6 +391,37 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                             ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 6),
                             ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
     S.append(vt)
+    if conf is not None:
+        lim_ = [f"{m} ({v:+d})" for m, v in conf_sec["facteurs"][1:] if v]
+        ct = Table([[Paragraph(f"Indice de confiance<br/><font size=16>{conf} %</font>", ParagraphStyle(
+                         "IC", parent=BODY, fontName=BOLD, fontSize=11, leading=17, textColor=vcol)),
+                     P(f"Confiance {SC.niveau_confiance(conf)} dans ce verdict. "
+                       + (f"Elle repose sur le secteur « {conf_sec['secteur']} » "
+                          + ("(raison no-go la plus solide)" if sc["verdict"] == "NO-GO" else "(maillon le plus faible)")
+                          + ". " if len(secs) > 1 else "")
+                       + ("Ce qui la limite : " + " ; ".join(lim_) + "." if lim_ else ""), CELL)]],
+                   colWidths=[4.8 * cm, 12.7 * cm])
+        ct.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.8, vcol), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 7), ("TOPPADDING", (0, 0), (-1, -1), 4),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+        S.append(ct)
+        S.append(Spacer(1, 5))
+        S.append(P("Verdict par secteur : où est le problème", H3))
+        rows_ = [["Secteur", "Verdict", "Confiance", "Ce qui décide"]]
+        for x in secs:
+            rows_.append([x["secteur"], x["verdict"], f"{x['confiance']} %", x["resume"]])
+        st_ = table(rows_, [3.6 * cm, 2.9 * cm, 1.9 * cm, 9.1 * cm])
+        for i, x in enumerate(secs, start=1):
+            col_ = colors.HexColor(VERDICT_SECTEUR.get(x["verdict"], "#5b6675"))
+            st_.setStyle(TableStyle([("BACKGROUND", (1, i), (1, i), col_)]))
+            st_._cellvalues[i][1] = Paragraph(html.escape(x["verdict"]), ParagraphStyle(
+                f"VS{i}", parent=CELLB, textColor=colors.white))
+        S.append(st_)
+        S.append(P("Indice de confiance : barème heuristique publié (page des limites), pas une probabilité "
+                   "calibrée. Il dit à quel point le verdict est sûr (observations directes, accord des modèles, "
+                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; l'indice "
+                   "heuristique ci-dessous dit si les conditions sont favorables.", SMALL))
+        S.append(Spacer(1, 3))
     if brief.get("prochaine_verification"):
         S.append(P(f"Prochaine vérification : {brief['prochaine_verification']}", BODY))
     S.append(Spacer(1, 4))
