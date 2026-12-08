@@ -308,6 +308,11 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         phases.append(dict(p_, statut_declare=p_.get("statut"), statut=st_, raison=why_))
     sc = SC.index(phases, brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
                   max(hz, 0), crit_missing, brief.get("nogo", []))
+    # verdict par secteur et indice de confiance (demande de JC, 8/12/2026)
+    h_avant = max((takeoff - ref).total_seconds() / 3600, 0) if ref else None
+    secs = SC.secteurs(phases, codes, max(hz, 0), h_avant, srcs, brief.get("confiance_ajustements", []),
+                       brief.get("secteurs_resume"))
+    conf, conf_sec = SC.confiance_globale(sc["verdict"], secs)
 
     # ---------------- validité motivée (B5, audit 3.16)
     events = []
