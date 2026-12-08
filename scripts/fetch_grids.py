@@ -143,7 +143,8 @@ def save_log():
     except ValueError:
         hist = []
     resume = {"debut": log.get("started_utc"), "fin": log.get("finished_utc"), "modeles_tentes": ",".join(log.get("models", {})),
-              "fenetre_utc": log.get("fenetre_utc"), "total_requetes": log.get("total_requetes"),
+              "fenetre_utc": log.get("fenetre_utc"), "fenetre_empreinte": log.get("fenetre_empreinte"),
+              "total_requetes": log.get("total_requetes"),
               "modeles": {k: {"run": v.get("run"), "requetes": v.get("requests"), "echecs": v.get("failures"),
                               "connexion": v.get("connexion"),
                               "jeton": MT.resume(v.get("diagnostic_jeton", [])) or None}
