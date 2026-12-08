@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Brief météo PDF versionné, F-HIJC (version 2, après l'audit du 6/12/2026).
+Brief météo PDF versionné (version 2, après l'audit du 6/12/2026).
 
 Plan (audit §7) :
   1. Résumé : identification, verdict météo, indice heuristique (jamais une probabilité), complétude des
