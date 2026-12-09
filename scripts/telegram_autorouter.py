@@ -69,18 +69,18 @@ def _ecrire_session(data, passphrase):
 
 # ------------------------------------------------------------------ commandes autorouter
 def commande_gramet(route: str, depart_local: str | None, duree_min: int, now: dt.datetime | None = None):
-    """GRAMET LFPN LFLP LFLJ DEPn EETm : départ en heures à partir de maintenant, durée en minutes
-    (syntaxe de la page « instant messenger interface » du wiki autorouter, à confirmer au 1er essai)."""
+    """GRAMET DEPn EETm LFPN LFLP LFLJ : options AVANT les points (aide du bot, 9/12/2026 :
+    « GRAMET [option1] [option2] waypoint1 [waypoint2] ») ; départ en heures à partir de maintenant,
+    durée en minutes (60 par défaut). Placées après les points, elles sont ignorées sans message d'erreur."""
     pts = " ".join(re.findall(r"[A-Z]{4}", route.upper()))
-    cmd = f"GRAMET {pts}"
+    opts = []
     if depart_local:
         now = now or dt.datetime.now(UTC)
         t = dt.datetime.strptime(depart_local.strip()[:16].replace("T", " "), "%Y-%m-%d %H:%M").replace(tzinfo=PARIS)
-        h = max(0, round((t - now).total_seconds() / 3600))
-        cmd += f" DEP{h}"
+        opts.append(f"DEP{max(0, round((t - now).total_seconds() / 3600))}")
     if duree_min:
-        cmd += f" EET{int(duree_min)}"
-    return cmd
+        opts.append(f"EET{int(duree_min)}")
+    return " ".join(["GRAMET", *opts, pts])
 
 
 # Cartes demandées à chaque briefing (commandes du bot autorouter, 9/12/2026) : TEMSI France et Europe,
