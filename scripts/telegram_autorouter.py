@@ -83,14 +83,32 @@ def commande_gramet(route: str, depart_local: str | None, duree_min: int, now: d
     return cmd
 
 
+# Cartes demandées à chaque briefing (commandes du bot autorouter, 9/12/2026) : TEMSI France et Europe,
+# temps significatif, SIGMET ; puis le GRAMET de la route et les METAR/TAF du départ et de l'arrivée
+# (le bot répond à un code OACI seul par le METAR et le TAF).
+CARTES_DEFAUT = ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"]
+
+
 def liste_commandes(env) -> list[str]:
     brut = (env.get("TG_COMMANDES") or "").strip()
     if brut:
         return [c.strip() for c in brut.split(";") if c.strip()]
-    cmds = ["TEMSIFRANCE"]
+    cmds = list(CARTES_DEFAUT)
     route = env.get("TG_ROUTE") or "LFPN LFLP LFLJ"
     cmds.append(commande_gramet(route, env.get("TG_DEPART") or None, int(env.get("TG_DUREE_MIN") or 0)))
+    codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
+    for code in dict.fromkeys(codes[:1] + codes[-1:]):
+        cmds.append(code)
     return cmds
+
+
+def menage(dossier, garder_h=48, now=None):
+    """Supprime les images de plus de 48 h (nom « AAAAMMJJTHHMMZ_… ») pour que la branche ne grossisse pas."""
+    now = now or dt.datetime.now(UTC)
+    for nom in os.listdir(dossier) if os.path.isdir(dossier) else []:
+        m = re.match(r"(\d{8}T\d{4}Z)_", nom)
+        if m and now - dt.datetime.strptime(m[1], "%Y%m%dT%H%MZ").replace(tzinfo=UTC) > dt.timedelta(hours=garder_h):
+            os.remove(os.path.join(dossier, nom))
 
 
 # ------------------------------------------------------------------ Telegram
