@@ -34,3 +34,24 @@ def test_commandes_par_defaut_et_imposees():
     c = T.liste_commandes({"TG_ROUTE": "LFPN LFLP LFLJ", "TG_DUREE_MIN": "130"})
     assert c[0] == "TEMSIFRANCE" and c[1].startswith("GRAMET LFPN LFLP LFLJ")
     assert T.liste_commandes({"TG_COMMANDES": "WX LFPN; TEMSI"}) == ["WX LFPN", "TEMSI"]
+
+
+def test_decrire_envoi_sans_secret():
+    import telegram_autorouter as T
+
+    class SentCodeTypeApp:
+        length = 5
+
+    class SentCodeTypeSms:
+        pass
+
+    class SentCode:
+        type = SentCodeTypeApp()
+        next_type = SentCodeTypeSms()
+        timeout = 60
+        phone_code_hash = "secret-hash"
+
+    d = T.decrire_envoi(SentCode())
+    assert d["canal"] == "SentCodeTypeApp" and "Telegram" in d["canal_texte"] and d["longueur_code"] == 5
+    assert d["canal_suivant"] == "SentCodeTypeSms" and d["renvoi_possible_apres_s"] == 60
+    assert "secret-hash" not in str(d)
