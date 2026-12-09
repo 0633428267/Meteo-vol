@@ -17,7 +17,30 @@ from pathlib import Path
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 API = "https://aviationweather.gov/api/data"
 STATIONS = os.environ.get("STATIONS", "LFPN,LFPO,LFLP,LSGG,LFLB,LFLS,LFLL,LFLY,LFGJ,LFLM").split(",")
-FIRS = ("LFFF", "LFMM", "LFEE", "LSAS")
+FIRS = ("LFFF", "LFMM", "LFEE", "LFBB", "LFRR", "LSAS")
+
+
+def stations_vol(route=None, base=None):
+    """Stations habituelles + terrains de la route + jusqu'à 3 aérodromes proches du départ et de
+    l'arrivée (vol « autre », 9/12/2026 : Tours, etc.). La liste ne s'affiche pas (route masquée)."""
+    base = list(base or STATIONS)
+    route = route if route is not None else os.environ.get("ROUTE", "")
+    jetons = [j.strip().upper() for j in route.split(",") if j.strip()]
+    out = [c.strip().upper() for c in base]
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import aerodromes as AD
+        bouts = [j for j in (jetons[:1] + jetons[-1:]) if AD.aerodrome(j)]
+        for j in jetons:
+            if len(j) == 4 and j.isalpha() and j not in out:
+                out.append(j)
+        for j in bouts:
+            a = AD.aerodrome(j)
+            for c in AD.proches(a["lat"], a["lon"], rayon_km=40, n=3, exclure=tuple(out)):
+                out.append(c)
+    except Exception:  # noqa: BLE001
+        out += [j for j in jetons if len(j) == 4 and j.isalpha() and j not in out]
+    return out
 
 
 def get(url):
