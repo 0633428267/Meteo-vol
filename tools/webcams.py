@@ -75,6 +75,10 @@ def assess(c, now, max_age, decollage=None):
         out["statut"] = "périmée"
     else:
         out["statut"] = "utilisable"
+        if decollage and (decollage - now).total_seconds() > OBS_VALABLE_H * 3600:
+            out["statut"] = "contexte"
+            out["alertes"].append(f"décollage dans {round((decollage - now).total_seconds() / 3600)} h : situation "
+                                  "actuelle, contrôle des modèles seulement, hors verdict et hors indice")
     if out["figee_depuis_min"] and out["figee_depuis_min"] >= 60 and (sun is None or sun > 0):
         out["statut"] = "figée"
         out["alertes"].append(f"image identique depuis {out['figee_depuis_min']} min")
