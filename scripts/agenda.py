@@ -104,8 +104,11 @@ def vols(evts, now, horizon_h=HORIZON_H):
             continue
         duree = ((fin - debut).total_seconds() / 3600) if fin else 3.0
         codes = re.findall(r"\b[A-Z]{4}\b", titre.upper().replace("VOL", " ", 1))
-        out.append({"titre": titre, "debut": debut, "duree_h": max(2.0, min(10.0, round(duree, 1))),
-                    "codes": codes})
+        v = {"titre": titre, "debut": debut, "duree_h": max(2.0, min(10.0, round(duree, 1))), "codes": codes}
+        desc = e.get("DESCRIPTION", "")
+        if "FPL" in desc.upper():          # plan de vol collé dans la description (9/12/2026)
+            v["plan"] = desc[desc.upper().index("(FPL") if "(FPL" in desc.upper() else desc.upper().index("FPL"):]
+        out.append(v)
     return sorted(out, key=lambda v: v["debut"])
 
 
