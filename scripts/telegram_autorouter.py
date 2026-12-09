@@ -324,7 +324,8 @@ async def mode_fetch(passphrase, commandes):
             ancien = json.load(open(JOURNAL, encoding="utf-8"))
         except ValueError:
             ancien = []
-    ancien.insert(0, {"lancement_utc": dt.datetime.now(UTC).isoformat(), "commandes": journal})
+    ancien.insert(0, {"lancement_utc": dt.datetime.now(UTC).isoformat(), "vol": os.environ.get("FENETRE_EMPREINTE"),
+                      "commandes": journal})
     json.dump(ancien[:30], open(JOURNAL, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
