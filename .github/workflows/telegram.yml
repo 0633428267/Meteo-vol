@@ -88,9 +88,7 @@ jobs:
           TG_DUREE_MIN: ${{ inputs.duree_min }}
           TG_ROUTE: ${{ inputs.route }}
           TG_COMMANDES: ${{ inputs.commandes }}
-        run: |
-          if [ -n "$TG_CODE" ]; then echo "::add-mask::$TG_CODE"; fi
-          python scripts/telegram_autorouter.py
+        run: python scripts/telegram_autorouter.py
       - name: Publier sur la branche telegram
         if: always()
         env:
