@@ -8,7 +8,9 @@ Pour chaque webcam :
 - incohérences entre ces heures ;
 - webcam figée (même image depuis plus de 60 min de jour) ;
 - nuit (soleil sous l'horizon) ;
-- statut : utilisable / périmée / figée / nuit / erreur.
+- statut : utilisable / contexte / périmée / figée / nuit / erreur.
+- avec --decollage : plus de 3 h avant le décollage, une image récente passe en « contexte » (9/12/2026, JC) :
+  elle montre l'instant présent, pas l'heure du vol ; elle sert à contrôler les modèles, hors verdict.
 
 Exemple :
   python tools/webcams.py --repo UTILISATEUR/meteo-vol --zone annecy --out planches/
