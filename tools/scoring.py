@@ -286,8 +286,14 @@ def confiance_secteur(phases, verdict, heures_avant_vol=None, sources=(), ajuste
     f = [("départ", 100)]
     natures = {nature_preuve(x) for p in decisives for x in (p.get("preuves") or [])
                if x.get("couverture", "direct") == "direct"}
+    if "observation" in natures and heures_avant_vol is not None and heures_avant_vol > OBS_VALABLE_H:
+        # 9/12/2026 (JC) : un METAR ou une webcam montre l'instant présent, pas l'heure du vol. Plus de
+        # OBS_VALABLE_H heures avant le décollage, l'observation sert de contexte (contrôle des modèles).
+        natures.discard("observation")
+        f.append((f"observations du moment : contexte seulement (décollage dans {heures_avant_vol:.0f} h)", 0))
     if not natures:
-        f.append(("aucune preuve directe citée", -30))
+        f.append(("aucune preuve valable à l'heure du vol" if any("contexte seulement" in m for m, _ in f)
+                  else "aucune preuve directe citée", -30))
     elif "observation" not in natures:
         f.append(("sans observation directe (produits officiels)" if "produit" in natures
                   else "verdict tiré des modèles seuls, sans observation", -5 if "produit" in natures else -15))
