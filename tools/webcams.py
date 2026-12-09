@@ -144,6 +144,8 @@ def main():
     ap.add_argument("--out", default="planches")
     ap.add_argument("--max-age", type=int, help="âge maxi en minutes (sinon celui de webcams.json)")
     ap.add_argument("--now", help="heure de référence ISO UTC (tests)")
+    ap.add_argument("--decollage", help="heure de décollage ISO UTC (ex. 2026-12-10T09:30Z) : plus de 3 h avant, "
+                                        "les images récentes sont du contexte, pas une observation du vol")
     a = ap.parse_args()
     idx = json.loads(get(a.repo, "index.json"))
     now = t(a.now) if a.now else dt.datetime.now(UTC)
