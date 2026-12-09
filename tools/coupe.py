@@ -35,7 +35,7 @@ AIRFIELDS = AvecBase({  # lat, lon, altitude ft ; autres codes OACI : base OurAi
     "LFLS": (45.3629, 5.3294, 1302),
     "LFGJ": (47.0390, 5.4272, 645),
     "LFLM": (46.2953, 4.7956, 728),
-}
+})
 
 FT = 3.28084
 
