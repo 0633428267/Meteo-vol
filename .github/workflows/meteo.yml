@@ -3,7 +3,7 @@ name: meteo-grilles
 on:
   # Plus aucun lancement automatique (7/12/2026) : on ne télécharge que pour un vol donné.
   # Sans rien remplir : prend le prochain vol de l'agenda, sans l'afficher dans le journal public.
-  # Les champs remplis à la main restent visibles dans le journal public (limite de GitHub).
+  # Les champs remplis à la main sont lus dans l'événement puis masqués (9/12/2026), comme l'agenda.
   workflow_dispatch:
     inputs:
       depart:
