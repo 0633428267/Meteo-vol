@@ -41,9 +41,9 @@ def test_observation_plus_sure_qu_un_modele_seul():
 
 
 def test_desaccord_marge_echeance():
-    base = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS,))], "NO-GO", 1))
-    c, f = SC.confiance_secteur([ph("Montée", "no-go", (OBS,), accord=[4, 6], marge="faible")], "NO-GO", 30)
-    assert c == base - 10 - 15 - 20 == 55
+    base = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD))], "NO-GO", 1))
+    c, f = SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD), accord=[4, 6], marge="faible")], "NO-GO", 30)
+    assert c == base - 10 - 15 - 20 - 15 == 40    # -15 : à 30 h, l'observation n'est que du contexte
     assert any("4 sur 6" in m for m, _ in f)
 
 
