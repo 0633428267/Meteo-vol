@@ -43,11 +43,15 @@ jobs:
       - name: Dépendances
         run: pip install pillow numpy
 
-      - name: Prochain vol de l'agenda (webcams du départ, de l'arrivée et en route ; masqué)
+      - name: Vol à préparer, agenda ou saisie (webcams du départ, de l'arrivée et en route ; masqué)
         continue-on-error: true
         env:
           AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
-        run: python3 scripts/agenda.py --env
+        run: |
+          # champs lus dans l'événement (jamais dans l'en-tête env:, qui s'affiche avant tout masquage)
+          export IN_DEPART=$(jq -r '.inputs.depart // ""' "$GITHUB_EVENT_PATH" 2>/dev/null || true)
+          export IN_ROUTE=$(jq -r '.inputs.route // ""' "$GITHUB_EVENT_PATH" 2>/dev/null || true)
+          python3 scripts/agenda.py --env
 
       - name: Télécharger et mesurer les webcams
         env:
