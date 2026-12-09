@@ -10,9 +10,14 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import os
+import sys
 from dataclasses import dataclass
 
-AIRFIELDS = {  # lat, lon, altitude ft
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from aerodromes import AvecBase, balise  # noqa: E402
+
+AIRFIELDS = AvecBase({  # lat, lon, altitude ft ; autres codes OACI : base OurAirports
     "LFPN": (48.7519, 2.1061, 538), "LFPO": (48.7233, 2.3794, 291), "LFLP": (45.9308, 6.1064, 1521),
     "LFLJ": (45.3967, 6.6347, 6588), "LFLB": (45.6381, 5.8803, 779), "LSGG": (46.2381, 6.1089, 1411),
     "LFLS": (45.3629, 5.3294, 1302), "LFLL": (45.7256, 5.0811, 821), "LFLY": (45.7272, 4.9444, 659),
