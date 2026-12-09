@@ -353,6 +353,8 @@ def main():
     if fen[1] < now:
         print("Vol passé : rien à télécharger.")
         return 0
+    BOXES["route"] = boite_route(os.environ.get("ROUTE", ""))
+    log["boite_route"] = BOXES["route"]
     noms = plan_modeles(fen, now)
     print(f"Données ouvertes Météo-France – modèles à essayer pour ce vol : {', '.join(noms)}", flush=True)
     man_f = OUT / "manifest.json"
