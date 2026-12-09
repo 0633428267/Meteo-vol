@@ -32,10 +32,27 @@ def test_commande_gramet():
 
 def test_commandes_par_defaut_et_imposees():
     c = T.liste_commandes({"TG_ROUTE": "LFPN LFLP LFLJ", "TG_DUREE_MIN": "130"})
-    assert c[:4] == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"] and c[4].startswith("GRAMET")
-    assert c[4].endswith("LFPN LFLP LFLJ")
-    assert c[5:] == ["LFPN", "LFLJ"]
+    assert c[:4] == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"] and c[4] == "GRAMET EET130 LFPN LFLP LFLJ"
+    assert c[5:] == ["LFPN", "LFLP", "LFLJ", "WEBCAM LFPN", "WEBCAM LFLP", "WEBCAM LFLJ"]
     assert T.liste_commandes({"TG_COMMANDES": "WX LFPN; TEMSI"}) == ["WX LFPN", "TEMSI"]
+
+
+def test_vol_de_l_agenda_et_duree_calculee():
+    # ROUTE et VOL_DEPART viennent de agenda.py --env (agenda ou saisie) et priment sur TG_ROUTE
+    env = {"ROUTE": "LFPN,LFLP,LFLJ", "VOL_DEPART": "2026-12-10 10:30", "TG_ROUTE": "LFPN LFOT"}
+    c = T.liste_commandes(env)
+    g = [x for x in c if x.startswith("GRAMET")][0]
+    assert g.endswith("EET126 LFPN LFLP LFLJ") and " DEP" in g          # 126 min à 130 kt
+    assert T.eet_min("LFPN LFLP LFLJ") == 126 and T.eet_min("LFPN ZZZZ") is None
+
+
+def test_libelles_sans_route_ni_heure():
+    r = "LFPN LFLP LFLJ"
+    libs = [T.libelle(x, r) for x in T.liste_commandes({"ROUTE": "LFPN,LFLP,LFLJ", "VOL_DEPART": "2026-12-10 10:30"})]
+    assert libs == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET", "GRAMET", "METAR_TAF_depart", "METAR_TAF_etape",
+                    "METAR_TAF_arrivee", "WEBCAM_depart", "WEBCAM_etape", "WEBCAM_arrivee"]
+    assert not any(code in "".join(libs) for code in ("LFPN", "LFLP", "LFLJ", "DEP", "EET"))
+    assert T.libelle("HELP", r) == "HELP" and T.libelle("LFOT", r) == "METAR_TAF_terrain"
 
 
 def test_decrire_envoi_sans_secret():
