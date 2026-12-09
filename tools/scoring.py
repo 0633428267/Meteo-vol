@@ -228,9 +228,9 @@ def secteur_de(phase, codes=()):
     for sect in ("vallee", "depart", "arrivee"):
         if any(m in n for m in _MOTS[sect]):
             return sect
-    if codes and NOMS.get(codes[-1], "§").lower() in n and "descente" not in n:
+    if codes and nom_terrain(codes[-1]).lower() in n and "descente" not in n:
         return "arrivee"
-    if codes and NOMS.get(codes[0], "§").lower() in n:
+    if codes and nom_terrain(codes[0]).lower() in n:
         return "depart"
     return "route"
 
