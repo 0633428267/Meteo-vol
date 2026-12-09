@@ -30,6 +30,18 @@ HORIZON_H = float(os.environ.get("HORIZON_H", 36))
 REFRESH_H = float(os.environ.get("REFRESH_H", 6))
 PLAFOND_24H = int(os.environ.get("PLAFOND_24H", 1500))
 ROUTE_DEFAUT = "LFPN,LFLP,LFLJ"
+DEPART_DEFAUT = "LFPN"
+_OUTILS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
+
+
+def _aerodromes():
+    """Base OurAirports (tools/aerodromes.py, bibliothèque standard seulement) ou None."""
+    try:
+        sys.path.insert(0, _OUTILS)
+        import aerodromes
+        return aerodromes
+    except Exception:  # noqa: BLE001
+        return None
 
 
 # ------------------------------------------------------------------ lecture iCal (sans dépendance)
