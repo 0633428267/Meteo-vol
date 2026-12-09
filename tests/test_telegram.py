@@ -84,3 +84,17 @@ def test_menage_des_vieilles_images(tmp_path):
     (tmp_path / "journal.json").write_text("[]")
     T.menage(str(tmp_path), now=dt.datetime(2026, 12, 9, 16, tzinfo=dt.timezone.utc))
     assert sorted(p.name for p in tmp_path.iterdir()) == ["20261209T1500Z_01_TEMSI_1.png", "journal.json"]
+
+
+def test_cartes_autorouter_pour_le_brief():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+    import cartes_autorouter as A
+    journal = [{"lancement_utc": "2026-12-09T17:00:00+00:00", "vol": "abc",
+                "commandes": [{"libelle": "TEMSIFRANCE", "reponses": [{"recu_utc": "t", "fichier": "x_1.jpg",
+                                                                       "texte": ""}]},
+                              {"libelle": "WEBCAM_depart", "reponses": [{"recu_utc": "t", "texte": "error"}]},
+                              {"libelle": "SIGMET", "reponses": []}]}]
+    liste = A.cartes(A.lancement(journal))
+    assert [c["libelle"] for c in liste] == ["TEMSIFRANCE", "WEBCAM_depart", "SIGMET"]
+    assert liste[2]["texte"] == "aucune réponse du bot"
+    assert A.webcams_bot_utiles(liste) is False          # -> webcams de la branche « webcams »
