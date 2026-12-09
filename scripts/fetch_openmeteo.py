@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from points import ALT_FT, AIRFIELDS, route_points, save_points, to_altitudes  # noqa: E402
+from points import ALT_FT, route_points, save_points, terrains_route, to_altitudes  # noqa: E402
 
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 API = os.environ.get("OM_API", "https://api.open-meteo.com/v1/forecast")
