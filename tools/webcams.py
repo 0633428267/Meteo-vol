@@ -8,7 +8,9 @@ Pour chaque webcam :
 - incohérences entre ces heures ;
 - webcam figée (même image depuis plus de 60 min de jour) ;
 - nuit (soleil sous l'horizon) ;
-- statut : utilisable / périmée / figée / nuit / erreur.
+- statut : utilisable / contexte / périmée / figée / nuit / erreur.
+- avec --decollage : plus de 3 h avant le décollage, une image récente passe en « contexte » (9/12/2026, JC) :
+  elle montre l'instant présent, pas l'heure du vol ; elle sert à contrôler les modèles, hors verdict.
 
 Exemple :
   python tools/webcams.py --repo UTILISATEUR/meteo-vol --zone annecy --out planches/
@@ -48,7 +50,10 @@ def mins(td):
     return None if td is None else round(td.total_seconds() / 60)
 
 
-def assess(c, now, max_age):
+OBS_VALABLE_H = 3   # même seuil que scoring.OBS_VALABLE_H : au-delà, une observation n'est que du contexte
+
+
+def assess(c, now, max_age, decollage=None):
     cap, http_lm, dl = t(c.get("capture_annoncee")), t(c.get("http_last_modified_utc")), t(c.get("telecharge_utc"))
     same = t(c.get("inchangee_depuis_utc"))
     # l'heure de capture retenue : la plus ancienne des heures annoncées (prudence)
@@ -70,6 +75,10 @@ def assess(c, now, max_age):
         out["statut"] = "périmée"
     else:
         out["statut"] = "utilisable"
+        if decollage and (decollage - now).total_seconds() > OBS_VALABLE_H * 3600:
+            out["statut"] = "contexte"
+            out["alertes"].append(f"décollage dans {round((decollage - now).total_seconds() / 3600)} h : situation "
+                                  "actuelle, contrôle des modèles seulement, hors verdict et hors indice")
     if out["figee_depuis_min"] and out["figee_depuis_min"] >= 60 and (sun is None or sun > 0):
         out["statut"] = "figée"
         out["alertes"].append(f"image identique depuis {out['figee_depuis_min']} min")
@@ -118,8 +127,8 @@ def sheets(repo, cams, assessed, out_dir, per_sheet=6):
                 sheet.paste(im, (x + (W - im.width) // 2, y + (H - im.height) // 2))
             except Exception as e:  # noqa: BLE001
                 d.text((x + 10, y + 10), f"image illisible : {e}", fill="red", font=font)
-            colour = {"utilisable": (20, 110, 50), "périmée": (180, 90, 0), "figée": (180, 90, 0),
-                      "nuit": (90, 90, 90)}.get(a["statut"], (170, 30, 30))
+            colour = {"utilisable": (20, 110, 50), "contexte": (30, 80, 160), "périmée": (180, 90, 0),
+                      "figée": (180, 90, 0), "nuit": (90, 90, 90)}.get(a["statut"], (170, 30, 30))
             for j, line in enumerate(caption(c, a)):
                 d.text((x + 8, y + H + 4 + j * 19), line, fill=colour if j == 3 else (20, 20, 20), font=font)
         f = os.path.join(out_dir, f"webcams_{s // per_sheet + 1}.jpg")
@@ -135,6 +144,8 @@ def main():
     ap.add_argument("--out", default="planches")
     ap.add_argument("--max-age", type=int, help="âge maxi en minutes (sinon celui de webcams.json)")
     ap.add_argument("--now", help="heure de référence ISO UTC (tests)")
+    ap.add_argument("--decollage", help="heure de décollage ISO UTC (ex. 2026-12-10T09:30Z) : plus de 3 h avant, "
+                                        "les images récentes sont du contexte, pas une observation du vol")
     a = ap.parse_args()
     idx = json.loads(get(a.repo, "index.json"))
     now = t(a.now) if a.now else dt.datetime.now(UTC)
@@ -143,8 +154,15 @@ def main():
     zone_order = ["toussus", "annecy", "geneve", "chambery", "courchevel"]
     cams.sort(key=lambda c: (zone_order.index(c["zone"]) if c.get("zone") in zone_order else 9,
                              c.get("altitude_sol_m") or 0))
-    assessed = [assess(c, now, max_age) for c in cams]
+    dec = t(a.decollage) if a.decollage else None
+    assessed = [assess(c, now, max_age, dec) for c in cams]
     gen = t(idx.get("genere_utc"))
+    if dec is None:
+        print("ATTENTION : --decollage absent. « utilisable » vaut pour l'instant présent seulement : la veille d'un "
+              "vol, ces images ne disent rien de l'heure du vol.")
+    elif (dec - now).total_seconds() > OBS_VALABLE_H * 3600:
+        print(f"Décollage dans {round((dec - now).total_seconds() / 3600)} h : webcams = CONTEXTE (contrôle des "
+              "modèles, mer de nuages, neige au sol), hors verdict et hors indice. À revoir le jour J.")
     print(f"Index généré {gen:%d/%m %H:%MZ} (il y a {mins(now - gen)} min) · seuil {max_age} min · "
           f"{idx.get('attribution', '')}")
     for c, s in zip(cams, assessed):
