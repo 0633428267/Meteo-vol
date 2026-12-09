@@ -199,10 +199,21 @@ _MOTS = {
 }
 
 
-def libelles_secteurs(codes):
-    dep = NOMS.get(codes[0], codes[0]) if codes else "départ"
-    arr = NOMS.get(codes[-1], codes[-1]) if codes else "arrivée"
-    mid = NOMS.get(codes[-2], codes[-2]) if len(codes) >= 3 else None
+def nom_terrain(code):
+    """Nom court d'un terrain : table locale, sinon la ville dans la base OurAirports (LFOT -> Tours)."""
+    if code in NOMS:
+        return NOMS[code]
+    try:
+        import aerodromes
+        return aerodromes.nom_court(code)
+    except Exception:  # noqa: BLE001
+        return code
+
+
+def libelles_secteurs(codes, montagne=True):
+    dep = nom_terrain(codes[0]) if codes else "départ"
+    arr = nom_terrain(codes[-1]) if codes else "arrivée"
+    mid = nom_terrain(codes[-2]) if len(codes) >= 3 else None
     return {"depart": f"Départ {dep}", "route": "En route",
             "arrivee": f"Arrivée {arr}",
             "vallee": f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours"}
