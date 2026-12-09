@@ -59,7 +59,7 @@ def fetch(short, ids, profiles, pts):
         lat, lon = pts[:, 0], pts[:, 1]
     else:
         hourly = SVARS
-        ap = np.array([(a[0], a[1]) for a in AIRFIELDS.values()])
+        ap = np.array([(a[0], a[1]) for a in terrains_route().values()])
         lat, lon = ap[:, 0], ap[:, 1]
     base = {"latitude": ",".join(f"{x:.4f}" for x in lat), "longitude": ",".join(f"{x:.4f}" for x in lon),
             "hourly": ",".join(hourly), "wind_speed_unit": "ms", "forecast_days": FORECAST_DAYS,
