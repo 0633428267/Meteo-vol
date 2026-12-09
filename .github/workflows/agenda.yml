@@ -40,3 +40,11 @@ jobs:
     with:
       quoi: tout
     secrets: inherit
+
+  # Cartes autorouter (TEMSI, SIGWX, SIGMET, GRAMET du vol, METAR/TAF, webcams) via Telegram, même
+  # déclenchement : telegram.yml relit l'agenda et masque la route et l'heure dans le journal public.
+  autorouter:
+    needs: verifier
+    if: needs.verifier.outputs.lancer == 'true'
+    uses: ./.github/workflows/telegram.yml
+    secrets: inherit
