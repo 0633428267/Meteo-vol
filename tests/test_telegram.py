@@ -26,7 +26,7 @@ def test_cle_trop_courte():
 
 def test_commande_gramet():
     now = dt.datetime(2026, 12, 8, 7, 0, tzinfo=dt.timezone.utc)
-    assert T.commande_gramet("LFPN-LFLP-LFLJ", "2026-12-08 10:30", 130, now) == "GRAMET LFPN LFLP LFLJ DEP2 EET130"
+    assert T.commande_gramet("LFPN-LFLP-LFLJ", "2026-12-08 10:30", 130, now) == "GRAMET DEP2 EET130 LFPN LFLP LFLJ"
     assert T.commande_gramet("LFPN LFLJ", None, 0) == "GRAMET LFPN LFLJ"
 
 
