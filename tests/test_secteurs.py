@@ -41,9 +41,9 @@ def test_observation_plus_sure_qu_un_modele_seul():
 
 
 def test_desaccord_marge_echeance():
-    base = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS,))], "NO-GO", 1))
-    c, f = SC.confiance_secteur([ph("Montée", "no-go", (OBS,), accord=[4, 6], marge="faible")], "NO-GO", 30)
-    assert c == base - 10 - 15 - 20 == 55
+    base = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD))], "NO-GO", 1))
+    c, f = SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD), accord=[4, 6], marge="faible")], "NO-GO", 30)
+    assert c == base - 10 - 15 - 20 - 15 == 40    # -15 : à 30 h, l'observation n'est que du contexte
     assert any("4 sur 6" in m for m, _ in f)
 
 
@@ -78,3 +78,12 @@ def test_ajustement_manuel_par_secteur():
     phases = [ph("Croisière", SC.FAVORABLE, (OBS,)), ph("Courchevel (météo)", SC.FAVORABLE, (OBS,))]
     secs = SC.secteurs(phases, CODES, 0, 1, ajustements=[{"secteur": "arrivee", "motif": "foehn", "points": -20}])
     assert secs[0]["confiance"] == 95 and secs[1]["confiance"] == 80
+
+
+def test_observation_de_la_veille_n_est_que_du_contexte():
+    # 9/12/2026 : à 17 h du décollage, METAR et webcams ne prouvent rien de l'heure du vol
+    veille = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD))], "NO-GO", 17))
+    modele = brut(SC.confiance_secteur([ph("Montée", "no-go", (MOD,))], "NO-GO", 17))
+    jour_j = brut(SC.confiance_secteur([ph("Montée", "no-go", (OBS, MOD))], "NO-GO", 2))
+    modele_j = brut(SC.confiance_secteur([ph("Montée", "no-go", (MOD,))], "NO-GO", 2))
+    assert veille == modele and jour_j - modele_j == 15
