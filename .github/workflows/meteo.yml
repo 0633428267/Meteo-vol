@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       depart:
-        description: "Vide = prochain vol de l'agenda (recommandé). Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM), visible publiquement"
+        description: "Vide = prochain vol de l'agenda (recommandé). Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM), masqué dans le journal"
         required: false
         type: string
       duree_h:
