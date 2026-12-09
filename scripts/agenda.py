@@ -148,7 +148,19 @@ def _villes(titre, base):
 
 
 def route_de(vol, connus):
+    if vol.get("plan"):                    # plan de vol de la description : il prime sur le titre
+        try:
+            sys.path.insert(0, _OUTILS)
+            import plan_vol
+            return plan_vol.analyser(vol["plan"])["route"], None
+        except Exception as e:  # noqa: BLE001
+            vol = dict(vol, note_plan=f"plan de vol illisible ({type(e).__name__}), titre utilisé")
     codes = vol["codes"]
+    if len(codes) < 2:
+        villes = _villes(vol.get("titre", ""), getattr(connus, "base", None))
+        codes = [c for c in codes if c not in villes and (not connus or c in connus)] + villes
+        if len(codes) == 1:
+            codes = [DEPART_DEFAUT] + codes  # « VOL Tours » : départ de Toussus
     if len(codes) >= 2 and (not connus or all(c in connus for c in codes)):
         return ",".join(codes), None
     note = (f"route « {'-'.join(codes) or '—'} » non reconnue : route par défaut {ROUTE_DEFAUT}"
