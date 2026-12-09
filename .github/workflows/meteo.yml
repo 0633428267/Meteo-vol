@@ -68,10 +68,13 @@ jobs:
       - name: Vol à préparer (agenda ou saisie, masqué dans le journal)
         env:
           AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
-          IN_DEPART: ${{ inputs.depart }}
-          IN_DUREE_H: ${{ inputs.duree_h }}
-          IN_ROUTE: ${{ inputs.route }}
-        run: python3 scripts/agenda.py --env
+        run: |
+          # champs lus dans l'événement (jamais dans l'en-tête env:, qui s'affiche avant tout masquage)
+          EV="$GITHUB_EVENT_PATH"
+          export IN_DEPART=$(jq -r '.inputs.depart // ""' "$EV" 2>/dev/null || true)
+          export IN_DUREE_H=$(jq -r '.inputs.duree_h // ""' "$EV" 2>/dev/null || true)
+          export IN_ROUTE=$(jq -r '.inputs.route // ""' "$EV" 2>/dev/null || true)
+          python3 scripts/agenda.py --env
 
       - name: Récupérer les données précédentes (branche data)
         run: |
