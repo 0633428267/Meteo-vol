@@ -154,8 +154,15 @@ def main():
     zone_order = ["toussus", "annecy", "geneve", "chambery", "courchevel"]
     cams.sort(key=lambda c: (zone_order.index(c["zone"]) if c.get("zone") in zone_order else 9,
                              c.get("altitude_sol_m") or 0))
-    assessed = [assess(c, now, max_age) for c in cams]
+    dec = t(a.decollage) if a.decollage else None
+    assessed = [assess(c, now, max_age, dec) for c in cams]
     gen = t(idx.get("genere_utc"))
+    if dec is None:
+        print("ATTENTION : --decollage absent. « utilisable » vaut pour l'instant présent seulement : la veille d'un "
+              "vol, ces images ne disent rien de l'heure du vol.")
+    elif (dec - now).total_seconds() > OBS_VALABLE_H * 3600:
+        print(f"Décollage dans {round((dec - now).total_seconds() / 3600)} h : webcams = CONTEXTE (contrôle des "
+              "modèles, mer de nuages, neige au sol), hors verdict et hors indice. À revoir le jour J.")
     print(f"Index généré {gen:%d/%m %H:%MZ} (il y a {mins(now - gen)} min) · seuil {max_age} min · "
           f"{idx.get('attribution', '')}")
     for c, s in zip(cams, assessed):
