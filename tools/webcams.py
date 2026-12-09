@@ -127,8 +127,8 @@ def sheets(repo, cams, assessed, out_dir, per_sheet=6):
                 sheet.paste(im, (x + (W - im.width) // 2, y + (H - im.height) // 2))
             except Exception as e:  # noqa: BLE001
                 d.text((x + 10, y + 10), f"image illisible : {e}", fill="red", font=font)
-            colour = {"utilisable": (20, 110, 50), "périmée": (180, 90, 0), "figée": (180, 90, 0),
-                      "nuit": (90, 90, 90)}.get(a["statut"], (170, 30, 30))
+            colour = {"utilisable": (20, 110, 50), "contexte": (30, 80, 160), "périmée": (180, 90, 0),
+                      "figée": (180, 90, 0), "nuit": (90, 90, 90)}.get(a["statut"], (170, 30, 30))
             for j, line in enumerate(caption(c, a)):
                 d.text((x + 8, y + H + 4 + j * 19), line, fill=colour if j == 3 else (20, 20, 20), font=font)
         f = os.path.join(out_dir, f"webcams_{s // per_sheet + 1}.jpg")
