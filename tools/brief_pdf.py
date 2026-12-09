@@ -674,6 +674,12 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             S.append(P(brief[k]))
     if brief.get("webcams"):
         S.append(P("Webcams (observations visuelles)", H3))
+        if h_avant is not None and h_avant > SC.OBS_VALABLE_H:  # 9/12/2026 : la veille, contexte seulement
+            S.append(P(f"Décollage dans {h_avant:.0f} h : ces images montrent la situation au moment du brief, "
+                       "pas celle de l'heure du vol. Elles servent à contrôler les modèles (le modèle décrit-il "
+                       "bien la situation actuelle ?), à situer la mer de nuages et l'enneigement, et n'entrent ni "
+                       "dans le verdict ni dans l'indice de confiance. À revoir le jour J, à l'heure de décision.",
+                       SMALL))
         wt = [["Webcam", "Altitude", "Capture lue", "Âge", "Statut", "Ce qu'on voit"]]
         for w in brief["webcams"]:
             wt.append([w.get("webcam", ""), w.get("altitude", ""), w.get("capture", ""), w.get("age", ""),
