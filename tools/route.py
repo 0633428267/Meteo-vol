@@ -22,7 +22,7 @@ AIRFIELDS = AvecBase({  # lat, lon, altitude ft ; autres codes OACI : base OurAi
     "LFLJ": (45.3967, 6.6347, 6588), "LFLB": (45.6381, 5.8803, 779), "LSGG": (46.2381, 6.1089, 1411),
     "LFLS": (45.3629, 5.3294, 1302), "LFLL": (45.7256, 5.0811, 821), "LFLY": (45.7272, 4.9444, 659),
     "LFGJ": (47.0390, 5.4272, 645), "LFLM": (46.2953, 4.7956, 728),
-}
+})
 
 
 class RouteError(ValueError):
