@@ -324,9 +324,11 @@ def niveau_confiance(v):
     return "élevée" if v >= 85 else "bonne" if v >= 70 else "moyenne" if v >= 50 else "faible"
 
 
-def secteurs(phases, codes, horizon_jours=0, heures_avant_vol=None, sources=(), ajustements=(), resumes=None):
-    """phases : statuts déjà contrôlés par phase_status. Renvoie la liste des secteurs présents, dans l'ordre."""
-    lib = libelles_secteurs(codes)
+def secteurs(phases, codes, horizon_jours=0, heures_avant_vol=None, sources=(), ajustements=(), resumes=None,
+             montagne=True):
+    """phases : statuts déjà contrôlés par phase_status. Renvoie la liste des secteurs présents, dans l'ordre.
+    montagne=False (vol « autre », 9/12/2026) : le 4e secteur devient « Alentours de <arrivée> »."""
+    lib = libelles_secteurs(codes, montagne)
     out = []
     for cle in SECTEURS:
         ph = [p for p in phases if secteur_de(p, codes) == cle]
