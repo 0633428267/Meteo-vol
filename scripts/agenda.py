@@ -113,11 +113,38 @@ def vols(evts, now, horizon_h=HORIZON_H):
 
 
 # ------------------------------------------------------------------ décision
+class _Connus:
+    """Codes connus : terrains habituels + tout aérodrome OACI de la base OurAirports (9/12/2026)."""
+
+    def __init__(self, habituels, base=None):
+        self.habituels, self.base = set(habituels), base
+
+    def __contains__(self, code):
+        return code in self.habituels or bool(self.base and self.base.aerodrome(code))
+
+    def __bool__(self):
+        return bool(self.habituels or self.base)
+
+
 def _codes_connus(chemin_points: str):
     try:
-        return set(re.findall(r'"([A-Z]{4})"\s*:', open(chemin_points, encoding="utf-8").read()))
+        habituels = set(re.findall(r'"([A-Z]{4})"\s*:', open(chemin_points, encoding="utf-8").read()))
     except OSError:
-        return set()
+        habituels = set()
+    return _Connus(habituels, _aerodromes())
+
+
+def _villes(titre, base):
+    """« VOL Tours » ou « VOL Toussus-Tours » : villes reconnues -> codes OACI (premier aérodrome)."""
+    if not base:
+        return []
+    mots = [m for m in re.split(r"[\s\-–>/,]+", titre) if len(m) >= 3 and m.upper() != "VOL"]
+    codes = []
+    for m in mots:
+        c = base.par_ville(m, n=1)
+        if c and c[0] not in codes:
+            codes.append(c[0])
+    return codes
 
 
 def route_de(vol, connus):
