@@ -263,6 +263,7 @@ def ecrire_env(vol, route, cle=None):
     d, f = fenetre(vol)
     du, fu = d.astimezone(UTC), f.astimezone(UTC)
     _masquer(depart, route, route.replace(",", " "), route.replace(",", "-"), vol.get("titre"),
+             *[j for j in route.split(",") if j not in ("LFPN", "LFLP", "LFLJ")],
              f"{du:%Y-%m-%dT%H:%MZ}", f"{fu:%Y-%m-%dT%H:%MZ}",
              vol["debut"].astimezone(PARIS).strftime("%H:%M"), vol["debut"].astimezone(UTC).strftime("%H:%MZ"))
     chemin = os.environ.get("GITHUB_ENV")
