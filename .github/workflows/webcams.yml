@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "*/30 6-16 * * *"   # toutes les 30 min de 7h à 17h30 (heure de Paris, hiver)
   workflow_dispatch:
+    inputs:
+      depart:
+        description: "Vide = prochain vol de l'agenda. Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM)"
+        type: string
+        default: ""
+      route:
+        description: "Codes OACI de la route si départ saisi (ex. LFPN LFOT) : webcams du départ, en route et à l'arrivée"
+        type: string
+        default: ""
 
 permissions:
   contents: write
