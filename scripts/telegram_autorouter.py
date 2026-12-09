@@ -8,7 +8,10 @@ de JC (bibliothèque Telethon), avec son accord.
 Trois modes :
   code   : demande à Telegram un code de connexion (reçu dans l'appli Telegram ou par SMS).
   login  : termine la connexion avec ce code (et le mot de passe à deux étapes s'il existe).
-  fetch  : envoie les commandes à @autorouter_bot et récupère les réponses (images, PDF, texte).
+  fetch  : envoie les commandes à @autorouter_bot et récupère les réponses (images, PDF, texte). Sans
+           commandes imposées : TEMSI, SIGWX, SIGMET, GRAMET du vol (agenda ou saisie : ROUTE et VOL_DEPART
+           fixés et masqués par agenda.py --env), METAR/TAF et webcams des terrains. Le journal public ne
+           montre que des libellés génériques (GRAMET, METAR_TAF_depart…), jamais la route ni l'heure.
 
 Secrets GitHub (jamais écrits dans le journal) :
   TELEGRAM_API_ID, TELEGRAM_API_HASH  (my.telegram.org → API development tools)
@@ -84,9 +87,44 @@ def commande_gramet(route: str, depart_local: str | None, duree_min: int, now: d
 
 
 # Cartes demandées à chaque briefing (commandes du bot autorouter, 9/12/2026) : TEMSI France et Europe,
-# temps significatif, SIGMET ; puis le GRAMET de la route et les METAR/TAF du départ et de l'arrivée
-# (le bot répond à un code OACI seul par le METAR et le TAF).
+# temps significatif, SIGMET ; puis le GRAMET de la route, les METAR/TAF des terrains de la route (le bot
+# répond à un code OACI seul par le METAR et le TAF) et leurs webcams. Si le bot n'a pas de webcam (erreur ou
+# rien), le brief prend celles de la branche « webcams » (méthode Windy), qui tournent de toute façon.
 CARTES_DEFAUT = ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"]
+GS_DEFAUT_KT = 130
+CONNUS = {"LFPN": (48.751, 2.106), "LFLP": (45.931, 6.106), "LFLJ": (45.397, 6.635), "LFPO": (48.723, 2.379)}
+
+
+def route_du_vol(env) -> str:
+    """Route du vol : ROUTE (agenda ou saisie, fixée et masquée par agenda.py --env), sinon TG_ROUTE."""
+    return (env.get("ROUTE") or env.get("TG_ROUTE") or "LFPN LFLP LFLJ").replace(",", " ")
+
+
+def _coord(code):
+    if code in CONNUS:
+        return CONNUS[code]
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import aerodromes as AD
+        p = AD.point(code)
+        return (p[0], p[1]) if p else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def eet_min(route: str, gs_kt: float = GS_DEFAUT_KT):
+    """Durée estimée du vol en minutes : distance orthodromique des points OACI / vitesse sol (130 kt par
+    défaut, hypothèse de planification). None si un point est inconnu."""
+    import math
+    pts = [_coord(c) for c in re.findall(r"\b[A-Z]{4}\b", route.upper())]
+    if len(pts) < 2 or any(p is None for p in pts):
+        return None
+    nm = 0.0
+    for (la1, lo1), (la2, lo2) in zip(pts[:-1], pts[1:]):
+        a, b, c, d = map(math.radians, (la1, lo1, la2, lo2))
+        nm += 2 * math.asin(math.sqrt(math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c)
+                                      * math.sin((d - b) / 2) ** 2)) * 3440.065
+    return max(10, round(nm / gs_kt * 60))
 
 
 def liste_commandes(env) -> list[str]:
@@ -94,12 +132,34 @@ def liste_commandes(env) -> list[str]:
     if brut:
         return [c.strip() for c in brut.split(";") if c.strip()]
     cmds = list(CARTES_DEFAUT)
-    route = env.get("TG_ROUTE") or "LFPN LFLP LFLJ"
-    cmds.append(commande_gramet(route, env.get("TG_DEPART") or None, int(env.get("TG_DUREE_MIN") or 0)))
+    route = route_du_vol(env)
+    duree = (env.get("TG_DUREE_MIN") or "").strip()
+    duree = int(float(duree)) if duree else (eet_min(route) or 60)
+    cmds.append(commande_gramet(route, env.get("VOL_DEPART") or env.get("TG_DEPART") or None, duree))
     codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
-    for code in dict.fromkeys(codes[:1] + codes[-1:]):
-        cmds.append(code)
+    terrains = list(dict.fromkeys(codes))[:4]          # départ, escales, arrivée (4 au plus)
+    cmds += terrains + [f"WEBCAM {c}" for c in terrains]
     return cmds
+
+
+def libelle(cmd: str, route: str = "") -> str:
+    """Nom générique d'une commande pour le journal public et les fichiers : jamais la route ni l'heure."""
+    codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
+    t = cmd.strip().upper().split()
+    if not t:
+        return "VIDE"
+
+    def role(c):
+        if codes and c == codes[0]:
+            return "depart"
+        if codes and c == codes[-1]:
+            return "arrivee"
+        return "etape" if c in codes else "terrain"
+    if len(t) == 1 and re.fullmatch(r"[A-Z]{4}", t[0]) and t[0] not in ("HELP", "NEAR"):
+        return f"METAR_TAF_{role(t[0])}"
+    if t[0] == "WEBCAM" and len(t) > 1:
+        return f"WEBCAM_{role(t[1])}"
+    return re.sub(r"[^A-Z0-9]+", "_", t[0])[:20]
 
 
 def menage(dossier, garder_h=48, now=None):
@@ -235,19 +295,25 @@ async def mode_fetch(passphrase, commandes):
     journal = []
     menage(OUT)
     stamp = dt.datetime.now(UTC).strftime("%Y%m%dT%H%MZ")
+    route = route_du_vol(os.environ)
+    manuel = bool((os.environ.get("TG_COMMANDES") or "").strip())
     for i, cmd in enumerate(commandes, 1):
+        lib = libelle(cmd, route)
         envoi = await c.send_message(BOT, cmd)
-        print(f"→ {cmd}", flush=True)
+        print(f"→ {i}/{len(commandes)} {lib}", flush=True)     # jamais la commande : route et heure du vol
         msgs = await _reponses(c, envoi.id)
-        entree = {"commande": cmd, "envoye_utc": envoi.date.astimezone(UTC).isoformat(), "reponses": []}
+        entree = {"libelle": lib, "envoye_utc": envoi.date.astimezone(UTC).isoformat(), "reponses": []}
+        if manuel:
+            entree["commande"] = cmd
         for k, m in enumerate(msgs, 1):
             r = {"recu_utc": m.date.astimezone(UTC).isoformat(), "texte": (m.message or "")[:1500]}
             if m.media:
-                base = os.path.join(OUT, f"{stamp}_{i:02d}_{re.sub(r'[^A-Za-z0-9]+', '_', cmd)[:40]}_{k}")
+                base = os.path.join(OUT, f"{stamp}_{i:02d}_{lib}_{k}")
                 chemin = await c.download_media(m, file=base)
                 r["fichier"] = os.path.relpath(chemin, OUT) if chemin else None
             entree["reponses"].append(r)
-            print(f"   ← {r.get('fichier') or ''} {r['texte'][:200].replace(chr(10), ' ')}", flush=True)
+            print(f"   ← {'fichier ' + os.path.splitext(r['fichier'])[1] if r.get('fichier') else 'texte'}"
+                  f" ({len(r['texte'])} caractères)", flush=True)
         if not msgs:
             print("   ← aucune réponse du bot", flush=True)
         journal.append(entree)
@@ -261,7 +327,8 @@ async def mode_fetch(passphrase, commandes):
             ancien = json.load(open(JOURNAL, encoding="utf-8"))
         except ValueError:
             ancien = []
-    ancien.insert(0, {"lancement_utc": dt.datetime.now(UTC).isoformat(), "commandes": journal})
+    ancien.insert(0, {"lancement_utc": dt.datetime.now(UTC).isoformat(), "vol": os.environ.get("FENETRE_EMPREINTE"),
+                      "commandes": journal})
     json.dump(ancien[:30], open(JOURNAL, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
