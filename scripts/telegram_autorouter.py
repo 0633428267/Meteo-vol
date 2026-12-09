@@ -256,7 +256,9 @@ def main():
     etat = {"mode": mode, "quand": dt.datetime.now(UTC).isoformat(timespec="seconds")}
     try:
         if mode == "code":
-            asyncio.run(mode_code(passphrase))
+            etat.update(asyncio.run(mode_code(passphrase)) or {})
+        elif mode == "renvoi":
+            etat.update(asyncio.run(mode_renvoi(passphrase)) or {})
         elif mode == "login":
             code = re.sub(r"\D", "", os.environ.get("TG_CODE", ""))   # « 12 345 » ou « 12-345 » -> 12345
             etat["code_recu"] = f"{len(code)} chiffres" if code else "vide"
