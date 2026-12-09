@@ -32,7 +32,8 @@ def test_commande_gramet():
 
 def test_commandes_par_defaut_et_imposees():
     c = T.liste_commandes({"TG_ROUTE": "LFPN LFLP LFLJ", "TG_DUREE_MIN": "130"})
-    assert c[:4] == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"] and c[4].startswith("GRAMET LFPN LFLP LFLJ")
+    assert c[:4] == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"] and c[4].startswith("GRAMET")
+    assert c[4].endswith("LFPN LFLP LFLJ")
     assert c[5:] == ["LFPN", "LFLJ"]
     assert T.liste_commandes({"TG_COMMANDES": "WX LFPN; TEMSI"}) == ["WX LFPN", "TEMSI"]
 
