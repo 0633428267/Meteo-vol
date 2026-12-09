@@ -101,14 +101,69 @@ def _client(session_str=""):
     return TelegramClient(StringSession(session_str), api_id, os.environ["TELEGRAM_API_HASH"])
 
 
+CANAUX = {  # où Telegram dit avoir envoyé le code (auth.SentCode.type)
+    "SentCodeTypeApp": "message dans l'appli Telegram, conversation « Telegram » (coche bleue)",
+    "SentCodeTypeSms": "SMS",
+    "SentCodeTypeSmsWord": "SMS (un mot à saisir)",
+    "SentCodeTypeSmsPhrase": "SMS (une phrase à saisir)",
+    "SentCodeTypeCall": "appel vocal",
+    "SentCodeTypeFlashCall": "appel manqué (le code = fin du numéro appelant)",
+    "SentCodeTypeMissedCall": "appel manqué (le code = fin du numéro appelant)",
+    "SentCodeTypeEmailCode": "e-mail de connexion configuré dans Telegram",
+    "SentCodeTypeSetUpEmailRequired": "rien : Telegram exige d'abord une adresse e-mail de connexion",
+    "SentCodeTypeFragmentSms": "SMS via Fragment (numéro anonyme)",
+    "SentCodeTypeFirebaseSms": "SMS vérifié par Google/Apple, réservé aux applis officielles",
+}
+
+
+def decrire_envoi(r) -> dict:
+    """Ce que Telegram a répondu à la demande de code, sans le code ni le hash (pour etat.json)."""
+    out = {"reponse": type(r).__name__}
+    t = getattr(r, "type", None)
+    if t is not None:
+        out["canal"] = type(t).__name__
+        out["canal_texte"] = CANAUX.get(type(t).__name__, type(t).__name__)
+        if getattr(t, "length", None):
+            out["longueur_code"] = t.length
+        if getattr(t, "email_pattern", None):
+            out["email_masque"] = t.email_pattern
+    nt = getattr(r, "next_type", None)
+    if nt is not None:
+        out["canal_suivant"] = type(nt).__name__
+    if getattr(r, "timeout", None):
+        out["renvoi_possible_apres_s"] = r.timeout
+    if type(r).__name__ == "SentCodePaymentRequired":
+        out["canal_texte"] = "Telegram demande un paiement (Premium) pour envoyer le code par SMS"
+    return out
+
+
 async def mode_code(passphrase):
     c = _client()
     await c.connect()
     r = await c.send_code_request(os.environ["TELEGRAM_PHONE"])
+    info = decrire_envoi(r)
     _ecrire_session({"session": c.session.save(), "phone_code_hash": r.phone_code_hash,
                      "etape": "code envoyé", "quand": dt.datetime.now(UTC).isoformat()}, passphrase)
     await c.disconnect()
-    print("Code demandé : regarde l'appli Telegram (ou tes SMS), puis lance le mode « login » avec ce code.")
+    print(f"Code demandé ; Telegram dit l'avoir envoyé par : {info.get('canal_texte', '?')}.")
+    return info
+
+
+async def mode_renvoi(passphrase):
+    """Comme « Je n'ai pas reçu le code » dans l'appli : Telegram renvoie le code par le canal suivant."""
+    from telethon import functions
+    st = _lire_session(passphrase)
+    if not st.get("phone_code_hash"):
+        raise SystemExit("Lance d'abord le mode « code ».")
+    c = _client(st["session"])
+    await c.connect()
+    r = await c(functions.auth.ResendCodeRequest(os.environ["TELEGRAM_PHONE"], st["phone_code_hash"]))
+    info = decrire_envoi(r)
+    _ecrire_session(dict(st, phone_code_hash=r.phone_code_hash or st["phone_code_hash"], etape="code renvoyé",
+                         quand=dt.datetime.now(UTC).isoformat()), passphrase)
+    await c.disconnect()
+    print(f"Code renvoyé ; Telegram dit l'avoir envoyé par : {info.get('canal_texte', '?')}.")
+    return info
 
 
 async def mode_login(passphrase, code):
