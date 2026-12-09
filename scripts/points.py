@@ -25,7 +25,8 @@ AIRFIELDS = AvecBase({  # lat, lon, altitude ft
     "LFLS": (45.3629, 5.3294, 1302),
     "LFGJ": (47.0390, 5.4272, 645),
     "LFLM": (46.2953, 4.7956, 728),
-}
+})
+HABITUELS = tuple(dict.keys(AIRFIELDS))
 ALT_FT = np.arange(0, 10001, 500)
 FT = 3.28084
 
