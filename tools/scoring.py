@@ -216,7 +216,8 @@ def libelles_secteurs(codes, montagne=True):
     mid = nom_terrain(codes[-2]) if len(codes) >= 3 else None
     return {"depart": f"Départ {dep}", "route": "En route",
             "arrivee": f"Arrivée {arr}",
-            "vallee": f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours"}
+            "vallee": (f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours") if montagne
+            else f"Alentours de {arr}"}
 
 
 def secteur_de(phase, codes=()):
