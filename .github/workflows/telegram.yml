@@ -18,32 +18,23 @@ on:
         type: string
         default: ""
       depart:
-        description: "Décollage, heure de Paris (AAAA-MM-JJ HH:MM), pour le GRAMET"
+        description: "Vide = prochain vol de l'agenda. Sinon décollage, heure de Paris (AAAA-MM-JJ HH:MM)"
         type: string
         default: ""
       duree_min:
-        description: "Durée du vol en minutes, pour le GRAMET"
+        description: "Durée du vol en minutes pour le GRAMET (vide = calculée sur la route à 130 kt)"
         type: string
-        default: "130"
+        default: ""
       route:
-        description: "Points de la route"
+        description: "Codes OACI de la route si départ saisi (ex. LFPN LFLP LFLJ)"
         type: string
-        default: "LFPN LFLP LFLJ"
+        default: ""
       commandes:
-        description: "Commandes à envoyer au bot, séparées par ; (vide = TEMSIFRANCE + GRAMET de la route)"
+        description: "Commandes imposées, séparées par ; (vide = cartes, GRAMET, METAR/TAF et webcams du vol)"
         type: string
         default: ""
+  # Appelé par agenda.yml quand un vol approche : aucun détail transmis, le vol est relu dans l'agenda.
   workflow_call:
-    inputs:
-      depart:
-        type: string
-        default: ""
-      duree_min:
-        type: string
-        default: "130"
-      route:
-        type: string
-        default: "LFPN LFLP LFLJ"
 
 permissions:
   contents: write
