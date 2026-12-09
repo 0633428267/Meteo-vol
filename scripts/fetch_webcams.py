@@ -155,6 +155,53 @@ def collect(conf):
     return cams
 
 
+def _km(a_lat, a_lon, b_lat, b_lon):
+    dlat = math.radians(b_lat - a_lat)
+    dlon = math.radians(b_lon - a_lon) * math.cos(math.radians(a_lat))
+    return 6371 * math.hypot(dlat, dlon)
+
+
+def zones_vol(conf, route=None, pas_km=80, max_en_route=3):
+    """Zones ajoutées pour le prochain vol de l'agenda (9/12/2026, vols « autres » : Tours, etc.) :
+    départ et arrivée s'ils ne sont pas déjà couverts, et quelques points en route. Ne modifie pas conf."""
+    route = route if route is not None else os.environ.get("ROUTE", "")
+    if not route.strip():
+        return []
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import aerodromes as AD
+        pts = [p for p in (AD.point(j) for j in route.split(",") if j.strip()) if p]
+    except Exception as e:  # noqa: BLE001
+        log["errors"].append(f"route du vol illisible pour les webcams : {type(e).__name__}")
+        return []
+    if len(pts) < 2:
+        return []
+    existantes = conf.get("zones", [])
+
+    def couvert(la, lo, extra):
+        return any(_km(la, lo, z["lat"], z["lon"]) <= z["radius_km"] for z in existantes + extra)
+
+    out = []
+    for (la, lo, _, _), zid, label, r, n in ((pts[-1], "vol_arrivee", "Arrivée du vol et alentours", 15, 10),
+                                              (pts[0], "vol_depart", "Départ du vol et alentours", 12, 6)):
+        if not couvert(la, lo, out):
+            out.append({"id": zid, "label": label, "lat": round(la, 3), "lon": round(lo, 3), "radius_km": r,
+                        "max": n})
+    k = 0
+    for a, b in zip(pts[:-1], pts[1:]):
+        d = _km(a[0], a[1], b[0], b[1])
+        for i in range(1, int(d // pas_km) + 1):
+            if k >= max_en_route:
+                break
+            f = i * pas_km / d
+            la, lo = a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])
+            if not couvert(la, lo, out):
+                k += 1
+                out.append({"id": f"vol_route_{k}", "label": f"En route ({k})", "lat": round(la, 3),
+                            "lon": round(lo, 3), "radius_km": 15, "max": 3})
+    return out
+
+
 def zone_of(lat, lon, conf, default):
     """Zone la plus proche contenant la webcam (une requête « nearby » peut déborder)."""
     best, bd = default, None
@@ -173,6 +220,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "img").mkdir(exist_ok=True)
     conf = json.loads(CONF.read_text())
+    ajout = zones_vol(conf)
+    if ajout:
+        conf["zones"] = conf.get("zones", []) + ajout
+        log["zones_du_vol"] = [z["id"] for z in ajout]   # identifiants génériques, pas de nom de lieu
     store = bool(conf.get("store_images", True))
     prev_path = OUT / "index.json"
     prev = {c["id"]: c for c in json.loads(prev_path.read_text()).get("webcams", [])} if prev_path.exists() else {}

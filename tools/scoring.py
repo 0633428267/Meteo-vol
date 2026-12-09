@@ -199,13 +199,25 @@ _MOTS = {
 }
 
 
-def libelles_secteurs(codes):
-    dep = NOMS.get(codes[0], codes[0]) if codes else "départ"
-    arr = NOMS.get(codes[-1], codes[-1]) if codes else "arrivée"
-    mid = NOMS.get(codes[-2], codes[-2]) if len(codes) >= 3 else None
+def nom_terrain(code):
+    """Nom court d'un terrain : table locale, sinon la ville dans la base OurAirports (LFOT -> Tours)."""
+    if code in NOMS:
+        return NOMS[code]
+    try:
+        import aerodromes
+        return aerodromes.nom_court(code)
+    except Exception:  # noqa: BLE001
+        return code
+
+
+def libelles_secteurs(codes, montagne=True):
+    dep = nom_terrain(codes[0]) if codes else "départ"
+    arr = nom_terrain(codes[-1]) if codes else "arrivée"
+    mid = nom_terrain(codes[-2]) if len(codes) >= 3 else None
     return {"depart": f"Départ {dep}", "route": "En route",
             "arrivee": f"Arrivée {arr}",
-            "vallee": f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours"}
+            "vallee": (f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours") if montagne
+            else f"Alentours de {arr}"}
 
 
 def secteur_de(phase, codes=()):
@@ -216,9 +228,9 @@ def secteur_de(phase, codes=()):
     for sect in ("vallee", "depart", "arrivee"):
         if any(m in n for m in _MOTS[sect]):
             return sect
-    if codes and NOMS.get(codes[-1], "§").lower() in n and "descente" not in n:
+    if codes and nom_terrain(codes[-1]).lower() in n and "descente" not in n:
         return "arrivee"
-    if codes and NOMS.get(codes[0], "§").lower() in n:
+    if codes and nom_terrain(codes[0]).lower() in n:
         return "depart"
     return "route"
 
@@ -312,9 +324,11 @@ def niveau_confiance(v):
     return "élevée" if v >= 85 else "bonne" if v >= 70 else "moyenne" if v >= 50 else "faible"
 
 
-def secteurs(phases, codes, horizon_jours=0, heures_avant_vol=None, sources=(), ajustements=(), resumes=None):
-    """phases : statuts déjà contrôlés par phase_status. Renvoie la liste des secteurs présents, dans l'ordre."""
-    lib = libelles_secteurs(codes)
+def secteurs(phases, codes, horizon_jours=0, heures_avant_vol=None, sources=(), ajustements=(), resumes=None,
+             montagne=True):
+    """phases : statuts déjà contrôlés par phase_status. Renvoie la liste des secteurs présents, dans l'ordre.
+    montagne=False (vol « autre », 9/12/2026) : le 4e secteur devient « Alentours de <arrivée> »."""
+    lib = libelles_secteurs(codes, montagne)
     out = []
     for cle in SECTEURS:
         ph = [p for p in phases if secteur_de(p, codes) == cle]

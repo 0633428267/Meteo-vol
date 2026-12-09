@@ -30,6 +30,18 @@ HORIZON_H = float(os.environ.get("HORIZON_H", 36))
 REFRESH_H = float(os.environ.get("REFRESH_H", 6))
 PLAFOND_24H = int(os.environ.get("PLAFOND_24H", 1500))
 ROUTE_DEFAUT = "LFPN,LFLP,LFLJ"
+DEPART_DEFAUT = "LFPN"
+_OUTILS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
+
+
+def _aerodromes():
+    """Base OurAirports (tools/aerodromes.py, bibliothèque standard seulement) ou None."""
+    try:
+        sys.path.insert(0, _OUTILS)
+        import aerodromes
+        return aerodromes
+    except Exception:  # noqa: BLE001
+        return None
 
 
 # ------------------------------------------------------------------ lecture iCal (sans dépendance)
@@ -70,8 +82,9 @@ def evenements(texte: str):
             nom = nom.upper()
             if nom in ("DTSTART", "DTEND"):
                 cur[nom] = _date(valeur, params)
-            elif nom in ("SUMMARY", "UID", "STATUS", "RRULE"):
-                cur[nom] = valeur.replace("\\,", ",").replace("\\;", ";").strip()
+            elif nom in ("SUMMARY", "UID", "STATUS", "RRULE", "DESCRIPTION"):
+                cur[nom] = (valeur.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",")
+                            .replace("\\;", ";").strip())
     return evts
 
 
@@ -91,21 +104,63 @@ def vols(evts, now, horizon_h=HORIZON_H):
             continue
         duree = ((fin - debut).total_seconds() / 3600) if fin else 3.0
         codes = re.findall(r"\b[A-Z]{4}\b", titre.upper().replace("VOL", " ", 1))
-        out.append({"titre": titre, "debut": debut, "duree_h": max(2.0, min(10.0, round(duree, 1))),
-                    "codes": codes})
+        v = {"titre": titre, "debut": debut, "duree_h": max(2.0, min(10.0, round(duree, 1))), "codes": codes}
+        desc = e.get("DESCRIPTION", "")
+        if "FPL" in desc.upper():          # plan de vol collé dans la description (9/12/2026)
+            v["plan"] = desc[desc.upper().index("(FPL") if "(FPL" in desc.upper() else desc.upper().index("FPL"):]
+        out.append(v)
     return sorted(out, key=lambda v: v["debut"])
 
 
 # ------------------------------------------------------------------ décision
+class _Connus:
+    """Codes connus : terrains habituels + tout aérodrome OACI de la base OurAirports (9/12/2026)."""
+
+    def __init__(self, habituels, base=None):
+        self.habituels, self.base = set(habituels), base
+
+    def __contains__(self, code):
+        return code in self.habituels or bool(self.base and self.base.aerodrome(code))
+
+    def __bool__(self):
+        return bool(self.habituels or self.base)
+
+
 def _codes_connus(chemin_points: str):
     try:
-        return set(re.findall(r'"([A-Z]{4})"\s*:', open(chemin_points, encoding="utf-8").read()))
+        habituels = set(re.findall(r'"([A-Z]{4})"\s*:', open(chemin_points, encoding="utf-8").read()))
     except OSError:
-        return set()
+        habituels = set()
+    return _Connus(habituels, _aerodromes())
+
+
+def _villes(titre, base):
+    """« VOL Tours » ou « VOL Toussus-Tours » : villes reconnues -> codes OACI (premier aérodrome)."""
+    if not base:
+        return []
+    mots = [m for m in re.split(r"[\s\-–>/,]+", titre) if len(m) >= 3 and m.upper() != "VOL"]
+    codes = []
+    for m in mots:
+        c = base.par_ville(m, n=1)
+        if c and c[0] not in codes:
+            codes.append(c[0])
+    return codes
 
 
 def route_de(vol, connus):
+    if vol.get("plan"):                    # plan de vol de la description : il prime sur le titre
+        try:
+            sys.path.insert(0, _OUTILS)
+            import plan_vol
+            return plan_vol.analyser(vol["plan"])["route"], None
+        except Exception as e:  # noqa: BLE001
+            vol = dict(vol, note_plan=f"plan de vol illisible ({type(e).__name__}), titre utilisé")
     codes = vol["codes"]
+    if len(codes) < 2:
+        villes = _villes(vol.get("titre", ""), getattr(connus, "base", None))
+        codes = [c for c in codes if c not in villes and (not connus or c in connus)] + villes
+        if len(codes) == 1:
+            codes = [DEPART_DEFAUT] + codes  # « VOL Tours » : départ de Toussus
     if len(codes) >= 2 and (not connus or all(c in connus for c in codes)):
         return ",".join(codes), None
     note = (f"route « {'-'.join(codes) or '—'} » non reconnue : route par défaut {ROUTE_DEFAUT}"
@@ -208,6 +263,7 @@ def ecrire_env(vol, route, cle=None):
     d, f = fenetre(vol)
     du, fu = d.astimezone(UTC), f.astimezone(UTC)
     _masquer(depart, route, route.replace(",", " "), route.replace(",", "-"), vol.get("titre"),
+             *[j for j in route.split(",") if j not in ("LFPN", "LFLP", "LFLJ")],
              f"{du:%Y-%m-%dT%H:%MZ}", f"{fu:%Y-%m-%dT%H:%MZ}",
              vol["debut"].astimezone(PARIS).strftime("%H:%M"), vol["debut"].astimezone(UTC).strftime("%H:%MZ"))
     chemin = os.environ.get("GITHUB_ENV")

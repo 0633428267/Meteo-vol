@@ -34,6 +34,12 @@ jobs:
       - name: Dépendances
         run: pip install pillow numpy
 
+      - name: Prochain vol de l'agenda (webcams du départ, de l'arrivée et en route ; masqué)
+        continue-on-error: true
+        env:
+          AGENDA_ICS_URL: ${{ secrets.AGENDA_ICS_URL }}
+        run: python3 scripts/agenda.py --env
+
       - name: Télécharger et mesurer les webcams
         env:
           WINDY_WEBCAMS_API_KEY: ${{ secrets.WINDY_WEBCAMS_API_KEY }}

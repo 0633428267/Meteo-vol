@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from points import ALT_FT, AIRFIELDS, route_points, save_points, to_altitudes  # noqa: E402
+from points import ALT_FT, route_points, save_points, terrains_route, to_altitudes  # noqa: E402
 
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 API = os.environ.get("OM_API", "https://api.open-meteo.com/v1/forecast")
@@ -59,7 +59,7 @@ def fetch(short, ids, profiles, pts):
         lat, lon = pts[:, 0], pts[:, 1]
     else:
         hourly = SVARS
-        ap = np.array([(a[0], a[1]) for a in AIRFIELDS.values()])
+        ap = np.array([(a[0], a[1]) for a in terrains_route().values()])
         lat, lon = ap[:, 0], ap[:, 1]
     base = {"latitude": ",".join(f"{x:.4f}" for x in lat), "longitude": ",".join(f"{x:.4f}" for x in lon),
             "hourly": ",".join(hourly), "wind_speed_unit": "ms", "forecast_days": FORECAST_DAYS,

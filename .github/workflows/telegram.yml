@@ -67,6 +67,13 @@ jobs:
             git fetch -q origin telegram
             git archive origin/telegram | tar -x -C tg
           fi
+      - name: Masquer le code de connexion (lu dans l'événement, jamais affiché)
+        run: |
+          CODE=$(jq -r '.inputs.code // ""' "$GITHUB_EVENT_PATH" 2>/dev/null || true)
+          if [ -n "$CODE" ]; then
+            echo "::add-mask::$CODE"
+            echo "TG_CODE=$CODE" >> "$GITHUB_ENV"
+          fi
       - name: Parler à @autorouter_bot
         env:
           PYTHONUNBUFFERED: "1"
@@ -76,14 +83,11 @@ jobs:
           TELEGRAM_SESSION_KEY: ${{ secrets.TELEGRAM_SESSION_KEY }}
           TELEGRAM_PASSWORD: ${{ secrets.TELEGRAM_PASSWORD }}
           TG_MODE: ${{ inputs.mode || 'fetch' }}
-          TG_CODE: ${{ inputs.code }}
           TG_DEPART: ${{ inputs.depart }}
           TG_DUREE_MIN: ${{ inputs.duree_min }}
           TG_ROUTE: ${{ inputs.route }}
           TG_COMMANDES: ${{ inputs.commandes }}
-        run: |
-          if [ -n "$TG_CODE" ]; then echo "::add-mask::$TG_CODE"; fi
-          python scripts/telegram_autorouter.py
+        run: python scripts/telegram_autorouter.py
       - name: Publier sur la branche telegram
         if: always()
         env:

@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 
 UTC = dt.timezone.utc
 OUT = Path(os.environ.get("OUT_DIR", "out"))
@@ -128,6 +129,18 @@ def decoupe(lats, lons, champ, boite):
     la, lo = lats[mla], lons[mlo]
     oi, oj = np.argsort(la), np.argsort(lo)
     return la[oi], lo[oj], sub[np.ix_(oi, oj)]
+
+
+def boite_route(route, defaut=None):
+    """Boîte de la route du vol (9/12/2026 : n'importe quelle destination). Défaut : boîte Paris-Alpes."""
+    defaut = defaut or BOXES["route"]
+    if not route:
+        return defaut
+    try:
+        import aerodromes
+        return aerodromes.boite(route.split(","), marge=0.7) or defaut
+    except Exception:  # noqa: BLE001
+        return defaut
 
 
 def cle_de(short, type_niveau, niveau):
@@ -340,6 +353,8 @@ def main():
     if fen[1] < now:
         print("Vol passé : rien à télécharger.")
         return 0
+    BOXES["route"] = boite_route(os.environ.get("ROUTE", ""))
+    log["boite_route"] = BOXES["route"]
     noms = plan_modeles(fen, now)
     print(f"Données ouvertes Météo-France – modèles à essayer pour ce vol : {', '.join(noms)}", flush=True)
     man_f = OUT / "manifest.json"

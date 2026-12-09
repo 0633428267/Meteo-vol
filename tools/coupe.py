@@ -17,11 +17,16 @@ import datetime as dt
 import io
 import json
 import math
+import os
+import sys
 import urllib.request
 
 import numpy as np
 
-AIRFIELDS = {  # lat, lon, altitude ft
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from aerodromes import AvecBase  # noqa: E402
+
+AIRFIELDS = AvecBase({  # lat, lon, altitude ft ; autres codes OACI : base OurAirports
     "LFPN": (48.7519, 2.1061, 538),
     "LFLP": (45.9308, 6.1064, 1521),
     "LFLJ": (45.3967, 6.6347, 6588),
@@ -30,7 +35,7 @@ AIRFIELDS = {  # lat, lon, altitude ft
     "LFLS": (45.3629, 5.3294, 1302),
     "LFGJ": (47.0390, 5.4272, 645),
     "LFLM": (46.2953, 4.7956, 728),
-}
+})
 
 FT = 3.28084
 
@@ -478,8 +483,8 @@ def main():
             wps.append(AIRFIELDS[w.upper()])
             names.append(w.upper())
         else:
-            la, lo, al = (float(x) for x in w.split(":"))
-            wps.append((la, lo, al))
+            parts = [float(x) for x in w.split(":")]
+            wps.append((parts[0], parts[1], parts[2] if len(parts) > 2 else 0.0))
             names.append(w)
     depart = dt.datetime.strptime(a.depart, "%Y-%m-%dT%H:%MZ")
     if a.compare:

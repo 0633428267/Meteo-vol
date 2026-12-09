@@ -1,0 +1,26 @@
+{"_source": "Extrait OurAirports pour les tests",
+ "aerodromes": {
+  "LFPN": [48.7519, 2.1062, 538.0, "Toussus-le-Noble Airport", "Toussus-le-Noble, Yvelines", "M", "FR"],
+  "LFPO": [48.7295, 2.359, 291.0, "Paris-Orly Airport", "Paris (Orly, Val-de-Marne)", "L", "FR"],
+  "LFLP": [45.9289, 6.0987, 1521.0, "Annecy Meythet airport", "Annecy", "M", "FR"],
+  "LFLJ": [45.3975, 6.635, 6583.0, "Courchevel Altiport", "Saint-Bon", "S", "FR"],
+  "LFOT": [47.4322, 0.7276, 357.0, "Tours Val de Loire Airport", "Tours, Indre-et-Loire", "M", "FR"],
+  "LFOJ": [47.9878, 1.7606, 412.0, "Orléans-Bricy (BA 123) Air Base", "Boulay-les-Barres, Loiret", "M", "FR"],
+  "LFMN": [43.6584, 7.2159, 12.0, "Nice-Côte d'Azur Airport", "Nice, Alpes-Maritimes", "L", "FR"],
+  "LFRG": [49.3652, 0.1545, 479.0, "Deauville Normandie airport", "Deauville", "M", "FR"],
+  "LFPV": [48.7744, 2.2031, 584.0, "Vélizy-Villacoublay Air Base", "Vélizy-Villacoublay, Yvelines", "M", "FR"],
+  "LSGG": [46.2381, 6.109, 1411.0, "Geneva International Airport", "Geneva", "L", "CH"],
+  "LFLB": [45.6381, 5.8802, 779.0, "Chambéry Aix les Bains airport", "Chambéry", "M", "FR"],
+  "LFLS": [45.3629, 5.3294, 1302.0, "Grenoble Alpes Isère Airport", "Grenoble", "M", "FR"],
+  "LFLL": [45.726, 5.0901, 821.0, "Lyon Saint-Exupéry Airport", "Colombier-Saugnieu, Rhône", "L", "FR"],
+  "LFLY": [45.7279, 4.944, 659.0, "Lyon Bron Airport", "Chassieu, Lyon", "M", "FR"],
+  "LFGJ": [47.039, 5.4276, 645.0, "Dole Tavaux Airport", "Dole", "M", "FR"],
+  "LFLM": [46.2951, 4.796, 728.0, "Mâcon-Charnay Airfield", "Charnay-lès-Mâcon, Saône-et-Loire", "M", "FR"],
+  "LFEN": [47.2661, 0.6987, 299.0, "Tours Sorigny Airfield", "Sorigny, Indre-et-Loire", "S", "FR"]
+ },
+ "balises": {
+  "RBT": [[48.6539, 1.9942, "Rambouillet", "VOR-DME", "FR"]],
+  "CHW": [[48.48, 0.9871, "Chartres", "VOR-DME", "FR"]],
+  "AMB": [[47.4289, 1.0644, "Amboise", "VOR-DME", "FR"], [47.4182, 1.041, "Amboise", "NDB", "FR"]]
+ }
+}

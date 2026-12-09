@@ -127,8 +127,7 @@ def _nb_points_route(route: str | None):
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
         import points as P  # noqa: WPS433
-        codes = (route or "LFPN,LFLP,LFLJ").split(",")
-        wps = [P.AIRFIELDS[c.strip().upper()] for c in codes]
+        wps = [(p[0], p[1]) for p in P.points_route(route or "LFPN,LFLP,LFLJ")]
         pts = []
         for a, b in zip(wps[:-1], wps[1:]):
             n = max(2, int(P.gc_nm(a, b) / float(os.environ.get("ROUTE_STEP_NM", 10))) + 1)
