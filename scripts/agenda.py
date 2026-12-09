@@ -82,8 +82,9 @@ def evenements(texte: str):
             nom = nom.upper()
             if nom in ("DTSTART", "DTEND"):
                 cur[nom] = _date(valeur, params)
-            elif nom in ("SUMMARY", "UID", "STATUS", "RRULE"):
-                cur[nom] = valeur.replace("\\,", ",").replace("\\;", ";").strip()
+            elif nom in ("SUMMARY", "UID", "STATUS", "RRULE", "DESCRIPTION"):
+                cur[nom] = (valeur.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",")
+                            .replace("\\;", ";").strip())
     return evts
 
 
