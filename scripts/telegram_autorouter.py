@@ -84,9 +84,44 @@ def commande_gramet(route: str, depart_local: str | None, duree_min: int, now: d
 
 
 # Cartes demandées à chaque briefing (commandes du bot autorouter, 9/12/2026) : TEMSI France et Europe,
-# temps significatif, SIGMET ; puis le GRAMET de la route et les METAR/TAF du départ et de l'arrivée
-# (le bot répond à un code OACI seul par le METAR et le TAF).
+# temps significatif, SIGMET ; puis le GRAMET de la route, les METAR/TAF des terrains de la route (le bot
+# répond à un code OACI seul par le METAR et le TAF) et leurs webcams. Si le bot n'a pas de webcam (erreur ou
+# rien), le brief prend celles de la branche « webcams » (méthode Windy), qui tournent de toute façon.
 CARTES_DEFAUT = ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"]
+GS_DEFAUT_KT = 130
+CONNUS = {"LFPN": (48.751, 2.106), "LFLP": (45.931, 6.106), "LFLJ": (45.397, 6.635), "LFPO": (48.723, 2.379)}
+
+
+def route_du_vol(env) -> str:
+    """Route du vol : ROUTE (agenda ou saisie, fixée et masquée par agenda.py --env), sinon TG_ROUTE."""
+    return (env.get("ROUTE") or env.get("TG_ROUTE") or "LFPN LFLP LFLJ").replace(",", " ")
+
+
+def _coord(code):
+    if code in CONNUS:
+        return CONNUS[code]
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import aerodromes as AD
+        p = AD.point(code)
+        return (p[0], p[1]) if p else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def eet_min(route: str, gs_kt: float = GS_DEFAUT_KT):
+    """Durée estimée du vol en minutes : distance orthodromique des points OACI / vitesse sol (130 kt par
+    défaut, hypothèse de planification). None si un point est inconnu."""
+    import math
+    pts = [_coord(c) for c in re.findall(r"\b[A-Z]{4}\b", route.upper())]
+    if len(pts) < 2 or any(p is None for p in pts):
+        return None
+    nm = 0.0
+    for (la1, lo1), (la2, lo2) in zip(pts[:-1], pts[1:]):
+        a, b, c, d = map(math.radians, (la1, lo1, la2, lo2))
+        nm += 2 * math.asin(math.sqrt(math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c)
+                                      * math.sin((d - b) / 2) ** 2)) * 3440.065
+    return max(10, round(nm / gs_kt * 60))
 
 
 def liste_commandes(env) -> list[str]:
@@ -94,12 +129,34 @@ def liste_commandes(env) -> list[str]:
     if brut:
         return [c.strip() for c in brut.split(";") if c.strip()]
     cmds = list(CARTES_DEFAUT)
-    route = env.get("TG_ROUTE") or "LFPN LFLP LFLJ"
-    cmds.append(commande_gramet(route, env.get("TG_DEPART") or None, int(env.get("TG_DUREE_MIN") or 0)))
+    route = route_du_vol(env)
+    duree = (env.get("TG_DUREE_MIN") or "").strip()
+    duree = int(float(duree)) if duree else (eet_min(route) or 60)
+    cmds.append(commande_gramet(route, env.get("VOL_DEPART") or env.get("TG_DEPART") or None, duree))
     codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
-    for code in dict.fromkeys(codes[:1] + codes[-1:]):
-        cmds.append(code)
+    terrains = list(dict.fromkeys(codes))[:4]          # départ, escales, arrivée (4 au plus)
+    cmds += terrains + [f"WEBCAM {c}" for c in terrains]
     return cmds
+
+
+def libelle(cmd: str, route: str = "") -> str:
+    """Nom générique d'une commande pour le journal public et les fichiers : jamais la route ni l'heure."""
+    codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
+    t = cmd.strip().upper().split()
+    if not t:
+        return "VIDE"
+
+    def role(c):
+        if codes and c == codes[0]:
+            return "depart"
+        if codes and c == codes[-1]:
+            return "arrivee"
+        return "etape" if c in codes else "terrain"
+    if len(t) == 1 and re.fullmatch(r"[A-Z]{4}", t[0]) and t[0] not in ("HELP", "NEAR"):
+        return f"METAR_TAF_{role(t[0])}"
+    if t[0] == "WEBCAM" and len(t) > 1:
+        return f"WEBCAM_{role(t[1])}"
+    return re.sub(r"[^A-Z0-9]+", "_", t[0])[:20]
 
 
 def menage(dossier, garder_h=48, now=None):
