@@ -483,8 +483,8 @@ def main():
             wps.append(AIRFIELDS[w.upper()])
             names.append(w.upper())
         else:
-            la, lo, al = (float(x) for x in w.split(":"))
-            wps.append((la, lo, al))
+            parts = [float(x) for x in w.split(":")]
+            wps.append((parts[0], parts[1], parts[2] if len(parts) > 2 else 0.0))
             names.append(w)
     depart = dt.datetime.strptime(a.depart, "%Y-%m-%dT%H:%MZ")
     if a.compare:
