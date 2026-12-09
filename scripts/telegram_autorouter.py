@@ -198,15 +198,26 @@ def main():
         if not os.environ.get(nom):
             raise SystemExit(f"Secret GitHub {nom} absent")
     os.makedirs(OUT, exist_ok=True)
-    if mode == "code":
-        asyncio.run(mode_code(passphrase))
-    elif mode == "login":
-        code = os.environ.get("TG_CODE", "")
-        if not code.strip():
-            raise SystemExit("Indique le code reçu dans le champ « code ».")
-        asyncio.run(mode_login(passphrase, code))
-    else:
-        asyncio.run(mode_fetch(passphrase, liste_commandes(os.environ)))
+    etat = {"mode": mode, "quand": dt.datetime.now(UTC).isoformat(timespec="seconds")}
+    try:
+        if mode == "code":
+            asyncio.run(mode_code(passphrase))
+        elif mode == "login":
+            code = re.sub(r"\D", "", os.environ.get("TG_CODE", ""))   # « 12 345 » ou « 12-345 » -> 12345
+            etat["code_recu"] = f"{len(code)} chiffres" if code else "vide"
+            if not code:
+                raise SystemExit("Indique le code reçu dans le champ « code ».")
+            asyncio.run(mode_login(passphrase, code))
+        else:
+            asyncio.run(mode_fetch(passphrase, liste_commandes(os.environ)))
+        etat["resultat"] = "ok"
+    except BaseException as e:  # noqa: BLE001 - on note la cause (sans secret) pour Claude, puis on échoue
+        etat.update(resultat="erreur", erreur=type(e).__name__, message=str(e)[:300])
+        print(f"::error::{type(e).__name__}: {str(e)[:300]}", flush=True)
+        raise
+    finally:
+        with open(os.path.join(OUT, "etat.json"), "w", encoding="utf-8") as f:   # publié sur la branche telegram
+            json.dump(etat, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
