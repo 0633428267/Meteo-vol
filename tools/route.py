@@ -52,7 +52,14 @@ def parse_route(spec: str, stops: dict | None = None) -> list[Point]:
     pts = []
     for code in [c.strip().upper() for c in spec.split(",") if c.strip()]:
         if code not in AIRFIELDS:
-            raise RouteError(f"point inconnu : {code}")
+            # plan de vol (9/12/2026) : « lat:lon[:alt] » ou balise VOR/NDB, mémorisés comme points de passage
+            if ":" in code:
+                v = [float(x) for x in code.split(":")]
+                AIRFIELDS[code] = (v[0], v[1], v[2] if len(v) > 2 else 0.0)
+            elif (b := balise(code, (pts[-1].lat, pts[-1].lon) if pts else None)):
+                AIRFIELDS[code] = (b["lat"], b["lon"], 0.0)
+            else:
+                raise RouteError(f"point inconnu : {code}")
         lat, lon, el = AIRFIELDS[code]
         pts.append(Point(code, lat, lon, el))
     if len(pts) < 2:
