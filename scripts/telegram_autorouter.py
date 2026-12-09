@@ -292,19 +292,25 @@ async def mode_fetch(passphrase, commandes):
     journal = []
     menage(OUT)
     stamp = dt.datetime.now(UTC).strftime("%Y%m%dT%H%MZ")
+    route = route_du_vol(os.environ)
+    manuel = bool((os.environ.get("TG_COMMANDES") or "").strip())
     for i, cmd in enumerate(commandes, 1):
+        lib = libelle(cmd, route)
         envoi = await c.send_message(BOT, cmd)
-        print(f"→ {cmd}", flush=True)
+        print(f"→ {i}/{len(commandes)} {lib}", flush=True)     # jamais la commande : route et heure du vol
         msgs = await _reponses(c, envoi.id)
-        entree = {"commande": cmd, "envoye_utc": envoi.date.astimezone(UTC).isoformat(), "reponses": []}
+        entree = {"libelle": lib, "envoye_utc": envoi.date.astimezone(UTC).isoformat(), "reponses": []}
+        if manuel:
+            entree["commande"] = cmd
         for k, m in enumerate(msgs, 1):
             r = {"recu_utc": m.date.astimezone(UTC).isoformat(), "texte": (m.message or "")[:1500]}
             if m.media:
-                base = os.path.join(OUT, f"{stamp}_{i:02d}_{re.sub(r'[^A-Za-z0-9]+', '_', cmd)[:40]}_{k}")
+                base = os.path.join(OUT, f"{stamp}_{i:02d}_{lib}_{k}")
                 chemin = await c.download_media(m, file=base)
                 r["fichier"] = os.path.relpath(chemin, OUT) if chemin else None
             entree["reponses"].append(r)
-            print(f"   ← {r.get('fichier') or ''} {r['texte'][:200].replace(chr(10), ' ')}", flush=True)
+            print(f"   ← {'fichier ' + os.path.splitext(r['fichier'])[1] if r.get('fichier') else 'texte'}"
+                  f" ({len(r['texte'])} caractères)", flush=True)
         if not msgs:
             print("   ← aucune réponse du bot", flush=True)
         journal.append(entree)
