@@ -8,7 +8,10 @@ de JC (bibliothèque Telethon), avec son accord.
 Trois modes :
   code   : demande à Telegram un code de connexion (reçu dans l'appli Telegram ou par SMS).
   login  : termine la connexion avec ce code (et le mot de passe à deux étapes s'il existe).
-  fetch  : envoie les commandes à @autorouter_bot et récupère les réponses (images, PDF, texte).
+  fetch  : envoie les commandes à @autorouter_bot et récupère les réponses (images, PDF, texte). Sans
+           commandes imposées : TEMSI, SIGWX, SIGMET, GRAMET du vol (agenda ou saisie : ROUTE et VOL_DEPART
+           fixés et masqués par agenda.py --env), METAR/TAF et webcams des terrains. Le journal public ne
+           montre que des libellés génériques (GRAMET, METAR_TAF_depart…), jamais la route ni l'heure.
 
 Secrets GitHub (jamais écrits dans le journal) :
   TELEGRAM_API_ID, TELEGRAM_API_HASH  (my.telegram.org → API development tools)
