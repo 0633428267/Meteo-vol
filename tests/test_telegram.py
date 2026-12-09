@@ -56,3 +56,13 @@ def test_decrire_envoi_sans_secret():
     assert d["canal"] == "SentCodeTypeApp" and "Telegram" in d["canal_texte"] and d["longueur_code"] == 5
     assert d["canal_suivant"] == "SentCodeTypeSms" and d["renvoi_possible_apres_s"] == 60
     assert "secret-hash" not in str(d)
+
+
+def test_menage_des_vieilles_images(tmp_path):
+    import datetime as dt
+    import telegram_autorouter as T
+    (tmp_path / "20261201T1000Z_01_TEMSI_1.png").write_bytes(b"x")
+    (tmp_path / "20261209T1500Z_01_TEMSI_1.png").write_bytes(b"x")
+    (tmp_path / "journal.json").write_text("[]")
+    T.menage(str(tmp_path), now=dt.datetime(2026, 12, 9, 16, tzinfo=dt.timezone.utc))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["20261209T1500Z_01_TEMSI_1.png", "journal.json"]
