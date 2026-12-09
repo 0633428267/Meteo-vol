@@ -233,6 +233,7 @@ async def mode_fetch(passphrase, commandes):
     if not await c.is_user_authorized():
         raise SystemExit("Session refusée par Telegram (déconnectée ?) : refais « code » puis « login ».")
     journal = []
+    menage(OUT)
     stamp = dt.datetime.now(UTC).strftime("%Y%m%dT%H%MZ")
     for i, cmd in enumerate(commandes, 1):
         envoi = await c.send_message(BOT, cmd)
