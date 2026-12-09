@@ -81,7 +81,7 @@ def main():
                       "errors": len(data["errors"])}
     man.write_text(json.dumps(m, indent=1))
     print(json.dumps({k: v for k, v in data.items() if k != "stations"}, indent=1)[:1500])
-    sys.exit(0 if not data["errors"] or len(data["errors"]) < len(STATIONS) else 1)
+    sys.exit(0 if not data["errors"] or len(data["errors"]) < len(stations) else 1)
 
 
 if __name__ == "__main__":
