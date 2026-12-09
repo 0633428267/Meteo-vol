@@ -11,7 +11,8 @@ Plan (audit §7) :
   3. Matrice des sources (statuts : complet, partiel, échec, non accessible, non consulté, hors domaine,
      hors période, trop ancien, absent) et validité motivée.
   4. METAR / TAF bruts et groupes décodés ; SIGMET ; PIREP avec couverture.
-  5. Produits spécialisés et GRAMET : demandé, reçu, échec, non disponible, non consulté.
+  5. Produits spécialisés et GRAMET : demandé, reçu, échec, non disponible, non consulté ; cartes autorouter
+     reçues (brief["cartes"] : fichier + légende), affichées en pleine largeur.
   6. Météo détaillée (phases, diagnostics A et B, webcams, coupes du dépôt).
   7. Contexte opérationnel, séparé de la météo.
   8. Limites, hypothèses, revalidation, historique des versions.
