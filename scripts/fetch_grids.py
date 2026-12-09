@@ -367,6 +367,12 @@ def main():
         log["errors"].append("Secret METEOFRANCE_APPLICATION_ID absent")
         save_log()
         sys.exit(1)
+    try:   # boîte de la route du vol, quelle que soit la destination (9/12/2026)
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import aerodromes
+        BOXES["route"] = aerodromes.boite(os.environ.get("ROUTE", "").split(","), marge=0.7) or BOXES["route"]
+    except Exception:  # noqa: BLE001
+        pass
     try:
         FENETRE = fenetre_vol(os.environ.get("VOL_DEPART", ""), float(os.environ.get("VOL_DUREE_H") or 3))
     except ValueError as e:
