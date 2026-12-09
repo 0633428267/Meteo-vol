@@ -1,8 +1,10 @@
 name: telegram-autorouter
 
-# Interroge @autorouter_bot avec le compte Telegram de JC (TEMSI France, GRAMET de la route).
+# Interroge @autorouter_bot avec le compte Telegram de JC (TEMSI, SIGWX, SIGMET, GRAMET, METAR/TAF, webcams).
 # Mise en place une seule fois : mode « code », puis mode « login » avec le code reçu.
-# Ensuite : mode « fetch » (lancé par Claude via Make, ou par l'agenda).
+# Ensuite : mode « fetch », lancé par l'agenda avant chaque vol (agenda.yml) ou à la main.
+# Le vol (agenda ou champs saisis) est lu et masqué par agenda.py --env : le journal public ne montre ni la
+# route ni l'heure, seulement des libellés génériques (GRAMET, METAR_TAF_depart…).
 on:
   workflow_dispatch:
     inputs:
