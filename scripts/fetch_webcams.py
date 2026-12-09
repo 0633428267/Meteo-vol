@@ -220,6 +220,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "img").mkdir(exist_ok=True)
     conf = json.loads(CONF.read_text())
+    ajout = zones_vol(conf)
+    if ajout:
+        conf["zones"] = conf.get("zones", []) + ajout
+        log["zones_du_vol"] = [z["id"] for z in ajout]   # identifiants génériques, pas de nom de lieu
     store = bool(conf.get("store_images", True))
     prev_path = OUT / "index.json"
     prev = {c["id"]: c for c in json.loads(prev_path.read_text()).get("webcams", [])} if prev_path.exists() else {}
