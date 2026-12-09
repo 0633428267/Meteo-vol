@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "code = demander un code ; login = se connecter avec le code ; fetch = interroger le bot"
+        description: "code = demander un code ; renvoi = code non reçu, le renvoyer autrement ; login = se connecter avec le code ; fetch = interroger le bot"
         type: choice
-        options: [fetch, code, login]
+        options: [fetch, code, renvoi, login]
         default: fetch
       code:
         description: "Code de connexion reçu (mode login seulement)"
