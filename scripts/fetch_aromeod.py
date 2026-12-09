@@ -131,6 +131,18 @@ def decoupe(lats, lons, champ, boite):
     return la[oi], lo[oj], sub[np.ix_(oi, oj)]
 
 
+def boite_route(route, defaut=None):
+    """Boîte de la route du vol (9/12/2026 : n'importe quelle destination). Défaut : boîte Paris-Alpes."""
+    defaut = defaut or BOXES["route"]
+    if not route:
+        return defaut
+    try:
+        import aerodromes
+        return aerodromes.boite(route.split(","), marge=0.7) or defaut
+    except Exception:  # noqa: BLE001
+        return defaut
+
+
 def cle_de(short, type_niveau, niveau):
     if type_niveau == "isobaricInhPa":
         return PROFIL.get(short) if int(niveau) in LEVELS else None
