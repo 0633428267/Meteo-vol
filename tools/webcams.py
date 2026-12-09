@@ -50,7 +50,10 @@ def mins(td):
     return None if td is None else round(td.total_seconds() / 60)
 
 
-def assess(c, now, max_age):
+OBS_VALABLE_H = 3   # même seuil que scoring.OBS_VALABLE_H : au-delà, une observation n'est que du contexte
+
+
+def assess(c, now, max_age, decollage=None):
     cap, http_lm, dl = t(c.get("capture_annoncee")), t(c.get("http_last_modified_utc")), t(c.get("telecharge_utc"))
     same = t(c.get("inchangee_depuis_utc"))
     # l'heure de capture retenue : la plus ancienne des heures annoncées (prudence)
