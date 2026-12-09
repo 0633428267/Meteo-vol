@@ -637,6 +637,21 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                     p_.get("note", "")])
     S.append(table(pd_, [4.0 * cm, 2.6 * cm, 3.6 * cm, 7.3 * cm], status_cols=(1,)))
     S.append(P("Aucun GRAMET, Skew-T ou carte n'est décrit s'il n'a pas été reçu et ouvert.", SMALL))
+    cartes = [c for c in brief.get("cartes", []) if os.path.exists(c.get("fichier", ""))]
+    if cartes:  # cartes du bot autorouter via Telegram (TEMSI, SIGWX, GRAMET…), 9/12/2026
+        from reportlab.lib.utils import ImageReader
+        S.append(P("Cartes reçues et lues (autorouter, Telegram)", H3))
+        for c in cartes:
+            try:
+                w_, h_ = ImageReader(c["fichier"]).getSize()
+            except Exception:  # noqa: BLE001
+                continue
+            larg = 17.5 * cm
+            haut = min(larg * h_ / w_, 21 * cm)
+            larg = haut * w_ / h_
+            S.append(CondPageBreak(haut + 1.6 * cm))
+            S.append(Image(c["fichier"], width=larg, height=haut))
+            S.append(P(c.get("legende", ""), SMALL))
 
     # ---------------- 6. météo détaillée
     S.append(CondPageBreak(8 * cm))
