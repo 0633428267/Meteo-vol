@@ -8,10 +8,15 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 
 import numpy as np
 
-AIRFIELDS = {  # lat, lon, altitude ft
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from aerodromes import AvecBase, point, proches  # noqa: E402
+
+# Terrains habituels ; tout autre code OACI est cherché dans la base OurAirports (tools/aerodromes.py).
+AIRFIELDS = AvecBase({  # lat, lon, altitude ft
     "LFPN": (48.7519, 2.1061, 538),
     "LFLP": (45.9308, 6.1064, 1521),
     "LFLJ": (45.3967, 6.6347, 6588),
