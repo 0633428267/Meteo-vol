@@ -270,6 +270,9 @@ def _echeance(heures):
     return 30
 
 
+OBS_VALABLE_H = 3   # une observation compte comme preuve directe 3 h au plus avant le décollage
+
+
 def confiance_secteur(phases, verdict, heures_avant_vol=None, sources=(), ajustements=()):
     """Indice de confiance (5-95 %) du verdict d'un secteur. Barème publié, non calibré.
 
