@@ -54,7 +54,8 @@ def main():
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data = {"fetched_utc": now, "source": "aviationweather.gov (NOAA AWC)", "stations": {}, "sigmet": [],
             "errors": []}
-    for code in STATIONS:
+    stations = stations_vol()
+    for code in stations:
         code = code.strip().upper()
         st = {}
         try:
