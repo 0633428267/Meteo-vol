@@ -3,7 +3,7 @@
 Brief météo PDF versionné (version 2, après l'audit du 6/12/2026).
 
 Plan (audit §7) :
-  1. Résumé : identification, verdict météo, indice heuristique (jamais une probabilité), complétude des
+  1. Résumé : identification, verdict météo et sa base en mots (plus d'indice /100 depuis le 10/12/2026), complétude des
      sources, route continue avec heures de passage, hypothèses.
   2. Conditions attendues par point : TAF à l'heure de passage (groupes actifs, expirés, à venir), METAR
      avec âge à l'édition ET à l'heure de passage, proxies séparés, estimations thermiques étiquetées,
