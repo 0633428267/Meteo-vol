@@ -682,6 +682,20 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             S.append(CondPageBreak(haut + 1.6 * cm))
             S.append(Image(c["fichier"], width=larg, height=haut))
             S.append(P(c.get("legende", ""), SMALL))
+    lc = brief.get("lecture_cartes") or []
+    if lc:  # inventaire de lecture tuile par tuile (tools/lecture_cartes.py), 10/12/2026
+        S.append(CondPageBreak(5 * cm))
+        S.append(P("Lecture détaillée des cartes (tuiles zoomées, tout élément vu, même hors route)", H3))
+        rows = [["Carte et validité", "Élément (tel qu'écrit)", "Signification", "Niveaux", "Position / route"]]
+        for e in lc:
+            rows.append([e.get("carte", ""), e.get("element", ""), e.get("signification", ""),
+                         e.get("niveaux", ""), e.get("position", "")])
+        S.append(table(rows, [3.2 * cm, 3.0 * cm, 4.6 * cm, 2.6 * cm, 4.1 * cm]))
+        S.append(P("Lecture faite sur des tuiles zoomées (×1,6 à ×3), dont une centrée sur chaque terrain ; route et "
+                   "couloir tracés sur les cartes calées (TEMSI France ±5 km, EUROC ±15 km, SIGWX ±10 km, calage "
+                   "contrôlé sur les repères de la carte) ; croisière, altitude des terrains et 0 °C mesuré sur le "
+                   "GRAMET. Limite de zone à moins de 25 km d'un terrain : lecture la plus prudente. Symbole "
+                   "illisible : noté « illisible », jamais interprété.", SMALL))
 
     # ---------------- 6. météo détaillée
     S.append(CondPageBreak(8 * cm))
