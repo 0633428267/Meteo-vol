@@ -35,7 +35,10 @@ NIVEAUX_ALTITUDE = ("profil", "altitude", "produit spécialisé")
 MOTS_ALTITUDE = ("croisière", "montée", "descente", "traversée", "altitude")
 
 
-def phase_status(phase):
+MODELES_FINS = ("AROME", "ICON-CH1", "ICON CH1")   # mailles assez fines pour les vallées alpines
+
+
+def phase_status(phase, montagne=False):
     """Statut d'une phase après contrôle des preuves (audit 2 : 2.1, 2.3, 2.7).
 
     phase : {phase, statut, besoin?, preuves?: [{source, niveau: surface|altitude|profil|produit spécialisé,
