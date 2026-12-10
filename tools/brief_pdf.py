@@ -420,8 +420,8 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         S.append(st_)
         S.append(P("Indice de confiance : barème heuristique publié (page des limites), pas une probabilité "
                    "calibrée. Il dit à quel point le verdict est sûr (observations directes, accord des modèles, "
-                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; l'indice "
-                   "heuristique ci-dessous dit si les conditions sont favorables.", SMALL))
+                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; le verdict "
+                   "lui-même vient des règles publiées, sans note chiffrée.", SMALL))
         S.append(Spacer(1, 3))
     if brief.get("prochaine_verification"):
         S.append(P(f"Prochaine vérification : {brief['prochaine_verification']}", BODY))
