@@ -813,15 +813,15 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                    "ne rend jamais le vol plus faisable. Verdict global NO-GO : confiance du no-go le plus solide ; "
                    "sinon celle du secteur le plus faible.", SMALL))
     S.append(P("Historique des versions pour ce vol", H3))
-    hv = [["Version", "Édité", "Verdict", "Confiance", "Indice", "Complétude", "Valable jusqu'à"]]
+    hv = [["Version", "Édité", "Verdict", "Confiance", "Complétude", "Valable jusqu'à"]]
     for h_ in history:
         hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"),
-                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—", h_.get("indice", "—"),
+                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—",
                    str(h_.get("completude", "—")), h_.get("valable_jusqu_utc", "—")])
     hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"],
-               f"{conf} %" if conf is not None else "—", sc["affichage"], str(compl),
+               f"{conf} %" if conf is not None else "—", str(compl),
                until.strftime("%Y-%m-%dT%H:%MZ") if until else "—"])
-    S.append(table(hv, [2.9 * cm, 2.7 * cm, 1.9 * cm, 1.9 * cm, 3.5 * cm, 1.9 * cm, 2.7 * cm]))
+    S.append(table(hv, [3.4 * cm, 3.0 * cm, 3.6 * cm, 2.0 * cm, 2.2 * cm, 3.3 * cm]))
     S.append(P("Sources", H3))
     for s_ in brief.get("liens", []):
         S.append(P(f"• {s_.get('titre', '')} – {s_.get('url', '')}"))
