@@ -171,7 +171,9 @@ def _km(a_lat, a_lon, b_lat, b_lon):
 
 def zones_vol(conf, route=None, pas_km=80, max_en_route=3):
     """Zones ajoutées pour le prochain vol de l'agenda (9/12/2026, vols « autres » : Tours, etc.) :
-    départ et arrivée s'ils ne sont pas déjà couverts, et quelques points en route. Ne modifie pas conf."""
+    départ et arrivée s'ils ne sont pas déjà couverts, chaque escale ou point tournant (10/12/2026 : sur un
+    aller-retour LFPN-LFPM-LFPN, la destination est l'étape du milieu), et quelques points en route.
+    Ne modifie pas conf."""
     route = route if route is not None else os.environ.get("ROUTE", "")
     if not route.strip():
         return []
