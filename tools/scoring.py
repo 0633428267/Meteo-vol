@@ -287,10 +287,10 @@ def verdict_secteur(statuts, horizon_jours=0):
         return "INCERTAIN"
     if "no-go" in statuts:
         return "NO-GO"
+    if any(s in ("incertain", "inconnu", NON_EVALUE) for s in statuts):
+        return "INCERTAIN"            # 10/12/2026 : l'incertitude l'emporte sur « limite » (ordre de VERDICTS_SECTEUR)
     if any(s in ("limite", RISQUE) for s in statuts):
         return "GO CONDITIONNEL"
-    if any(s in ("incertain", "inconnu", NON_EVALUE) for s in statuts):
-        return "INCERTAIN"
     return "GO" if horizon_jours <= 0 else "GO CONDITIONNEL"   # jamais « faisable » la veille (règle 1)
 
 
