@@ -612,9 +612,13 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     # ---------------- 4. bruts, SIGMET, PIREP
     S.append(CondPageBreak(10 * cm))
     S.append(P("METAR et TAF bruts (tels que récupérés)", H2))
+    S.append(P("Âges recalculés à partir de l'heure écrite dans chaque message (pas de l'heure de la page) ; "
+               "un voisin ou un proxy n'est jamais la prévision du terrain lui-même.", SMALL))
     for it in obs_out:
         o = it["o"]
-        S.append(P(f"{o['station']} – récupéré {dual(pt(o.get('recupere_utc')), tz) if o.get('recupere_utc') else 'n/d'}"
+        nat_ = f"proxy de {o['proxy_de']}" if o.get("proxy_de") else (o.get("role") or "terrain de la route")
+        S.append(P(f"{o['station']} – {nat_} – récupéré "
+                   f"{dual(pt(o.get('recupere_utc')), tz) if o.get('recupere_utc') else 'n/d'}"
                    f" – METAR {o.get('metar_statut', 'complet')}, TAF "
                    f"{FR_STATUS.get(o.get('taf_statut', 'complete'), o.get('taf_statut')) if o.get('taf') else 'absent'}"
                    f" – méthode : {o.get('methode', 'n/d')}", H3))
