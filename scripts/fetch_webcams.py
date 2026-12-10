@@ -109,10 +109,13 @@ def metrics(img):
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     top = slice(0, max(1, a.shape[0] * 35 // 100))
     blue = (b[top] > r[top] + 0.06) & (b[top] >= g[top]) & (v[top] > 0.35) & (s[top] > 0.15)
+    bas = slice(a.shape[0] * 65 // 100, None)   # tiers bas (sol, neige) : témoin d'une dominante bleue
+    blue_bas = (b[bas] > r[bas] + 0.06) & (b[bas] >= g[bas]) & (v[bas] > 0.35) & (s[bas] > 0.15)
     grey = (s[top] < 0.12) & (v[top] > 0.30) & (v[top] < 0.95)
     lap = (np.abs(np.diff(lum, 2, axis=0))[:, 1:-1].mean() + np.abs(np.diff(lum, 2, axis=1))[1:-1, :].mean()) / 2
     return {"luminosite": round(float(lum.mean()), 3), "contraste": round(float(lum.std()), 3),
             "saturation": round(float(s.mean()), 3), "ciel_bleu_haut": round(float(blue.mean()), 3),
+            "ciel_bleu_bas": round(float(blue_bas.mean()), 3),
             "gris_haut": round(float(grey.mean()), 3), "nettete": round(float(lap) * 100, 2)}
 
 
