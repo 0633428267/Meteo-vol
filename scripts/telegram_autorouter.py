@@ -135,7 +135,11 @@ def liste_commandes(env) -> list[str]:
     route = route_du_vol(env)
     duree = (env.get("TG_DUREE_MIN") or "").strip()
     duree = int(float(duree)) if duree else (eet_min(route) or 60)
-    cmds.append(commande_gramet(route, env.get("VOL_DEPART") or env.get("TG_DEPART") or None, duree))
+    # GRAMET ICON (DWD ICON-EU, ICON Global hors domaine) : « icon » en DERNIER mot de la commande. Vérifié le
+    # 10/12/2026 : « GRAMET DEP18 EET60 LFPN LFPM LFPN icon » -> « DWD Icon EU RefTime 2026-12-10 12:00Z » ; placé en
+    # premier (« GRAMET icon DEP18 ... »), le bot ignore tout et rend un GRAMET GFS pour l'heure actuelle, sans erreur.
+    gramet = commande_gramet(route, env.get("VOL_DEPART") or env.get("TG_DEPART") or None, duree)
+    cmds += [gramet, gramet + " icon"]                # GFS puis DWD ICON (« icon » en DERNIER mot)
     codes = re.findall(r"\b[A-Z]{4}\b", route.upper())
     terrains = list(dict.fromkeys(codes))[:4]          # départ, escales, arrivée (4 au plus)
     cmds += terrains + [f"WEBCAM {c}" for c in terrains]
@@ -161,6 +165,8 @@ def libelle(cmd: str, route: str = "") -> str:
         return f"METAR_TAF_{role(t[0])}"
     if t[0] == "WEBCAM" and len(t) > 1:
         return f"WEBCAM_{role(t[1])}"
+    if t[0] == "GRAMET" and t[-1] == "ICON":
+        return "GRAMET_ICON"
     return re.sub(r"[^A-Z0-9]+", "_", t[0])[:20]
 
 
