@@ -192,8 +192,11 @@ def zones_vol(conf, route=None, pas_km=80, max_en_route=3):
         return any(_km(la, lo, z["lat"], z["lon"]) <= z["radius_km"] for z in existantes + extra)
 
     out = []
-    for (la, lo, _, _), zid, label, r, n in ((pts[-1], "vol_arrivee", "Arrivée du vol et alentours", 15, 10),
-                                              (pts[0], "vol_depart", "Départ du vol et alentours", 12, 6)):
+    etapes = [(p, f"vol_etape_{i}", f"Étape ou destination du vol ({i}) et alentours", 15, 10)
+              for i, p in enumerate(pts[1:-1], 1)]
+    for (la, lo, _, _), zid, label, r, n in ([(pts[-1], "vol_arrivee", "Arrivée du vol et alentours", 15, 10)]
+                                              + etapes
+                                              + [(pts[0], "vol_depart", "Départ du vol et alentours", 12, 6)]):
         if not couvert(la, lo, out):
             out.append({"id": zid, "label": label, "lat": round(la, 3), "lon": round(lo, 3), "radius_km": r,
                         "max": n})
