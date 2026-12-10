@@ -209,7 +209,7 @@ def age_txt(t0, t1):
 # secteur (départ, en route, arrivée, vallée) où se trouve le problème.
 NOMS = {"LFPN": "Toussus", "LFPO": "Orly", "LFLP": "Annecy", "LFLJ": "Courchevel", "LSGG": "Genève",
         "LFLB": "Chambéry", "LFLS": "Grenoble", "LFLL": "Lyon St-Exupéry", "LFLY": "Lyon-Bron",
-        "LFGJ": "Dole", "LFLM": "Mâcon"}
+        "LFGJ": "Dole", "LFLM": "Mâcon", "LFPM": "Melun-Villaroche"}
 SECTEURS = ("depart", "route", "arrivee", "vallee")
 VERDICTS_SECTEUR = ("NO-GO", "INCERTAIN", "GO CONDITIONNEL", "GO")
 _MOTS = {
