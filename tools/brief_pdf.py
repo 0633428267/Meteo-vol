@@ -148,9 +148,12 @@ def parse_local(s, tz):
 
 
 def ampm(lt):
-    """Heure locale sur 12 h avec AM / PM (demande de JC, 7/12/2026) : 10:30 AM, 9:15 PM."""
+    """Heure locale sur 12 h avec AM / PM (demande de JC, 7/12/2026) et le nom du fuseau (10/12/2026 : toute
+    heure dit si elle est locale ou Z) : 10:30 AM Paris, 9:15 PM Paris."""
     h = lt.hour % 12 or 12
-    return f"{h}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'}"
+    nom = getattr(lt.tzinfo, "key", "") or ""
+    nom = nom.split("/")[-1].replace("_", " ") if nom else "loc."
+    return f"{h}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'} {nom}"
 
 
 def dual(t, tz, date=True):
