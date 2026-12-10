@@ -124,6 +124,11 @@ def heuristic(m, sun_el):
     if sun_el is not None and sun_el < -3 or m["luminosite"] < 0.10:
         return "nuit : image inexploitable pour le ciel"
     if m["ciel_bleu_haut"] >= 0.30:
+        # 10/12/2026 : à l'aube, dans le nuage ou sur la neige, la caméra teinte tout en bleu (Courchevel,
+        # Saulire et Méribel marqués « ciel bleu » alors qu'ils étaient dans le nuage). Soleil sous 10° ou
+        # bleu aussi dans le tiers bas : couleur non fiable.
+        if m.get("ciel_bleu_bas", 0) >= 0.30 or (sun_el is not None and sun_el < 10):
+            return "dominante bleue (aube, nuage ou réglage de la caméra) : couleur non fiable, lire l'image"
         return "ciel bleu dominant en haut de l'image"
     if m["contraste"] < 0.07 and m["nettete"] < 1.2:
         return "très faible contraste : brouillard ou brume probable"
