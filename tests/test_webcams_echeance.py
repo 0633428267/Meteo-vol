@@ -23,3 +23,15 @@ def test_jour_j_moins_de_3_h_avant():
 
 def test_sans_decollage_inchange():
     assert W.assess(dict(CAM), NOW, 30)["statut"] == "utilisable"
+
+
+def test_teinte_bleue_de_l_aube_n_est_pas_du_ciel_bleu():
+    # 10/12/2026 : altiport et Saulire dans le nuage à 8:45 AM, marqués « ciel bleu » par l'ancienne règle
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+    import fetch_webcams as F
+    m = {"luminosite": 0.4, "contraste": 0.2, "saturation": 0.6, "ciel_bleu_haut": 1.0, "ciel_bleu_bas": 0.9,
+         "gris_haut": 0.0, "nettete": 3.0}
+    assert "non fiable" in F.heuristic(m, 6.3)                              # aube et bleu partout
+    assert "non fiable" in F.heuristic(dict(m, ciel_bleu_bas=0.0), 6.3)     # soleil bas
+    assert "non fiable" in F.heuristic(m, 20)                               # bleu jusqu'au sol
+    assert F.heuristic(dict(m, ciel_bleu_bas=0.0), 20) == "ciel bleu dominant en haut de l'image"
