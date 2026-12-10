@@ -466,7 +466,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
             rv.append([row["point"], row["sans_vent"], row["corrige"],
                        "—" if row["detail"] == "décollage" else f"{ec:+d} min", row["detail"],
                        mp.get(row["point"], "")])
-        S.append(table(rv, [1.4 * cm, 2.0 * cm, 2.1 * cm, 1.3 * cm, 5.3 * cm, 5.4 * cm]))
+        S.append(table(rv, [1.3 * cm, 2.5 * cm, 2.5 * cm, 1.2 * cm, 4.9 * cm, 5.1 * cm]))
         S.append(P(f"Vitesse propre {tas:.0f} kt supposée constante ; vent du modèle à {alt_cr} ft le long de la route, "
                    "à l'heure de passage (pas d'observation) ; montée et descente non modélisées faute de manuel de vol "
                    "et de masse : compter quelques minutes de plus à la montée vers 10 000 ft.", SMALL))
