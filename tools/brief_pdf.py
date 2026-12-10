@@ -376,7 +376,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                  default=None)
     ident = [["Brief n°", f"{version} ({meta['rang_txt']})"],
              ["Demande de JC", dual(asked, tz) if asked else "non précisée"],
-             ["Édité le", f"{ln:%d/%m/%Y} {ampm(ln)} (Paris) / {now:%H:%M}Z · {{DUREE}}"],
+             ["Édité le", f"{ln:%d/%m/%Y} {ampm(ln)} / {now:%H:%M}Z · {{DUREE}}"],
              ["Données à l'état du", dual(ref, tz)],
              ["Valable jusqu'à", f"{meta['validite_txt']} – motif : {motif}"],
              ["Donnée la plus récente", dual(newest, tz) if newest else "n/d"],
