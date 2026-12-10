@@ -624,8 +624,22 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                    f" – méthode : {o.get('methode', 'n/d')}", H3))
         for m in it["metars"]:
             S.append(P(m["raw"], MONOS))
+            if "obs" in m:
+                u_ = m.get("usage") or {}
+                S.append(P(f"observé {m['obs']:%d/%m %H:%M}Z – âge {SC.age_txt(m['obs'], ref)} à l'édition"
+                           + (f", {SC.age_txt(m['obs'], it['t'])} à l'heure de passage – {u_.get('usage')}"
+                              if it["t"] else "")
+                           + (" – PÉRIMÉ (plus de 3 h à l'édition)"
+                              if (ref - m["obs"]).total_seconds() > 3 * 3600 else ""), SMALL))
         if o.get("taf"):
             S.append(P(o["taf"], MONOS))
+            tf_ = it["taf"]
+            if tf_ and tf_.status != "failed":
+                couvre_ = it["t"] is not None and tf_.valid_from <= it["t"] <= tf_.valid_to
+                S.append(P(f"émis {tf_.issued:%d/%m %H:%M}Z (il y a {SC.age_txt(tf_.issued, ref)}), valable jusqu'au "
+                           f"{tf_.valid_to:%d/%m %H:%M}Z – "
+                           + ("couvre l'heure de passage" if couvre_ else
+                              "NE COUVRE PAS l'heure de passage : périmé pour ce vol"), SMALL))
     sg = brief.get("sigmet", {})
     S.append(P("SIGMET / AIRMET", H3))
     sg_t = pt(sg.get("recupere_utc"))
