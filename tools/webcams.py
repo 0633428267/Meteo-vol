@@ -95,7 +95,7 @@ def caption(c, a):
     alt = c.get("altitude_sol_m")
     lines = [f"{c.get('titre') or c['id']}"[:60],
              f"{c.get('zone', '')} · sol {alt:.0f} m ({alt * 3.281:.0f} ft)" if alt is not None else c.get("zone", ""),
-             (f"capture {cap.astimezone(PARIS):%d/%m %H:%M} ({cap:%H:%MZ}) · âge {a['age_capture_min']} min"
+             (f"capture {cap.astimezone(PARIS):%d/%m %H:%M} Paris ({cap:%H:%MZ}) · âge {a['age_capture_min']} min"
               if cap else "capture : heure inconnue"),
              f"{a['statut'].upper()} · {c.get('indication_auto', '')}"[:70]]
     return lines
