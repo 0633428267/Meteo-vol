@@ -231,11 +231,23 @@ def nom_terrain(code):
         return code
 
 
+def boucle(codes):
+    """Aller-retour (LFPN-LFPM-LFPN) : on revient au terrain de départ."""
+    return len(codes) >= 3 and codes[-1] == codes[0]
+
+
+def destination(codes):
+    """Terrain de destination : le dernier, ou l'étape du milieu d'un aller-retour (10/12/2026)."""
+    if not codes:
+        return None
+    return codes[len(codes) // 2] if boucle(codes) else codes[-1]
+
+
 def libelles_secteurs(codes, montagne=True):
     dep = nom_terrain(codes[0]) if codes else "départ"
-    arr = nom_terrain(codes[-1]) if codes else "arrivée"
-    mid = nom_terrain(codes[-2]) if len(codes) >= 3 else None
-    return {"depart": f"Départ {dep}", "route": "En route",
+    arr = nom_terrain(destination(codes)) if codes else "arrivée"
+    mid = nom_terrain(codes[-2]) if len(codes) >= 3 and not boucle(codes) else None
+    return {"depart": f"{'Départ et retour' if boucle(codes) else 'Départ'} {dep}", "route": "En route",
             "arrivee": f"Arrivée {arr}",
             "vallee": (f"Vallée et alentours ({mid} ↔ {arr})" if mid else "Vallée et alentours") if montagne
             else f"Alentours de {arr}"}
@@ -249,7 +261,7 @@ def secteur_de(phase, codes=()):
     for sect in ("vallee", "depart", "arrivee"):
         if any(m in n for m in _MOTS[sect]):
             return sect
-    if codes and nom_terrain(codes[-1]).lower() in n and "descente" not in n:
+    if codes and nom_terrain(destination(codes)).lower() in n and "descente" not in n:
         return "arrivee"
     if codes and nom_terrain(codes[0]).lower() in n:
         return "depart"

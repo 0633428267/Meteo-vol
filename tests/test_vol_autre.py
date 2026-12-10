@@ -89,6 +89,22 @@ def test_webcams_du_vol():
     assert W.zones_vol(conf, "") == []
 
 
+def test_webcams_aller_retour_couvre_la_destination():
+    # 10/12/2026 : Toussus -> Melun -> Toussus, la destination est l'étape du milieu
+    import fetch_webcams as W
+    conf = {"zones": [{"id": "toussus", "lat": 48.75, "lon": 2.11, "radius_km": 12, "max": 6}]}
+    z = W.zones_vol(conf, "LFPN,48.6106:2.6717:0,LFPN")
+    assert [x["id"] for x in z] == ["vol_etape_1"] and abs(z[0]["lat"] - 48.61) < 0.01
+
+
+def test_secteurs_d_un_aller_retour():
+    import scoring as SC
+    lib = SC.libelles_secteurs(["LFPN", "LFOT", "LFPN"], montagne=False)
+    assert lib["depart"] == "Départ et retour Toussus" and lib["arrivee"] == "Arrivée Tours"
+    assert lib["vallee"] == "Alentours de Tours" and SC.destination(["LFPN", "LFOT", "LFPN"]) == "LFOT"
+    assert SC.destination(["LFPN", "LFLP", "LFLJ"]) == "LFLJ"
+
+
 def test_points_et_terrains_route():
     import points as P
     pts = P.points_route("LFPN,47.5:1.0:0,LFOT")
