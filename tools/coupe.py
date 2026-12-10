@@ -103,10 +103,11 @@ ICE_NOTE = ("Environnement propice au givrage INFÉRÉ du modèle (T, humidité,
 
 
 def icing_class(t, rh, clw=None):
-    """-1 inconnu (données absentes), 0 non propice, 1 faible, 2 modéré, 3 fort (inféré, non calibré).
+    """-1 inconnu (données absentes), 0 non propice, 1 bas, 2 moyen, 3 haut (inféré, non calibré : ni une
+    intensité de givrage ni un taux d'accrétion).
     clw = eau liquide nuageuse (kg/kg) si le modèle la fournit : elle prime sur l'humidité.
-    Formule publiée : avec clw, 0 à -20 °C : >= 0,01 g/kg faible, >= 0,05 modéré, >= 0,2 et T > -12 °C fort ;
-    sans clw : HR >= 80 % faible, >= 90 % modéré (faible sous -12 °C), >= 95 % entre -2 et -12 °C fort."""
+    Formule publiée : avec clw, 0 à -20 °C : >= 0,01 g/kg bas, >= 0,05 moyen, >= 0,2 et T > -12 °C haut ;
+    sans clw : HR >= 80 % bas, >= 90 % moyen (bas sous -12 °C), >= 95 % entre -2 et -12 °C haut."""
     c = _icing_core(t, rh, clw)
     missing = np.isnan(t) | np.isnan(rh)
     c[missing] = -1
