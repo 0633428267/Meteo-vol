@@ -35,7 +35,10 @@ NIVEAUX_ALTITUDE = ("profil", "altitude", "produit spécialisé")
 MOTS_ALTITUDE = ("croisière", "montée", "descente", "traversée", "altitude")
 
 
-def phase_status(phase):
+MODELES_FINS = ("AROME", "ICON-CH1", "ICON CH1")   # mailles assez fines pour les vallées alpines
+
+
+def phase_status(phase, montagne=False):
     """Statut d'une phase après contrôle des preuves (audit 2 : 2.1, 2.3, 2.7).
 
     phase : {phase, statut, besoin?, preuves?: [{source, niveau: surface|altitude|profil|produit spécialisé,
@@ -62,6 +65,11 @@ def phase_status(phase):
         return NON_EVALUE, ("phase en altitude sans profil ni référence en altitude : "
                             + ", ".join(f"{p['source']} ({p.get('niveau', 'surface')})" for p in directes)
                             + " ne décrit que la surface")
+    if montagne and phase.get("secteur") in ("vallee", "arrivee") and not any(
+            k in p.get("source", "").upper() for p in directes for k in MODELES_FINS):
+        # 10/12/2026 (revue) : ARPEGE, GFS ou ECMWF ne résolvent pas les stratus de vallée
+        return NON_EVALUE, ("montagne évaluée sans AROME ni ICON-CH1 : modèles trop grossiers pour les vallées ("
+                            + ", ".join(p["source"] for p in directes) + ")")
     return FAVORABLE, None
 
 
@@ -106,6 +114,19 @@ def index(phases, nb_sources_decisives_non_verifiees=0, nb_signaux_voisins=0, ho
     verdict = "GO CONDITIONNEL" if brut >= 50 else "INDÉTERMINÉ"
     return {"verdict": verdict, "indice": brut, "affichage": f"{brut}/100", "facteurs": facteurs, "nogo": [],
             "note": "Barème heuristique publié, non calibré : ce n'est pas une probabilité."}
+
+
+def base_verdict(sc, phases):
+    """Le verdict en mots, sans note chiffrée (10/12/2026 : plus d'indice /100 affiché)."""
+    if sc["verdict"] == "NO-GO":
+        return f"critère no-go : {sc['nogo'][0]}"
+    if sc.get("indice") is None:
+        return sc["note"]
+    lim = sum(1 for p in phases if p["statut"] in ("limite", RISQUE))
+    inc = sum(1 for p in phases if p["statut"] in ("incertain", "inconnu", NON_EVALUE))
+    return (f"{lim} phase(s) limite ou à risque inféré, {inc} non évaluée(s) : "
+            + ("rien ne bloque, sous réserve des vérifications" if sc["verdict"] == "GO CONDITIONNEL"
+               else "trop d'incertitude pour un GO conditionnel"))
 
 
 def next_taf_issue(issued: dt.datetime, valid_from: dt.datetime, valid_to: dt.datetime):
@@ -240,11 +261,11 @@ def nature_preuve(p):
     if p.get("nature"):
         return p["nature"]
     s = p.get("source", "").upper()
-    if "ÉQUIVALENT" in s or "EQUIVALENT" in s or "TOOLS/" in s:
-        return "modele"
+    if "ÉQUIVALENT" in s or "EQUIVALENT" in s or "TOOLS/" in s or "GRAMET" in s:
+        return "modele"   # 10/12/2026 : le GRAMET autorouter est une coupe de GFS, pas un produit spécialisé
     if any(k in s for k in ("METAR", "WEBCAM", "PIREP", "AIREP", "OBSERV", "SATELLITE", "SONDAGE")):
         return "observation"
-    if any(k in s for k in ("TAF", "SIGMET", "AIRMET", "TEMSI", "GRAMET", "ADWICE", "WAFS")):
+    if any(k in s for k in ("TAF", "SIGMET", "AIRMET", "TEMSI", "SIGWX", "ADWICE", "WAFS")):
         return "produit"
     return "modele"
 

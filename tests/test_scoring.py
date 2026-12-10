@@ -119,3 +119,23 @@ def test_audit2_validite_estimee_affiche_fenetre_et_borne_precoce():
     h, motif, _ = S.validity(now, [est, {"heure": dt.datetime(2026, 12, 7, 7, 30, tzinfo=UTC), "motif": "revalidation"}])
     assert h == dt.datetime(2026, 12, 7, 1, tzinfo=UTC)
     assert "ESTIMATION" in motif and "entre 01:00Z et 03:00Z" in motif and "non vérifié" in motif
+
+
+def test_montagne_sans_modele_fin_non_evaluee():
+    # revue du 10/12/2026 : ARPEGE, GFS ou ECMWF ne résolvent pas les stratus de vallée
+    p = {"phase": "Courchevel (météo)", "statut": "ok", "secteur": "arrivee",
+         "preuves": [{"source": "ARPEGE 0,1° surface LFLJ", "niveau": "surface", "couverture": "direct"}]}
+    assert S.phase_status(p, montagne=True)[0] == S.NON_EVALUE
+    fin = dict(p, preuves=[{"source": "ICON-CH1 surface LFLJ", "niveau": "surface", "couverture": "direct"}])
+    assert S.phase_status(fin, montagne=True)[0] == S.FAVORABLE
+    assert S.phase_status(p, montagne=False)[0] == S.FAVORABLE
+
+
+def test_gramet_est_une_coupe_de_modele_pas_un_produit():
+    assert S.nature_preuve({"source": "GRAMET autorouter (GFS)"}) == "modele"
+    assert S.nature_preuve({"source": "TEMSI France 09Z"}) == "produit"
+
+
+def test_base_du_verdict_en_mots_sans_note():
+    sc = S.index([{"phase": "Montée", "statut": "no-go"}])
+    assert S.base_verdict(sc, []).startswith("critère no-go") and "/100" not in S.base_verdict(sc, [])

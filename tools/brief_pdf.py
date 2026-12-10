@@ -3,7 +3,7 @@
 Brief météo PDF versionné (version 2, après l'audit du 6/12/2026).
 
 Plan (audit §7) :
-  1. Résumé : identification, verdict météo, indice heuristique (jamais une probabilité), complétude des
+  1. Résumé : identification, verdict météo et sa base en mots (plus d'indice /100 depuis le 10/12/2026), complétude des
      sources, route continue avec heures de passage, hypothèses.
   2. Conditions attendues par point : TAF à l'heure de passage (groupes actifs, expirés, à venir), METAR
      avec âge à l'édition ET à l'heure de passage, proxies séparés, estimations thermiques étiquetées,
@@ -305,7 +305,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     hz = (vol_day - ref.astimezone(tz).date()).days
     phases = []
     for p_ in brief.get("phases", []):
-        st_, why_ = SC.phase_status(p_)
+        st_, why_ = SC.phase_status(p_, montagne=vol.get("mode", "montagne") == "montagne")
         phases.append(dict(p_, statut_declare=p_.get("statut"), statut=st_, raison=why_))
     sc = SC.index(phases, brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
                   max(hz, 0), crit_missing, brief.get("nogo", []))
@@ -420,17 +420,25 @@ def build(repo, brief, out_dir, now=None, exemple=False):
         S.append(st_)
         S.append(P("Indice de confiance : barème heuristique publié (page des limites), pas une probabilité "
                    "calibrée. Il dit à quel point le verdict est sûr (observations directes, accord des modèles, "
-                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; l'indice "
-                   "heuristique ci-dessous dit si les conditions sont favorables.", SMALL))
+                   "marge au seuil, échéance, sources manquantes ou récupérées par d'autres que Claude) ; le verdict "
+                   "lui-même vient des règles publiées, sans note chiffrée.", SMALL))
         S.append(Spacer(1, 3))
     if brief.get("prochaine_verification"):
         S.append(P(f"Prochaine vérification : {brief['prochaine_verification']}", BODY))
     S.append(Spacer(1, 4))
-    S.append(table([["Indice heuristique météo", "Complétude des sources", "Données critiques manquantes"],
-                    [sc["affichage"], f"{compl}/100", ", ".join(crit_missing) or "aucune"]],
-                   [5.2 * cm, 4.0 * cm, 8.3 * cm]))
-    S.append(P(sc["note"] + " Barème : " + " ; ".join(f"{k} {v:+d}" for k, v in sc["facteurs"])
-               + ". Complétude = part pondérée des sources complètes (partielles à 50 %).", SMALL))
+    # 10/12/2026 (revue) : plus d'indice /100 ; en page 1, ce qui manque ou ne colle pas, et la revalidation
+    manquent = [s_["nom"] + f" ({s_.get('statut')})" for s_ in srcs
+                if s_.get("critique") and s_.get("statut") not in ("complet",)]
+    S.append(table([["Base du verdict", "Complétude des sources", "Sources critiques absentes ou hors période"],
+                    [SC.base_verdict(sc, phases), f"{compl} %", " ; ".join(manquent) or "aucune"]],
+                   [5.6 * cm, 3.0 * cm, 8.9 * cm]))
+    S.append(P(sc["note"] + " Complétude = part pondérée des sources complètes (partielles à 50 %).", SMALL))
+    if brief.get("incoherences"):
+        S.append(P("Incohérences entre sources : " + " ; ".join(brief["incoherences"]), BODY))
+    if brief.get("revalidation"):
+        S.append(P("Revalidation avant décision", H3))
+        for x in brief["revalidation"]:
+            S.append(P("☐ " + x, BODY))
 
     # ---------------------------------------------------------------- résumé du vol (temps corrigé du vent)
     resume = None
@@ -587,7 +595,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     ct = [["Source", "Statut", "Poids", "Valeur du statut", "Contribution"]]
     for r in rows_c:
         ct.append([r["nom"], r["statut"], f"{r['poids']:g}", f"{r['valeur']:g}", f"{r['contribution']:g}"])
-    ct.append(["Total", "", f"{tot_c:g}", "", f"{val_c:g} / {tot_c:g} = {compl}/100"])
+    ct.append(["Total", "", f"{tot_c:g}", "", f"{val_c:g} / {tot_c:g} = {compl} %"])
     S.append(table(ct, [6.6 * cm, 3.4 * cm, 1.6 * cm, 2.4 * cm, 3.5 * cm], status_cols=(1,)))
     S.append(P("Valeurs des statuts : " + " ; ".join(f"{k} {v:g}" for k, v in SC.STATUTS.items()
                                                        if k != "trop ancien")
@@ -604,16 +612,34 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     # ---------------- 4. bruts, SIGMET, PIREP
     S.append(CondPageBreak(10 * cm))
     S.append(P("METAR et TAF bruts (tels que récupérés)", H2))
+    S.append(P("Âges recalculés à partir de l'heure écrite dans chaque message (pas de l'heure de la page) ; "
+               "un voisin ou un proxy n'est jamais la prévision du terrain lui-même.", SMALL))
     for it in obs_out:
         o = it["o"]
-        S.append(P(f"{o['station']} – récupéré {dual(pt(o.get('recupere_utc')), tz) if o.get('recupere_utc') else 'n/d'}"
+        nat_ = f"proxy de {o['proxy_de']}" if o.get("proxy_de") else (o.get("role") or "terrain de la route")
+        S.append(P(f"{o['station']} – {nat_} – récupéré "
+                   f"{dual(pt(o.get('recupere_utc')), tz) if o.get('recupere_utc') else 'n/d'}"
                    f" – METAR {o.get('metar_statut', 'complet')}, TAF "
                    f"{FR_STATUS.get(o.get('taf_statut', 'complete'), o.get('taf_statut')) if o.get('taf') else 'absent'}"
                    f" – méthode : {o.get('methode', 'n/d')}", H3))
         for m in it["metars"]:
             S.append(P(m["raw"], MONOS))
+            if "obs" in m:
+                u_ = m.get("usage") or {}
+                S.append(P(f"observé {m['obs']:%d/%m %H:%M}Z – âge {SC.age_txt(m['obs'], ref)} à l'édition"
+                           + (f", {SC.age_txt(m['obs'], it['t'])} à l'heure de passage – {u_.get('usage')}"
+                              if it["t"] else "")
+                           + (" – PÉRIMÉ (plus de 3 h à l'édition)"
+                              if (ref - m["obs"]).total_seconds() > 3 * 3600 else ""), SMALL))
         if o.get("taf"):
             S.append(P(o["taf"], MONOS))
+            tf_ = it["taf"]
+            if tf_ and tf_.status != "failed":
+                couvre_ = it["t"] is not None and tf_.valid_from <= it["t"] <= tf_.valid_to
+                S.append(P(f"émis {tf_.issued:%d/%m %H:%M}Z (il y a {SC.age_txt(tf_.issued, ref)}), valable jusqu'au "
+                           f"{tf_.valid_to:%d/%m %H:%M}Z – "
+                           + ("couvre l'heure de passage" if couvre_ else
+                              "NE COUVRE PAS l'heure de passage : périmé pour ce vol"), SMALL))
     sg = brief.get("sigmet", {})
     S.append(P("SIGMET / AIRMET", H3))
     sg_t = pt(sg.get("recupere_utc"))
@@ -787,15 +813,15 @@ def build(repo, brief, out_dir, now=None, exemple=False):
                    "ne rend jamais le vol plus faisable. Verdict global NO-GO : confiance du no-go le plus solide ; "
                    "sinon celle du secteur le plus faible.", SMALL))
     S.append(P("Historique des versions pour ce vol", H3))
-    hv = [["Version", "Édité", "Verdict", "Confiance", "Indice", "Complétude", "Valable jusqu'à"]]
+    hv = [["Version", "Édité", "Verdict", "Confiance", "Complétude", "Valable jusqu'à"]]
     for h_ in history:
         hv.append([h_.get("version", ""), h_.get("edite_utc", ""), h_.get("verdict", "—"),
-                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—", h_.get("indice", "—"),
+                   f"{h_['confiance']} %" if h_.get("confiance") is not None else "—",
                    str(h_.get("completude", "—")), h_.get("valable_jusqu_utc", "—")])
     hv.append([version + " (ce brief)", now.strftime("%Y-%m-%dT%H:%MZ"), sc["verdict"],
-               f"{conf} %" if conf is not None else "—", sc["affichage"], str(compl),
+               f"{conf} %" if conf is not None else "—", str(compl),
                until.strftime("%Y-%m-%dT%H:%MZ") if until else "—"])
-    S.append(table(hv, [2.9 * cm, 2.7 * cm, 1.9 * cm, 1.9 * cm, 3.5 * cm, 1.9 * cm, 2.7 * cm]))
+    S.append(table(hv, [3.4 * cm, 3.0 * cm, 3.6 * cm, 2.0 * cm, 2.2 * cm, 3.3 * cm]))
     S.append(P("Sources", H3))
     for s_ in brief.get("liens", []):
         S.append(P(f"• {s_.get('titre', '')} – {s_.get('url', '')}"))

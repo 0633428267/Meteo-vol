@@ -109,10 +109,13 @@ def metrics(img):
     lum = 0.299 * r + 0.587 * g + 0.114 * b
     top = slice(0, max(1, a.shape[0] * 35 // 100))
     blue = (b[top] > r[top] + 0.06) & (b[top] >= g[top]) & (v[top] > 0.35) & (s[top] > 0.15)
+    bas = slice(a.shape[0] * 65 // 100, None)   # tiers bas (sol, neige) : témoin d'une dominante bleue
+    blue_bas = (b[bas] > r[bas] + 0.06) & (b[bas] >= g[bas]) & (v[bas] > 0.35) & (s[bas] > 0.15)
     grey = (s[top] < 0.12) & (v[top] > 0.30) & (v[top] < 0.95)
     lap = (np.abs(np.diff(lum, 2, axis=0))[:, 1:-1].mean() + np.abs(np.diff(lum, 2, axis=1))[1:-1, :].mean()) / 2
     return {"luminosite": round(float(lum.mean()), 3), "contraste": round(float(lum.std()), 3),
             "saturation": round(float(s.mean()), 3), "ciel_bleu_haut": round(float(blue.mean()), 3),
+            "ciel_bleu_bas": round(float(blue_bas.mean()), 3),
             "gris_haut": round(float(grey.mean()), 3), "nettete": round(float(lap) * 100, 2)}
 
 
@@ -121,6 +124,11 @@ def heuristic(m, sun_el):
     if sun_el is not None and sun_el < -3 or m["luminosite"] < 0.10:
         return "nuit : image inexploitable pour le ciel"
     if m["ciel_bleu_haut"] >= 0.30:
+        # 10/12/2026 : à l'aube, dans le nuage ou sur la neige, la caméra teinte tout en bleu (Courchevel,
+        # Saulire et Méribel marqués « ciel bleu » alors qu'ils étaient dans le nuage). Soleil sous 10° ou
+        # bleu aussi dans le tiers bas : couleur non fiable.
+        if m.get("ciel_bleu_bas", 0) >= 0.30 or (sun_el is not None and sun_el < 10):
+            return "dominante bleue (aube, nuage ou réglage de la caméra) : couleur non fiable, lire l'image"
         return "ciel bleu dominant en haut de l'image"
     if m["contraste"] < 0.07 and m["nettete"] < 1.2:
         return "très faible contraste : brouillard ou brume probable"

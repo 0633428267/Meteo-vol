@@ -94,17 +94,20 @@ def std_alt_m(p_hpa):
     return 44330.77 * (1 - (np.asarray(p_hpa, float) / 1013.25) ** 0.190263)
 
 
-ICE = {-1: "inconnu", 0: "non propice", 1: "faible", 2: "modéré", 3: "FORT"}
+# 10/12/2026 (revue) : « bas / moyen / HAUT », jamais « faible / modéré / fort », pour ne pas confondre
+# cet indice heuristique avec les intensités officielles de givrage ni avec un taux d'accrétion.
+ICE = {-1: "inconnu", 0: "non propice", 1: "propice bas", 2: "propice moyen", 3: "propice HAUT"}
 ICE_NOTE = ("Environnement propice au givrage INFÉRÉ du modèle (T, humidité, eau liquide nuageuse si fournie) : "
             "ce n'est ni une prévision spécialisée de givrage ni une observation. « inconnu » = données absentes, "
             "jamais « pas de givrage ».")
 
 
 def icing_class(t, rh, clw=None):
-    """-1 inconnu (données absentes), 0 non propice, 1 faible, 2 modéré, 3 fort (inféré, non calibré).
+    """-1 inconnu (données absentes), 0 non propice, 1 bas, 2 moyen, 3 haut (inféré, non calibré : ni une
+    intensité de givrage ni un taux d'accrétion).
     clw = eau liquide nuageuse (kg/kg) si le modèle la fournit : elle prime sur l'humidité.
-    Formule publiée : avec clw, 0 à -20 °C : >= 0,01 g/kg faible, >= 0,05 modéré, >= 0,2 et T > -12 °C fort ;
-    sans clw : HR >= 80 % faible, >= 90 % modéré (faible sous -12 °C), >= 95 % entre -2 et -12 °C fort."""
+    Formule publiée : avec clw, 0 à -20 °C : >= 0,01 g/kg bas, >= 0,05 moyen, >= 0,2 et T > -12 °C haut ;
+    sans clw : HR >= 80 % bas, >= 90 % moyen (bas sous -12 °C), >= 95 % entre -2 et -12 °C haut."""
     c = _icing_core(t, rh, clw)
     missing = np.isnan(t) | np.isnan(rh)
     c[missing] = -1
@@ -370,7 +373,7 @@ def plot(s, wps, names, model, run, png, alt_ft=None):
     ax.set_xlabel("Distance (NM)")
     ax.set_ylabel("Altitude (ft AMSL)")
     ax.set_title(f"{model.upper()} run {run} – {'-'.join(names)} – environnement propice au givrage INFÉRÉ : "
-                 f"orange modéré, rouge fort – bleu épais : 0 °C – gris : sans données", fontsize=8.5)
+                 f"orange propice moyen, rouge propice haut – bleu épais : 0 °C – gris : sans données", fontsize=8.5)
     fig.tight_layout()
     fig.savefig(png, dpi=130)
     plt.close(fig)
