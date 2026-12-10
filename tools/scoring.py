@@ -116,6 +116,19 @@ def index(phases, nb_sources_decisives_non_verifiees=0, nb_signaux_voisins=0, ho
             "note": "Barème heuristique publié, non calibré : ce n'est pas une probabilité."}
 
 
+def base_verdict(sc, phases):
+    """Le verdict en mots, sans note chiffrée (10/12/2026 : plus d'indice /100 affiché)."""
+    if sc["verdict"] == "NO-GO":
+        return f"critère no-go : {sc['nogo'][0]}"
+    if sc.get("indice") is None:
+        return sc["note"]
+    lim = sum(1 for p in phases if p["statut"] in ("limite", RISQUE))
+    inc = sum(1 for p in phases if p["statut"] in ("incertain", "inconnu", NON_EVALUE))
+    return (f"{lim} phase(s) limite ou à risque inféré, {inc} non évaluée(s) : "
+            + ("rien ne bloque, sous réserve des vérifications" if sc["verdict"] == "GO CONDITIONNEL"
+               else "trop d'incertitude pour un GO conditionnel"))
+
+
 def next_taf_issue(issued: dt.datetime, valid_from: dt.datetime, valid_to: dt.datetime):
     """Estimation : TAF long (≥ 24 h) toutes les 6 h, TAF court toutes les 3 h."""
     return issued + dt.timedelta(hours=6 if (valid_to - valid_from) >= dt.timedelta(hours=24) else 3)
