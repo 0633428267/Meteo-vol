@@ -261,11 +261,11 @@ def nature_preuve(p):
     if p.get("nature"):
         return p["nature"]
     s = p.get("source", "").upper()
-    if "ÉQUIVALENT" in s or "EQUIVALENT" in s or "TOOLS/" in s:
-        return "modele"
+    if "ÉQUIVALENT" in s or "EQUIVALENT" in s or "TOOLS/" in s or "GRAMET" in s:
+        return "modele"   # 10/12/2026 : le GRAMET autorouter est une coupe de GFS, pas un produit spécialisé
     if any(k in s for k in ("METAR", "WEBCAM", "PIREP", "AIREP", "OBSERV", "SATELLITE", "SONDAGE")):
         return "observation"
-    if any(k in s for k in ("TAF", "SIGMET", "AIRMET", "TEMSI", "GRAMET", "ADWICE", "WAFS")):
+    if any(k in s for k in ("TAF", "SIGMET", "AIRMET", "TEMSI", "SIGWX", "ADWICE", "WAFS")):
         return "produit"
     return "modele"
 
