@@ -305,7 +305,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     hz = (vol_day - ref.astimezone(tz).date()).days
     phases = []
     for p_ in brief.get("phases", []):
-        st_, why_ = SC.phase_status(p_)
+        st_, why_ = SC.phase_status(p_, montagne=vol.get("mode", "montagne") == "montagne")
         phases.append(dict(p_, statut_declare=p_.get("statut"), statut=st_, raison=why_))
     sc = SC.index(phases, brief.get("decisives_non_verifiees", 0), brief.get("signaux_voisins", 0),
                   max(hz, 0), crit_missing, brief.get("nogo", []))
