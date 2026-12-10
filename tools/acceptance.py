@@ -45,6 +45,8 @@ CRITERES = [
      lambda t: "Enveloppes verticales de montée et de descente" in t),
     ("§7", "historique des versions",
      lambda t: "Historique des versions" in t),
+    ("H.1", "toute heure AM/PM porte le nom du fuseau ; les autres sont en Z (demande de JC, 10/12/2026)",
+     lambda t: re.search(r"\b\d{1,2}:\d{2} ?[AP]M\b(?!\s*(Paris|loc\.))", t) is None),
 ]
 
 
