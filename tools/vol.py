@@ -75,7 +75,8 @@ def temps_de_vol(repo, points, takeoff_utc, tas=130.0, alt_ft=10000, models_by_l
     zone = zoneinfo.ZoneInfo(tz)
     def loc(t):  # heure locale sur 12 h avec AM / PM
         lt = t.astimezone(zone)
-        return f"{lt.hour % 12 or 12}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'}"
+        nom = tz.split("/")[-1].replace("_", " ")                # 10/12/2026 : toute heure dit son fuseau
+        return f"{lt.hour % 12 or 12}:{lt:%M} {'AM' if lt.hour < 12 else 'PM'} {nom}"
     rows = [{"point": points[0][0], "sans_vent": loc(takeoff_utc), "corrige": loc(takeoff_utc),
              "ecart_min": 0, "detail": "décollage"}]
     t_nowind, t_wind = takeoff_utc, takeoff_utc
