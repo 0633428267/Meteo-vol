@@ -94,7 +94,9 @@ def std_alt_m(p_hpa):
     return 44330.77 * (1 - (np.asarray(p_hpa, float) / 1013.25) ** 0.190263)
 
 
-ICE = {-1: "inconnu", 0: "non propice", 1: "faible", 2: "modéré", 3: "FORT"}
+# 10/12/2026 (revue) : « bas / moyen / HAUT », jamais « faible / modéré / fort », pour ne pas confondre
+# cet indice heuristique avec les intensités officielles de givrage ni avec un taux d'accrétion.
+ICE = {-1: "inconnu", 0: "non propice", 1: "propice bas", 2: "propice moyen", 3: "propice HAUT"}
 ICE_NOTE = ("Environnement propice au givrage INFÉRÉ du modèle (T, humidité, eau liquide nuageuse si fournie) : "
             "ce n'est ni une prévision spécialisée de givrage ni une observation. « inconnu » = données absentes, "
             "jamais « pas de givrage ».")
