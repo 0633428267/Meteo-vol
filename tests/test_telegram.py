@@ -98,3 +98,9 @@ def test_cartes_autorouter_pour_le_brief():
     assert [c["libelle"] for c in liste] == ["TEMSIFRANCE", "WEBCAM_depart", "SIGMET"]
     assert liste[2]["texte"] == "aucune réponse du bot"
     assert A.webcams_bot_utiles(liste) is False          # -> webcams de la branche « webcams »
+
+
+def test_libelle_destination_d_un_aller_retour():
+    assert T.libelle("LFPM", "LFPN LFPM LFPN") == "METAR_TAF_destination"
+    assert T.libelle("WEBCAM LFPM", "LFPN LFPM LFPN") == "WEBCAM_destination"
+    assert T.libelle("LFPN", "LFPN LFPM LFPN") == "METAR_TAF_depart"
