@@ -373,7 +373,7 @@ def plot(s, wps, names, model, run, png, alt_ft=None):
     ax.set_xlabel("Distance (NM)")
     ax.set_ylabel("Altitude (ft AMSL)")
     ax.set_title(f"{model.upper()} run {run} – {'-'.join(names)} – environnement propice au givrage INFÉRÉ : "
-                 f"orange modéré, rouge fort – bleu épais : 0 °C – gris : sans données", fontsize=8.5)
+                 f"orange propice moyen, rouge propice haut – bleu épais : 0 °C – gris : sans données", fontsize=8.5)
     fig.tight_layout()
     fig.savefig(png, dpi=130)
     plt.close(fig)
