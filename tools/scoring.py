@@ -65,6 +65,11 @@ def phase_status(phase, montagne=False):
         return NON_EVALUE, ("phase en altitude sans profil ni référence en altitude : "
                             + ", ".join(f"{p['source']} ({p.get('niveau', 'surface')})" for p in directes)
                             + " ne décrit que la surface")
+    if montagne and phase.get("secteur") in ("vallee", "arrivee") and not any(
+            k in p.get("source", "").upper() for p in directes for k in MODELES_FINS):
+        # 10/12/2026 (revue) : ARPEGE, GFS ou ECMWF ne résolvent pas les stratus de vallée
+        return NON_EVALUE, ("montagne évaluée sans AROME ni ICON-CH1 : modèles trop grossiers pour les vallées ("
+                            + ", ".join(p["source"] for p in directes) + ")")
     return FAVORABLE, None
 
 
