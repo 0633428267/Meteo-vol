@@ -426,11 +426,19 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     if brief.get("prochaine_verification"):
         S.append(P(f"Prochaine vérification : {brief['prochaine_verification']}", BODY))
     S.append(Spacer(1, 4))
-    S.append(table([["Indice heuristique météo", "Complétude des sources", "Données critiques manquantes"],
-                    [sc["affichage"], f"{compl}/100", ", ".join(crit_missing) or "aucune"]],
-                   [5.2 * cm, 4.0 * cm, 8.3 * cm]))
-    S.append(P(sc["note"] + " Barème : " + " ; ".join(f"{k} {v:+d}" for k, v in sc["facteurs"])
-               + ". Complétude = part pondérée des sources complètes (partielles à 50 %).", SMALL))
+    # 10/12/2026 (revue) : plus d'indice /100 ; en page 1, ce qui manque ou ne colle pas, et la revalidation
+    manquent = [s_["nom"] + f" ({s_.get('statut')})" for s_ in srcs
+                if s_.get("critique") and s_.get("statut") not in ("complet",)]
+    S.append(table([["Base du verdict", "Complétude des sources", "Sources critiques absentes ou hors période"],
+                    [SC.base_verdict(sc, phases), f"{compl} %", " ; ".join(manquent) or "aucune"]],
+                   [5.6 * cm, 3.0 * cm, 8.9 * cm]))
+    S.append(P(sc["note"] + " Complétude = part pondérée des sources complètes (partielles à 50 %).", SMALL))
+    if brief.get("incoherences"):
+        S.append(P("Incohérences entre sources : " + " ; ".join(brief["incoherences"]), BODY))
+    if brief.get("revalidation"):
+        S.append(P("Revalidation avant décision", H3))
+        for x in brief["revalidation"]:
+            S.append(P("☐ " + x, BODY))
 
     # ---------------------------------------------------------------- résumé du vol (temps corrigé du vent)
     resume = None
