@@ -33,7 +33,8 @@ def test_commande_gramet():
 def test_commandes_par_defaut_et_imposees():
     c = T.liste_commandes({"TG_ROUTE": "LFPN LFLP LFLJ", "TG_DUREE_MIN": "130"})
     assert c[:4] == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET"] and c[4] == "GRAMET EET130 LFPN LFLP LFLJ"
-    assert c[5:] == ["LFPN", "LFLP", "LFLJ", "WEBCAM LFPN", "WEBCAM LFLP", "WEBCAM LFLJ"]
+    assert c[5] == "GRAMET EET130 LFPN LFLP LFLJ icon"                  # ICON : « icon » en dernier mot
+    assert c[6:] == ["LFPN", "LFLP", "LFLJ", "WEBCAM LFPN", "WEBCAM LFLP", "WEBCAM LFLJ"]
     assert T.liste_commandes({"TG_COMMANDES": "WX LFPN; TEMSI"}) == ["WX LFPN", "TEMSI"]
 
 
@@ -49,7 +50,7 @@ def test_vol_de_l_agenda_et_duree_calculee():
 def test_libelles_sans_route_ni_heure():
     r = "LFPN LFLP LFLJ"
     libs = [T.libelle(x, r) for x in T.liste_commandes({"ROUTE": "LFPN,LFLP,LFLJ", "VOL_DEPART": "2026-12-10 10:30"})]
-    assert libs == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET", "GRAMET", "METAR_TAF_depart", "METAR_TAF_etape",
+    assert libs == ["TEMSIFRANCE", "TEMSI", "SIGWX", "SIGMET", "GRAMET", "GRAMET_ICON", "METAR_TAF_depart", "METAR_TAF_etape",
                     "METAR_TAF_arrivee", "WEBCAM_depart", "WEBCAM_etape", "WEBCAM_arrivee"]
     assert not any(code in "".join(libs) for code in ("LFPN", "LFLP", "LFLJ", "DEP", "EET"))
     assert T.libelle("HELP", r) == "HELP" and T.libelle("LFOT", r) == "METAR_TAF_terrain"
