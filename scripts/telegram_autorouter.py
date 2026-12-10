@@ -152,6 +152,8 @@ def libelle(cmd: str, route: str = "") -> str:
     def role(c):
         if codes and c == codes[0]:
             return "depart"
+        if len(codes) >= 3 and codes[-1] == codes[0] and c == codes[len(codes) // 2]:
+            return "destination"          # aller-retour (LFPN LFPM LFPN), 10/12/2026
         if codes and c == codes[-1]:
             return "arrivee"
         return "etape" if c in codes else "terrain"
