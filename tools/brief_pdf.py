@@ -595,7 +595,7 @@ def build(repo, brief, out_dir, now=None, exemple=False):
     ct = [["Source", "Statut", "Poids", "Valeur du statut", "Contribution"]]
     for r in rows_c:
         ct.append([r["nom"], r["statut"], f"{r['poids']:g}", f"{r['valeur']:g}", f"{r['contribution']:g}"])
-    ct.append(["Total", "", f"{tot_c:g}", "", f"{val_c:g} / {tot_c:g} = {compl}/100"])
+    ct.append(["Total", "", f"{tot_c:g}", "", f"{val_c:g} / {tot_c:g} = {compl} %"])
     S.append(table(ct, [6.6 * cm, 3.4 * cm, 1.6 * cm, 2.4 * cm, 3.5 * cm], status_cols=(1,)))
     S.append(P("Valeurs des statuts : " + " ; ".join(f"{k} {v:g}" for k, v in SC.STATUTS.items()
                                                        if k != "trop ancien")
