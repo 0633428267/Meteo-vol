@@ -30,6 +30,7 @@ def test_verdict_secteur():
     assert SC.verdict_secteur(["no-go", SC.FAVORABLE]) == "NO-GO"
     assert SC.verdict_secteur(["limite", SC.FAVORABLE]) == "GO CONDITIONNEL"
     assert SC.verdict_secteur([SC.NON_EVALUE, SC.FAVORABLE]) == "INCERTAIN"
+    assert SC.verdict_secteur(["incertain", "limite"]) == "INCERTAIN"     # test montagne du 10/12/2026
     assert SC.verdict_secteur([SC.FAVORABLE], horizon_jours=0) == "GO"
     assert SC.verdict_secteur([SC.FAVORABLE], horizon_jours=1) == "GO CONDITIONNEL"   # règle 1 : la veille
 
