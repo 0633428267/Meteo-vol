@@ -1,0 +1,748 @@
+{
+ "started_utc": "2026-12-12T09:38:32Z",
+ "source": "meteo.data.gouv.fr – paquets AROME 0,025° et ARPEGE 0,1° (licence ouverte, Météo-France)",
+ "modeles": {
+  "arome": {
+   "fichiers": [
+    {
+     "paquet": "IP1",
+     "groupe": [
+      0,
+      6
+     ],
+     "octets": 503334617,
+     "secondes": 8.9
+    },
+    {
+     "paquet": "IP1",
+     "groupe": [
+      7,
+      12
+     ],
+     "octets": 428742330,
+     "secondes": 8.3
+    },
+    {
+     "paquet": "IP2",
+     "groupe": [
+      0,
+      6
+     ],
+     "octets": 183686851,
+     "secondes": 3.9
+    },
+    {
+     "paquet": "IP2",
+     "groupe": [
+      7,
+      12
+     ],
+     "octets": 156013716,
+     "secondes": 3.0
+    },
+    {
+     "paquet": "SP1",
+     "groupe": [
+      0,
+      6
+     ],
+     "octets": 59049737,
+     "secondes": 1.7
+    },
+    {
+     "paquet": "SP1",
+     "groupe": [
+      7,
+      12
+     ],
+     "octets": 56279430,
+     "secondes": 1.7
+    },
+    {
+     "paquet": "SP2",
+     "groupe": [
+      0,
+      6
+     ],
+     "octets": 46468775,
+     "secondes": 2.4
+    },
+    {
+     "paquet": "SP2",
+     "groupe": [
+      7,
+      12
+     ],
+     "octets": 42586388,
+     "secondes": 2.0
+    },
+    {
+     "paquet": "SP3",
+     "groupe": [
+      0,
+      6
+     ],
+     "octets": 55816717,
+     "secondes": 2.0
+    },
+    {
+     "paquet": "SP3",
+     "groupe": [
+      7,
+      12
+     ],
+     "octets": 59206867,
+     "secondes": 2.0
+    }
+   ],
+   "inventaire": {
+    "IP1": {
+     "u/isobaricInhPa": {
+      "nom": "U component of wind",
+      "unite": "m s**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "v/isobaricInhPa": {
+      "nom": "V component of wind",
+      "unite": "m s**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "z/isobaricInhPa": {
+      "nom": "Geopotential",
+      "unite": "m**2 s**-2",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "r/isobaricInhPa": {
+      "nom": "Relative humidity",
+      "unite": "%",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "t/isobaricInhPa": {
+      "nom": "Temperature",
+      "unite": "K",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     }
+    },
+    "IP2": {
+     "ciwc/isobaricInhPa": {
+      "nom": "Specific cloud ice water content",
+      "unite": "kg kg**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "cc/isobaricInhPa": {
+      "nom": "Fraction of cloud cover",
+      "unite": "(0 - 1)",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "cswc/isobaricInhPa": {
+      "nom": "Specific snow water content",
+      "unite": "kg kg**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "0.1.201/isobaricInhPa": {
+      "nom": "unknown",
+      "unite": "unknown",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "clwc/isobaricInhPa": {
+      "nom": "Specific cloud liquid water content",
+      "unite": "kg kg**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     },
+     "crwc/isobaricInhPa": {
+      "nom": "Specific rain water content",
+      "unite": "kg kg**-1",
+      "niveaux": [
+       100,
+       125,
+       150,
+       175,
+       200,
+       225,
+       250,
+       275,
+       300,
+       350,
+       400,
+       450,
+       500,
+       550,
+       600,
+       650,
+       700,
+       750,
+       800,
+       850,
+       900,
+       925,
+       950,
+       1000
+      ]
+     }
+    },
+    "SP1": {
+     "10wdir/heightAboveGround": {
+      "nom": "10 metre wind direction",
+      "unite": "Degree true",
+      "niveaux": [
+       10
+      ]
+     },
+     "10si/heightAboveGround": {
+      "nom": "10 metre wind speed",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "max_i10fg/heightAboveGround": {
+      "nom": "Time-maximum 10 metre wind gust",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "tp/surface": {
+      "nom": "Total Precipitation",
+      "unite": "kg m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "10u/heightAboveGround": {
+      "nom": "10 metre U wind component",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "10v/heightAboveGround": {
+      "nom": "10 metre V wind component",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "max_10efg/heightAboveGround": {
+      "nom": "Time-maximum 10 metre eastward wind gust",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "max_10nfg/heightAboveGround": {
+      "nom": "Time-maximum 10 metre northward wind gust",
+      "unite": "m s**-1",
+      "niveaux": [
+       10
+      ]
+     },
+     "0.6.1/surface": {
+      "nom": "unknown",
+      "unite": "unknown",
+      "niveaux": [
+       0
+      ]
+     },
+     "tsnowp/surface": {
+      "nom": "Total snow precipitation",
+      "unite": "kg m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "ssrd/surface": {
+      "nom": "Surface short-wave (solar) radiation downwards",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "tgrp/surface": {
+      "nom": "Graupel (snow pellets) precipitation",
+      "unite": "kg m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "2t/heightAboveGround": {
+      "nom": "2 metre temperature",
+      "unite": "K",
+      "niveaux": [
+       2
+      ]
+     },
+     "2r/heightAboveGround": {
+      "nom": "2 metre relative humidity",
+      "unite": "%",
+      "niveaux": [
+       2
+      ]
+     },
+     "prmsl/meanSea": {
+      "nom": "Pressure reduced to MSL",
+      "unite": "Pa",
+      "niveaux": [
+       0
+      ]
+     }
+    },
+    "SP2": {
+     "2d/heightAboveGround": {
+      "nom": "2 metre dewpoint temperature",
+      "unite": "K",
+      "niveaux": [
+       2
+      ]
+     },
+     "2sh/heightAboveGround": {
+      "nom": "2 metre specific humidity",
+      "unite": "kg kg**-1",
+      "niveaux": [
+       2
+      ]
+     },
+     "sp/surface": {
+      "nom": "Surface pressure",
+      "unite": "Pa",
+      "niveaux": [
+       0
+      ]
+     },
+     "t/surface": {
+      "nom": "Temperature",
+      "unite": "K",
+      "niveaux": [
+       0
+      ]
+     },
+     "lcc/surface": {
+      "nom": "Low cloud cover",
+      "unite": "%",
+      "niveaux": [
+       0
+      ]
+     },
+     "hcc/surface": {
+      "nom": "High cloud cover",
+      "unite": "%",
+      "niveaux": [
+       0
+      ]
+     },
+     "mcc/surface": {
+      "nom": "Medium cloud cover",
+      "unite": "%",
+      "niveaux": [
+       0
+      ]
+     },
+     "h/surface": {
+      "nom": "Geometrical height above ground",
+      "unite": "m",
+      "niveaux": [
+       0
+      ]
+     },
+     "CAPE_INS/unknown": {
+      "nom": "Convective Available Potential Energy instantaneous",
+      "unite": "m**2 s**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "blh/surface": {
+      "nom": "Boundary layer height",
+      "unite": "m",
+      "niveaux": [
+       0
+      ]
+     },
+     "tirf/surface": {
+      "nom": "Time integral of rain flux",
+      "unite": "kg m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "min_2t/heightAboveGround": {
+      "nom": "Time-minimum 2 metre temperature",
+      "unite": "K",
+      "niveaux": [
+       2
+      ]
+     },
+     "max_2t/heightAboveGround": {
+      "nom": "Time-maximum 2 metre temperature",
+      "unite": "K",
+      "niveaux": [
+       2
+      ]
+     }
+    },
+    "SP3": {
+     "0.1.64/surface": {
+      "nom": "unknown",
+      "unite": "unknown",
+      "niveaux": [
+       0
+      ]
+     },
+     "0.1.6/surface": {
+      "nom": "unknown",
+      "unite": "unknown",
+      "niveaux": [
+       0
+      ]
+     },
+     "slhf/surface": {
+      "nom": "Time-integrated surface latent heat net flux",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "sshf/surface": {
+      "nom": "Time-integrated surface sensible heat net flux",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "strd/surface": {
+      "nom": "Surface long-wave (thermal) radiation downwards",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "ssr/surface": {
+      "nom": "Surface net short-wave (solar) radiation",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "str/surface": {
+      "nom": "Surface net long-wave (thermal) radiation",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "ssrc/surface": {
+      "nom": "Surface net short-wave (solar) radiation, clear sky",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "strc/surface": {
+      "nom": "Surface net long-wave (thermal) radiation, clear sky",
+      "unite": "J m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "iews/surface": {
+      "nom": "Instantaneous eastward turbulent surface stress",
+      "unite": "N m**-2",
+      "niveaux": [
+       0
+      ]
+     },
+     "inss/surface": {
+      "nom": "Instantaneous northward turbulent surface stress",
+      "unite": "N m**-2",
+      "niveaux": [
+       0
+      ]
+     }
+    }
+   },
+   "sondes": [
+    {
+     "run": "12/12 06Z",
+     "resultat": [
+      404,
+      404
+     ]
+    },
+    {
+     "run": "12/12 03Z",
+     "resultat": [
+      "publié",
+      "publié"
+     ]
+    }
+   ],
+   "run": "2026-12-12T03.00.00Z"
+  }
+ },
+ "erreurs": [],
+ "octets": 1591185428,
+ "boite_route": [
+  [
+   44.7,
+   49.45
+  ],
+  [
+   1.41,
+   7.33
+  ]
+ ],
+ "faits": [
+  "arome"
+ ],
+ "finished_utc": "2026-12-12T09:39:26Z"
+}

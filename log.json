@@ -1,0 +1,38 @@
+{
+ "started_utc": "2026-12-12T09:39:26Z",
+ "models": {
+  "aromepi": {
+   "variables": {},
+   "requests": 0,
+   "failures": 0,
+   "diagnostic_jeton": [
+    {
+     "tentative": 1,
+     "essai": "avec grant_type=client_credentials",
+     "http": 200,
+     "type": "text/html; charset=utf-8",
+     "taille": 332,
+     "debut_reponse": "<html><head><title>Request Rejected</title></head><body><img src=\"https://meteofrance.fr/sites/meteofrance.fr/files/logo/logo_small_0.png\"><br>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: 702145216474215700<br><br><a href='javascript:history.back();'>[Go Back]</a></body></html>",
+     "resultat": "pare-feu : arr\u00eat imm\u00e9diat, aucun autre essai"
+    }
+   ],
+   "connexion": [
+    "essai 1/2 : PortailBloque : pare-feu M\u00e9t\u00e9o-France (Request Rejected) : <html><head><title>Request Rejected</title></head><body><img src=\"https://meteofrance.fr/sites/meteofrance.fr/files/logo/logo_small_0.png\"><br>The requested  (arr\u00eat, pas de nouvel essai)"
+   ]
+  }
+ },
+ "errors": [
+  "aromepi: pare-feu M\u00e9t\u00e9o-France (Request Rejected) : <html><head><title>Request Rejected</title></head><body><img src=\"https://meteofrance.fr/sites/meteofrance.fr/files/logo/logo_small_0.png\"><br>The requested URL was rejected. Please consult with your administrator.<br><br>Your support ID is: 702145216474215700<br><br><a href='javascript:history.back();'>[Go Back]</a></body></html>",
+  "arr\u00eat imm\u00e9diat : aucun autre mod\u00e8le tent\u00e9 (on ne relance pas sur un refus)"
+ ],
+ "total_requetes": 0,
+ "fenetre_empreinte": "036c191373c18d5830c4",
+ "fenetre_utc": null,
+ "modeles_par_donnees_ouvertes": [
+  "arome"
+ ],
+ "modeles_demandes": [
+  "aromepi"
+ ],
+ "finished_utc": "2026-12-12T09:39:28Z"
+}

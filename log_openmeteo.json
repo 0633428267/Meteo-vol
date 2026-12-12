@@ -1,0 +1,38 @@
+{
+ "started_utc": "2026-12-12T09:39:29Z",
+ "models": {
+  "icon_d2": {
+   "id": "dwd_icon_d2",
+   "points": 35,
+   "variables": 61
+  },
+  "icon_eu": {
+   "id": "dwd_icon_eu",
+   "points": 35,
+   "variables": 61
+  },
+  "ecmwf": {
+   "id": "ecmwf_ifs025",
+   "points": 35,
+   "variables": 61
+  },
+  "gfs": {
+   "id": "gfs_seamless",
+   "points": 35,
+   "variables": 61
+  },
+  "icon_ch1": {
+   "id": "meteoswiss_icon_ch1",
+   "points": 11,
+   "variables": 7
+  },
+  "icon_ch2": {
+   "id": "meteoswiss_icon_ch2",
+   "points": 11,
+   "variables": 7
+  }
+ },
+ "errors": [
+  "meta gfs_seamless: HTTP Error 404: Not Found"
+ ]
+}

@@ -1,0 +1,275 @@
+{
+ "arome": {
+  "model": "arome",
+  "run": "2026-12-12T03.00.00Z",
+  "files": [
+   "arome_route.npz",
+   "arome_alpes.npz",
+   "arome_surface_route.npz"
+  ],
+  "variables": {
+   "arome_route.npz": [
+    "ciw",
+    "clw",
+    "rh",
+    "t",
+    "u",
+    "v",
+    "z"
+   ],
+   "arome_alpes.npz": [
+    "ciw",
+    "clw",
+    "rh",
+    "t",
+    "u",
+    "v",
+    "z"
+   ],
+   "arome_surface_route.npz": [
+    "d2m",
+    "rh2m",
+    "t2m",
+    "u10",
+    "v10"
+   ]
+  },
+  "valid": {
+   "arome_route.npz": [
+    "2026-12-12T03:00Z",
+    "2026-12-12T15:00Z"
+   ],
+   "arome_alpes.npz": [
+    "2026-12-12T03:00Z",
+    "2026-12-12T15:00Z"
+   ],
+   "arome_surface_route.npz": [
+    "2026-12-12T03:00Z",
+    "2026-12-12T15:00Z"
+   ]
+  },
+  "source": "donn\u00e9es ouvertes meteo.data.gouv.fr (sans cl\u00e9)",
+  "fetched_utc": "2026-12-12T09:39:25Z",
+  "fenetre": "036c191373c18d5830c4"
+ },
+ "arpege": {
+  "model": "arpege",
+  "run": "2026-12-11T06.00.00Z",
+  "files": [
+   "arpege_route.npz"
+  ],
+  "variables": {
+   "arpege_route.npz": [
+    "rh",
+    "t",
+    "u",
+    "v",
+    "z"
+   ]
+  },
+  "valid": {
+   "arpege_route.npz": [
+    "2026-12-13T09:00Z",
+    "2026-12-14T06:00Z"
+   ]
+  },
+  "source": "donn\u00e9es ouvertes meteo.data.gouv.fr (sans cl\u00e9)",
+  "fetched_utc": "2026-12-11T10:33:01Z",
+  "fenetre": "cbf7122b178f6dde5032"
+ },
+ "aromepi": {
+  "model": "aromepi",
+  "run": "2026-12-06T22.00.00Z",
+  "files": [
+   "aromepi_surface_alpes.npz",
+   "aromepi_surface_paris.npz"
+  ],
+  "variables": {
+   "aromepi_surface_alpes.npz": [
+    "ptype",
+    "ptype_sev",
+    "vis",
+    "vis_hydro"
+   ],
+   "aromepi_surface_paris.npz": [
+    "ptype",
+    "ptype_sev",
+    "vis",
+    "vis_hydro"
+   ]
+  },
+  "fetched_utc": "2026-12-06T22:29:32Z",
+  "valid": {
+   "aromepi_surface_alpes.npz": [
+    "2026-12-06T22:30Z",
+    "2026-12-07T00:00Z"
+   ],
+   "aromepi_surface_paris.npz": [
+    "2026-12-06T22:30Z",
+    "2026-12-07T00:30Z"
+   ]
+  }
+ },
+ "updated_utc": "2026-12-12T09:39:28Z",
+ "openmeteo": {
+  "updated_utc": "2026-12-12T09:39:29Z",
+  "models": {
+   "icon_d2": {
+    "file": "om_icon_d2.npz",
+    "model_id": "dwd_icon_d2",
+    "run": "2026-12-12T06:00Z",
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:39:37Z",
+    "profiles": [
+     "cc",
+     "rh",
+     "t",
+     "u",
+     "v"
+    ],
+    "surface": [
+     "fzl",
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "wcode"
+    ]
+   },
+   "icon_eu": {
+    "file": "om_icon_eu.npz",
+    "model_id": "dwd_icon_eu",
+    "run": "2026-12-12T06:00Z",
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:40:10Z",
+    "profiles": [
+     "cc",
+     "rh",
+     "t",
+     "u",
+     "v"
+    ],
+    "surface": [
+     "fzl",
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "wcode"
+    ]
+   },
+   "ecmwf": {
+    "file": "om_ecmwf.npz",
+    "model_id": "ecmwf_ifs025",
+    "run": "2026-12-12T00:00Z",
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:40:41Z",
+    "profiles": [
+     "cc",
+     "rh",
+     "t",
+     "u",
+     "v"
+    ],
+    "surface": [
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "wcode"
+    ]
+   },
+   "gfs": {
+    "file": "om_gfs.npz",
+    "model_id": "gfs_seamless",
+    "run": null,
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:41:12Z",
+    "profiles": [
+     "cc",
+     "rh",
+     "t",
+     "u",
+     "v"
+    ],
+    "surface": [
+     "fzl",
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "vis",
+     "wcode"
+    ]
+   },
+   "icon_ch1": {
+    "file": "om_icon_ch1.npz",
+    "model_id": "meteoswiss_icon_ch1",
+    "run": "2026-12-12T06:00Z",
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:41:43Z",
+    "profiles": [],
+    "surface": [
+     "fzl",
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "wcode"
+    ]
+   },
+   "icon_ch2": {
+    "file": "om_icon_ch2.npz",
+    "model_id": "meteoswiss_icon_ch2",
+    "run": "2026-12-12T06:00Z",
+    "valid": [
+     "2026-12-12T00:00Z",
+     "2026-12-14T23:00Z"
+    ],
+    "fetched_utc": "2026-12-12T09:42:14Z",
+    "profiles": [],
+    "surface": [
+     "fzl",
+     "lcc",
+     "rh2m",
+     "t2m",
+     "td2m",
+     "wcode"
+    ]
+   }
+  },
+  "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)"
+ },
+ "icon_ch1": {
+  "run": "2026-12-12T06:00Z",
+  "file": "icon_ch1.npz",
+  "valid": [
+   "2026-12-12T06:00Z",
+   "2026-12-13T15:00Z"
+  ],
+  "fetched_utc": "2026-12-12T09:57:41Z",
+  "points": 760,
+  "attribution": "Source: MeteoSwiss"
+ },
+ "metar_taf": {
+  "fetched_utc": "2026-12-12T09:57:42Z",
+  "file": "metar_taf.json",
+  "stations": 14,
+  "errors": 0
+ }
+}

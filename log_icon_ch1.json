@@ -1,0 +1,11 @@
+{
+ "started_utc": "2026-12-12T09:42:14Z",
+ "variables": {
+  "humidite": "calcul\u00e9e depuis QV, T, P"
+ },
+ "files": 72,
+ "errors": [],
+ "cycle_verrouille": "2026-12-12T06:00:00Z",
+ "last_step": "1 day, 9:00:00",
+ "finished_utc": "2026-12-12T09:57:41Z"
+}
