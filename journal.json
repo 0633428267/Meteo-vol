@@ -1,0 +1,1559 @@
+[
+ {
+  "lancement_utc": "2026-12-12T09:43:14.251417+00:00",
+  "vol": "147bd4feda8b6196e2f6",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-12T09:37:58+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:37:59+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ],
+    "commande": "TEMSIFRANCE"
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-12T09:38:32+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:38:33+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_02_TEMSI_1.jpg"
+     }
+    ],
+    "commande": "TEMSI"
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-12T09:39:02+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:39:03+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_03_SIGWX_1.jpg"
+     }
+    ],
+    "commande": "SIGWX"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-12T09:39:33+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:39:36+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_04_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP0 EET126 LFPN LFLP LFLJ"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-12T09:40:03+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:40:08+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_05_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP0 EET126 LFPN LFLP LFLJ icon"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-12T09:40:37+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:40:41+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_06_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP31 EET110 LFLP LFPN"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-12T09:41:12+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:41:18+00:00",
+      "texte": "",
+      "fichier": "20261212T0937Z_07_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP31 EET110 LFLP LFPN icon"
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-12T09:41:46+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:41:47+00:00",
+      "texte": "METAR LFPN 120930Z AUTO VRB02KT 9999 // NSC 04/02 Q1023\nTAF LFPN 120800Z 1209/1218 20005KT 9999 NSC BECMG 1214/1217 4000 -DZRA BKN004"
+     }
+    ],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-12T09:42:15+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:42:16+00:00",
+      "texte": "METAR LFLP 120930Z AUTO 10001KT 9999 SCT013 01/00 Q1023 NOSIG\nTAF AMD LFLP 120932Z 1209/1309 VRB03KT CAVOK TEMPO 1209/1210 BKN013 BECMG 1305/1307 OVC045"
+     }
+    ],
+    "commande": "LFLP"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-12T09:42:45+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-12T09:42:45+00:00",
+      "texte": "METAR LSGG 120920Z AUTO VRB01KT CAVOK 04/00 Q1023 NOSIG\nTAF LSGG 120825Z 1209/1315 VRB02KT CAVOK TX06/1214Z TNM01/1303Z TX06/1314Z BECMG 1222/1301 9999 BKN080 PROB30 TEMPO 1305/1307 RASN BKN025 BECMG 1307/1309 23007KT TEMPO 1307/1315 RA BKN014 BKN035"
+     }
+    ],
+    "commande": "LSGG"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T19:28:24.506603+00:00",
+  "vol": "147bd4feda8b6196e2f6",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-11T19:22:25+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:22:27+00:00",
+      "texte": "",
+      "fichier": "20261211T1922Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ],
+    "commande": "TEMSIFRANCE"
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-11T19:22:58+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:22:59+00:00",
+      "texte": "",
+      "fichier": "20261211T1922Z_02_TEMSI_1.jpg"
+     }
+    ],
+    "commande": "TEMSI"
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-11T19:23:27+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:23:28+00:00",
+      "texte": "",
+      "fichier": "20261211T1922Z_03_SIGWX_1.jpg"
+     }
+    ],
+    "commande": "SIGWX"
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-11T19:23:57+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:23:57+00:00",
+      "texte": "METAR LFLP 111900Z AUTO 03004KT 9999 BKN049 OVC060 05/04 Q1018 NOSIG\nTAF LFLP 111400Z 1115/1215 VRB02KT 9999 BKN030 BECMG 1123/1201 CAVOK TEMPO 1203/1207 4000 BR"
+     }
+    ],
+    "commande": "LFLP"
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T19:24:25+00:00",
+    "reponses": [],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T19:26:58+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:26:58+00:00",
+      "texte": "METAR LFPO 111900Z AUTO 33003KT 310V030 9999 FEW013 SCT031 OVC037 07/04 Q1021 NOSIG\nTAF LFPO 111700Z 1118/1224 35005KT 9999 BKN045 PROB30 TEMPO 1206/1208 4000 BR BECMG 1215/1217 BKN008 BECMG 1217/1219 4000 -RA BKN004 TEMPO 1219/1224 2000 -RADZ BKN002"
+     }
+    ],
+    "commande": "LFPO"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T19:27:26+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:27:27+00:00",
+      "texte": "METAR LSGG 111920Z AUTO 02004KT 350V050 9999 BKN042 06/05 Q1018 NOSIG\nTAF LSGG 111725Z 1118/1224 VRB02KT 9999 BKN040 TX06/1214Z TNM00/1206Z BECMG 1123/1201 CAVOK PROB40 TEMPO 1202/1209 1200 BCFG NSC PROB30 1203/1209 0800 FZFG VV003 BECMG 1221/1224 9999 BKN090"
+     }
+    ],
+    "commande": "LSGG"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T19:27:55+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T19:27:56+00:00",
+      "texte": "METAR LFLB 111900Z AUTO VRB02KT 9999 FEW031 BKN042 OVC049 08/06 Q1018 NOSIG\nTAF LFLB 111400Z 1115/1215 VRB03KT 9999 BKN040 BECMG 1118/1120 04007KT BECMG 1200/1202 CAVOK TEMPO 1203/1208 4000 BR PROB30 TEMPO 1204/1207 0400 BCFG"
+     }
+    ],
+    "commande": "LFLB"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T18:47:37.182926+00:00",
+  "vol": "147bd4feda8b6196e2f6",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-11T18:38:56+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:38:58+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ],
+    "commande": "TEMSIFRANCE"
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-11T18:39:28+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:39:29+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_02_TEMSI_1.jpg"
+     }
+    ],
+    "commande": "TEMSI"
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-11T18:39:57+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:39:58+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_03_SIGWX_1.jpg"
+     }
+    ],
+    "commande": "SIGWX"
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-11T18:40:26+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:40:27+00:00",
+      "texte": "No reports available."
+     }
+    ],
+    "commande": "SIGMET"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T18:40:55+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:40:58+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_05_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP15 EET126 LFPN LFLP LFLJ"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T18:41:27+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:41:32+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_06_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP15 EET126 LFPN LFLP LFLJ icon"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T18:42:00+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:42:04+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_07_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP46 EET110 LFLP LFPN"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T18:42:32+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:42:43+00:00",
+      "texte": "",
+      "fichier": "20261211T1838Z_08_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP46 EET110 LFLP LFPN icon"
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T18:43:12+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:43:12+00:00",
+      "texte": "METAR LFPN 111830Z AUTO 32003KT 9999 FEW032 OVC037 06/05 Q1021\nTAF LFPN 111700Z 1118/1203 35003KT 9999 BKN040 PROB30 TEMPO 1122/1203 3000 BR"
+     }
+    ],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T18:43:40+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:43:41+00:00",
+      "texte": "METAR LFPO 111830Z AUTO 29004KT 9999 FEW019 SCT029 BKN034 07/05 Q1021 NOSIG\nTAF LFPO 111700Z 1118/1224 35005KT 9999 BKN045 PROB30 TEMPO 1206/1208 4000 BR BECMG 1215/1217 BKN008 BECMG 1217/1219 4000 -RA BKN004 TEMPO 1219/1224 2000 -RADZ BKN002"
+     }
+    ],
+    "commande": "LFPO"
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-11T18:44:09+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:44:09+00:00",
+      "texte": "METAR LFLP 111830Z AUTO 06001KT 9999 BKN046 BKN062 BKN070 05/04 Q1018 NOSIG\nTAF LFLP 111400Z 1115/1215 VRB02KT 9999 BKN030 BECMG 1123/1201 CAVOK TEMPO 1203/1207 4000 BR"
+     }
+    ],
+    "commande": "LFLP"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T18:44:37+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T18:44:38+00:00",
+      "texte": "METAR LSGG 111820Z AUTO 03006KT 360V070 9999 -RA FEW019 BKN042 07/05 Q1018 RERA NOSIG\nTAF LSGG 111725Z 1118/1224 VRB02KT 9999 BKN040 TX06/1214Z TNM00/1206Z BECMG 1123/1201 CAVOK PROB40 TEMPO 1202/1209 1200 BCFG NSC PROB30 1203/1209 0800 FZFG VV003 BECMG 1221/1224 9999 BKN090"
+     }
+    ],
+    "commande": "LSGG"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T18:45:06+00:00",
+    "reponses": [],
+    "commande": "LFLB"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T11:22:37.743168+00:00",
+  "vol": "ddd3943a4a41a5717d05",
+  "commandes": [
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T11:19:06+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:19:09+00:00",
+      "texte": "METAR LFPN 111100Z AUTO 04003KT 020V080 9999 SCT012 BKN017 BKN022 09/08 Q1018 TEMPO SCT015TCU\nTAF LFPN 110800Z 1109/1118 31008KT 9999 SCT009 BKN016 TEMPO 1109/1114 -SHRA SCT015TCU PROB40 TEMPO 1109/1112 BKN011"
+     }
+    ],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:19:35+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:19:35+00:00",
+      "texte": "METAR LFPO 111100Z VRB03KT 9999 -SHRA BKN011 BKN019 09/08 Q1018 NOSIG\nTAF LFPO 110500Z 1106/1212 28008KT 9999 FEW012 BKN020 OVC030 PROB40 TEMPO 1106/1114 -SHRA BKN012 SCT016TCU BECMG 1108/1110 35005KT BECMG 1121/1123 VRB02KT PROB30 1203/1208 4000 BR BECMG 1208/1210 21005KT"
+     }
+    ],
+    "commande": "LFPO"
+   },
+   {
+    "libelle": "METAR_TAF_destination",
+    "envoye_utc": "2026-12-11T11:20:04+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:20:05+00:00",
+      "texte": "METAR LFPM 111100Z AUTO 36005KT 330V040 9999 OVC021/// OVC028/// ///TCU 09/08 Q1018"
+     }
+    ],
+    "commande": "LFPM"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:20:33+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:20:33+00:00",
+      "texte": "METAR LFPV 111100Z AUTO 35004KT 9999 -DZ FEW008/// BKN014/// BKN019/// ///TCU 08/07 Q1018 TEMPO 4000 -SHRA BKN015TCU\nTAF LFPV 110800Z 1109/1209 30008KT 9999 BKN006 TX10/1115Z TN03/1206Z TEMPO 1109/1114 4000 -SHRA BKN015TCU PROB30 TEMPO 1109/1111 OVC005 BECMG 1111/1113 BKN012 BECMG 1120/1121 CAVOK"
+     }
+    ],
+    "commande": "LFPV"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:21:02+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:21:02+00:00",
+      "texte": "METAR LFPB 111100Z AUTO 36007KT 330V030 5000 -RA BR FEW006 SCT011 BKN015 08/06 Q1018 TEMPO SCT017TCU\nTAF LFPB 110500Z 1106/1206 31005KT 9999 BKN030 TEMPO 1106/1114 4500 -SHRA SCT017TCU"
+     }
+    ],
+    "commande": "LFPB"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T11:21:31+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:21:34+00:00",
+      "texte": "",
+      "fichier": "20261211T1119Z_06_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP1 EET60 LFPN LFPM LFPN"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T11:22:04+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:22:07+00:00",
+      "texte": "",
+      "fichier": "20261211T1119Z_07_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP1 EET60 LFPN LFPM LFPN icon"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T11:07:09.211188+00:00",
+  "vol": "ddd3943a4a41a5717d05",
+  "commandes": [
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T11:03:37+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:03:41+00:00",
+      "texte": "",
+      "fichier": "20261211T1103Z_01_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP1 EET60 LFPN LFPM LFPN"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T11:04:11+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:04:14+00:00",
+      "texte": "",
+      "fichier": "20261211T1103Z_02_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP1 EET60 LFPN LFPM LFPN icon"
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T11:04:44+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:04:45+00:00",
+      "texte": "METAR LFPN 111100Z AUTO 04003KT 020V080 9999 SCT012 BKN017 BKN022 09/08 Q1018 TEMPO SCT015TCU\nTAF LFPN 110800Z 1109/1118 31008KT 9999 SCT009 BKN016 TEMPO 1109/1114 -SHRA SCT015TCU PROB40 TEMPO 1109/1112 BKN011"
+     }
+    ],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_destination",
+    "envoye_utc": "2026-12-11T11:05:13+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:05:13+00:00",
+      "texte": "METAR LFPM 111100Z AUTO 36005KT 330V040 9999 OVC021/// OVC028/// ///TCU 09/08 Q1018"
+     }
+    ],
+    "commande": "LFPM"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:05:42+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:05:42+00:00",
+      "texte": "METAR LFPV 111100Z AUTO 35004KT 9999 -DZ FEW008/// BKN014/// BKN019/// ///TCU 08/07 Q1018 TEMPO 4000 -SHRA BKN015TCU\nTAF LFPV 110800Z 1109/1209 30008KT 9999 BKN006 TX10/1115Z TN03/1206Z TEMPO 1109/1114 4000 -SHRA BKN015TCU PROB30 TEMPO 1109/1111 OVC005 BECMG 1111/1113 BKN012 BECMG 1120/1121 CAVOK"
+     }
+    ],
+    "commande": "LFPV"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:06:11+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:06:11+00:00",
+      "texte": "METAR LFPO 111100Z VRB03KT 9999 -SHRA BKN011 BKN019 09/08 Q1018 NOSIG\nTAF LFPO 110500Z 1106/1212 28008KT 9999 FEW012 BKN020 OVC030 PROB40 TEMPO 1106/1114 -SHRA BKN012 SCT016TCU BECMG 1108/1110 35005KT BECMG 1121/1123 VRB02KT PROB30 1203/1208 4000 BR BECMG 1208/1210 21005KT"
+     }
+    ],
+    "commande": "LFPO"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T11:06:40+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T11:06:40+00:00",
+      "texte": "METAR LFPB 111100Z AUTO 36007KT 330V030 5000 -RA BR FEW006 SCT011 BKN015 08/06 Q1018 TEMPO SCT017TCU\nTAF LFPB 110500Z 1106/1206 31005KT 9999 BKN030 TEMPO 1106/1114 4500 -SHRA SCT017TCU"
+     }
+    ],
+    "commande": "LFPB"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T10:18:58.982066+00:00",
+  "vol": "cbf7122b178f6dde5032",
+  "commandes": [
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-11T10:17:48+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:17:49+00:00",
+      "texte": "",
+      "fichier": "20261211T1017Z_01_TEMSI_1.jpg"
+     }
+    ],
+    "commande": "TEMSI"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T10:18:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:18:28+00:00",
+      "texte": "",
+      "fichier": "20261211T1017Z_02_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP55 EET111 LFLP LFPN"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T10:16:59.167476+00:00",
+  "vol": "147bd4feda8b6196e2f6",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-11T10:06:19+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:06:21+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ],
+    "commande": "TEMSIFRANCE"
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-11T10:06:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:07:17+00:00",
+      "texte": "Could not send the image due to a problem with the Telegram server infrastructure. Sorry."
+     }
+    ],
+    "commande": "TEMSI"
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-11T10:07:46+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:07:47+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_03_SIGWX_1.jpg"
+     }
+    ],
+    "commande": "SIGWX"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T10:08:18+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:08:24+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_04_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP24 EET130 LFPN LFLP LFLJ"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T10:08:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:09:00+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_05_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP24 EET130 LFPN LFLP LFLJ icon"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T10:09:28+00:00",
+    "reponses": [],
+    "commande": "GRAMET DEP55 EET111 LFLP LFPN"
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T10:12:01+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:12:12+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_07_GRAMET_ICON_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP55 EET111 LFLP LFPN icon"
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T10:12:44+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:12:44+00:00",
+      "texte": "METAR LFPN 111000Z AUTO 30006KT 9999 FEW005/// BKN017/// BKN021/// ///TCU 09/09 Q1017 TEMPO BKN011\nTAF LFPN 110800Z 1109/1118 31008KT 9999 SCT009 BKN016 TEMPO 1109/1114 -SHRA SCT015TCU PROB40 TEMPO 1109/1112 BKN011"
+     }
+    ],
+    "commande": "LFPN"
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-11T10:13:12+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:13:13+00:00",
+      "texte": "METAR LFLP 111000Z AUTO VRB01KT 9999 SCT031 BKN043 OVC053 06/06 Q1017 NOSIG\nTAF AMD LFLP 110943Z 1109/1209 VRB02KT 9999 BKN040 BECMG 1123/1201 CAVOK TEMPO 1203/1207 4000 BR"
+     }
+    ],
+    "commande": "LFLP"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T10:13:44+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:13:44+00:00",
+      "texte": "METAR LSGG 110950Z AUTO VRB03KT 9999 VCSH BKN035 08/06 Q1016 NOSIG\nTAF LSGG 110825Z 1109/1215 VRB02KT 9999 FEW015 BKN030 TX09/1114Z TNM00/1206Z TX06/1214Z PROB30 TEMPO 1109/1118 SHRA PROB30 TEMPO 1203/1209 0600 FZFG VV002"
+     }
+    ],
+    "commande": "LSGG"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T10:14:12+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:14:13+00:00",
+      "texte": "METAR LFLB 111000Z AUTO 00000KT 9999 BKN007 BKN017 BKN035 08/08 Q1017 BECMG BKN040\nTAF LFLB 110800Z 1109/1209 VRB03KT 9999 BKN040 BECMG 1118/1120 04007KT BECMG 1200/1202 CAVOK TEMPO 1203/1208 4000 BR PROB30 TEMPO 1204/1207 0400 BCFG"
+     }
+    ],
+    "commande": "LFLB"
+   },
+   {
+    "libelle": "METAR_TAF_terrain",
+    "envoye_utc": "2026-12-11T10:14:43+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:14:44+00:00",
+      "texte": "METAR LFPO 111000Z 02002KT 9999 FEW011 BKN020 09/08 Q1018 NOSIG\nTAF LFPO 110500Z 1106/1212 28008KT 9999 FEW012 BKN020 OVC030 PROB40 TEMPO 1106/1114 -SHRA BKN012 SCT016TCU BECMG 1108/1110 35005KT BECMG 1121/1123 VRB02KT PROB30 1203/1208 4000 BR BECMG 1208/1210 21005KT"
+     }
+    ],
+    "commande": "LFPO"
+   },
+   {
+    "libelle": "WEBCAM_etape",
+    "envoye_utc": "2026-12-11T10:15:15+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:15:15+00:00",
+      "texte": "No camera picture available, the closest is LFHN - Vouvray (17 NM NW)"
+     }
+    ],
+    "commande": "WEBCAM LFLP"
+   },
+   {
+    "libelle": "WEBCAM_arrivee",
+    "envoye_utc": "2026-12-11T10:15:46+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:15:47+00:00",
+      "texte": "LFLJ - Courchevel"
+     },
+     {
+      "recu_utc": "2026-12-11T10:15:47+00:00",
+      "texte": "",
+      "fichier": "20261211T1006Z_14_WEBCAM_arrivee_2.jpg"
+     }
+    ],
+    "commande": "WEBCAM LFLJ"
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-11T10:16:18+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T10:16:22+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-11T10:16:29+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ],
+    "commande": "WEBCAM LFPN"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-11T09:33:51.449854+00:00",
+  "vol": "ddd3943a4a41a5717d05",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-11T09:28:35+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:28:36+00:00",
+      "texte": "",
+      "fichier": "20261211T0928Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-11T09:29:10+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:29:11+00:00",
+      "texte": "",
+      "fichier": "20261211T0928Z_02_TEMSI_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-11T09:29:42+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:29:43+00:00",
+      "texte": "",
+      "fichier": "20261211T0928Z_03_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-11T09:30:11+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:30:12+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-11T09:30:40+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:30:43+00:00",
+      "texte": "",
+      "fichier": "20261211T0928Z_05_GRAMET_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-11T09:31:15+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:31:19+00:00",
+      "texte": "",
+      "fichier": "20261211T0928Z_06_GRAMET_ICON_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-11T09:31:51+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:31:51+00:00",
+      "texte": "METAR LFPN 110900Z AUTO 30006KT 9999 -RA BKN009/// OVC027/// OVC040/// ///CB 09/08 Q1017 TEMPO SCT015TCU\nTAF LFPN 110800Z 1109/1118 31008KT 9999 SCT009 BKN016 TEMPO 1109/1114 -SHRA SCT015TCU PROB40 TEMPO 1109/1112 BKN011"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_destination",
+    "envoye_utc": "2026-12-11T09:32:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:32:23+00:00",
+      "texte": "METAR LFPM 110900Z AUTO 35004KT 9999 SCT025/// SCT047/// BKN061/// ///TCU 08/08 Q1017"
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-11T09:32:54+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:32:54+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-11T09:32:55+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_destination",
+    "envoye_utc": "2026-12-11T09:33:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-11T09:33:23+00:00",
+      "texte": "No camera picture available, the closest is LFPL - Lognes emerainville (13 NM N)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-10T19:00:03.607715+00:00",
+  "vol": "147bd4feda8b6196e2f6",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-10T18:54:04+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:54:06+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-10T18:54:36+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:54:38+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_02_TEMSI_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-10T18:55:06+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:55:08+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_03_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-10T18:55:36+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:55:36+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T18:56:05+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:56:08+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_05_GRAMET_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-10T18:56:38+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:56:43+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_06_GRAMET_ICON_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-10T18:57:10+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:57:11+00:00",
+      "texte": "METAR LFPN 101830Z AUTO 29014KT 9999 -RA SCT018/// BKN023/// OVC042/// ///TCU 10/09 Q1012\nTAF LFPN 101700Z 1018/1103 27015KT 9999 BKN015 PROB40 TEMPO 1018/1020 30015G30KT 4000 -SHRA BKN014TCU BECMG 1100/1103 30008KT"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-10T18:57:39+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:57:39+00:00",
+      "texte": "METAR LFLP 101830Z AUTO VRB02KT 8000 RA FEW010 OVC018 07/07 Q1017 TEMPO 4000 RA BKN014\nTAF AMD LFLP 101539Z 1015/1115 VRB02KT 9999 BKN020 TEMPO 1015/1018 2000 RADZ BKN007 TEMPO 1018/1103 18010KT 4000 RA BKN014 PROB40 TEMPO 1021/1103 2000 RA BKN008 PROB30 TEMPO 1103/1115 4000 SHRA BKN014TCU"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_arrivee",
+    "envoye_utc": "2026-12-10T18:58:08+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:58:08+00:00",
+      "texte": "Command not recognized. Supported commands:\n/EOBT <HHMM> - delay or bring forward next flight plan to hour and minute UTC.\n/CANCEL - cancel the next flight plan.\n/ARRIVAL <HHMM> - send arrival message at hour and minute UTC.\n/FREEZE - freeze slot improvements.\n/UNFREEZE - restore slot improvements.\n/WX <ICAO> - METAR/TAF for airport with given ICAO ID.\n/BPACK - get briefing pack flight plan or route (add HELP for details)\n/PLANS - list active flight plans, number can be given to EOBT/CANCEL/BPACK/ARRIVAL\n/ROUTES - list last 5 routes, number can be given to GRAMET ROUTE\n/NEAR <ICAO|address> - get METAR/TAF near ICAO airport or address\n/NOTAM <ICAO> - NOTAMs for airport/FIR (add ordinal for details)\n/AIRPORT - lookup airport information (add HELP for details)\n/PLATES - AIP plates\n/SUBSCRIBE - subscription management\n/GRAMET - vertical route profile\n/SIGMET - European SIGMET\n/SFERICS - lightning strikes\n/RADAR - rain radar\n/SATIR - infrared satellite\n/MSLP - mean sea level pressure analysis\n/SIGWX - significant weather\n/TEMSI [FRANCE] - TEMSI forecast Europe or France\n/AIRSPACES - Active airspace information\n/GAFORSLOVENIA - Slovenian GAFOR\n/RADARSLOVENIA - Slovenian rain radar\n/SWC - Significant Weather Charts (HELP for more)\n/WEBCAM - Retrieve webcam image from select airfields\n/DWD - German Met Office products (subscription required)\n/NOP - Eurocontrol network status\nSend your location for METAR/TAF in the vicinity.\nMore information: https://www.autorouter.aero/wiki/instant-m",
+      "fichier": null
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-10T18:58:36+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:58:37+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-10T18:58:37+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_etape",
+    "envoye_utc": "2026-12-10T18:59:05+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:59:06+00:00",
+      "texte": "No camera picture available, the closest is LFHN - Vouvray (17 NM NW)"
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_arrivee",
+    "envoye_utc": "2026-12-10T18:59:34+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:59:34+00:00",
+      "texte": "LFLJ - Courchevel"
+     },
+     {
+      "recu_utc": "2026-12-10T18:59:34+00:00",
+      "texte": "",
+      "fichier": "20261210T1854Z_12_WEBCAM_arrivee_2.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-10T18:18:51.921768+00:00",
+  "vol": "ddd3943a4a41a5717d05",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-10T18:13:50+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:13:52+00:00",
+      "texte": "",
+      "fichier": "20261210T1813Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-10T18:14:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:14:25+00:00",
+      "texte": "",
+      "fichier": "20261210T1813Z_02_TEMSI_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-10T18:14:54+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:14:55+00:00",
+      "texte": "",
+      "fichier": "20261210T1813Z_03_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-10T18:15:24+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:15:25+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T18:15:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:15:57+00:00",
+      "texte": "",
+      "fichier": "20261210T1813Z_05_GRAMET_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET_ICON",
+    "envoye_utc": "2026-12-10T18:16:24+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:16:27+00:00",
+      "texte": "",
+      "fichier": "20261210T1813Z_06_GRAMET_ICON_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-10T18:16:55+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:16:55+00:00",
+      "texte": "METAR LFPN 101800Z AUTO 28012KT 9999 OVC022/// OVC063/// ///TCU 11/08 Q1012 TEMPO 30015G30KT 4000 -SHRA BKN014TCU\nTAF LFPN 101700Z 1018/1103 27015KT 9999 BKN015 PROB40 TEMPO 1018/1020 30015G30KT 4000 -SHRA BKN014TCU BECMG 1100/1103 30008KT"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_destination",
+    "envoye_utc": "2026-12-10T18:17:24+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:17:24+00:00",
+      "texte": "METAR LFPM 101800Z AUTO 28012KT 9999 FEW023/// SCT028/// OVC047/// ///CB 11/10 Q1012"
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-10T18:17:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:17:53+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-10T18:17:54+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_destination",
+    "envoye_utc": "2026-12-10T18:18:22+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T18:18:23+00:00",
+      "texte": "No camera picture available, the closest is LFPL - Lognes emerainville (13 NM N)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-10T17:53:32.918349+00:00",
+  "vol": null,
+  "commandes": [
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T17:51:51+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T17:51:55+00:00",
+      "texte": "",
+      "fichier": "20261210T1751Z_01_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP18 EET60 LFPN LFPM LFPN"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T17:52:27+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T17:52:31+00:00",
+      "texte": "",
+      "fichier": "20261210T1751Z_02_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET DEP18 EET60 LFPN LFPM LFPN icon"
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T17:53:00+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T17:53:04+00:00",
+      "texte": "",
+      "fichier": "20261210T1751Z_03_GRAMET_1.jpg"
+     }
+    ],
+    "commande": "GRAMET icon DEP18 EET60 LFPN LFPM LFPN"
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-10T12:16:16.820713+00:00",
+  "vol": "ddd3943a4a41a5717d05",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-10T12:09:43+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:09:44+00:00",
+      "texte": "",
+      "fichier": "20261210T1209Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-10T12:10:16+00:00",
+    "reponses": []
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-10T12:12:49+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:12:49+00:00",
+      "texte": "",
+      "fichier": "20261210T1209Z_03_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-10T12:13:19+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:13:19+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-10T12:13:48+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:13:51+00:00",
+      "texte": "",
+      "fichier": "20261210T1209Z_05_GRAMET_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-10T12:14:18+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:14:21+00:00",
+      "texte": "METAR LFPN 101200Z AUTO 24015KT 9999 BKN012 OVC022 OVC029 10/09 Q1015 TEMPO 27015G30KT 4000 -SHRA BKN013TCU\nTAF LFPN 101100Z 1012/1021 25015KT 9999 OVC009 TEMPO 1012/1013 24015G25KT 4000 -RA PROB40 TEMPO 1013/1020 27015G30KT 4000 -SHRA BKN013TCU BECMG 1015/1017 BKN020"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-10T12:14:50+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:14:50+00:00",
+      "texte": "METAR LFPM 101200Z AUTO 23015KT 8000 -RA OVC009/// OVC013/// OVC044/// ///CB 10/10 Q1016 RERA"
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-10T12:15:19+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:15:19+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-10T12:15:19+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_etape",
+    "envoye_utc": "2026-12-10T12:15:48+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-10T12:15:48+00:00",
+      "texte": "No camera picture available, the closest is LFPL - Lognes emerainville (13 NM N)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-09T16:08:51.052304+00:00",
+  "vol": "e35b5715d12fe6c9d4f1",
+  "commandes": [
+   {
+    "libelle": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-09T16:01:18+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:01:23+00:00",
+      "texte": "",
+      "fichier": "20261209T1601Z_01_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "TEMSI",
+    "envoye_utc": "2026-12-09T16:01:54+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:01:55+00:00",
+      "texte": "",
+      "fichier": "20261209T1601Z_02_TEMSI_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGWX",
+    "envoye_utc": "2026-12-09T16:02:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:02:24+00:00",
+      "texte": "",
+      "fichier": "20261209T1601Z_03_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "SIGMET",
+    "envoye_utc": "2026-12-09T16:02:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:02:53+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "libelle": "GRAMET",
+    "envoye_utc": "2026-12-09T16:03:22+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:03:25+00:00",
+      "texte": "",
+      "fichier": "20261209T1601Z_05_GRAMET_1.jpg"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_depart",
+    "envoye_utc": "2026-12-09T16:03:55+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:03:56+00:00",
+      "texte": "METAR LFPN 091530Z AUTO 29011KT 9999 FEW012 OVC025 11/10 Q1025 TEMPO 4000 -DZ BKN006\nTAF LFPN 091400Z 0915/0924 28012KT 9999 SCT015 OVC020 TEMPO 0915/0916 BKN012 TEMPO 0916/0918 4000 -DZ BKN006 BECMG 0918/0921 3500 BR BKN003"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_etape",
+    "envoye_utc": "2026-12-09T16:04:24+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:04:24+00:00",
+      "texte": "METAR LFLP 091600Z AUTO VRB02KT 9999 BKN041 OVC046 02/M00 Q1028 TEMPO 4000 -RA BKN013\nTAF LFLP 091400Z 0915/1015 VRB03KT 9999 OVC045 TEMPO 0915/1015 4000 -RA BKN013 PROB30 TEMPO 0922/1009 OVC009"
+     }
+    ]
+   },
+   {
+    "libelle": "METAR_TAF_arrivee",
+    "envoye_utc": "2026-12-09T16:04:53+00:00",
+    "reponses": []
+   },
+   {
+    "libelle": "WEBCAM_depart",
+    "envoye_utc": "2026-12-09T16:07:24+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:07:25+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-09T16:07:26+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_etape",
+    "envoye_utc": "2026-12-09T16:07:53+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:07:53+00:00",
+      "texte": "No camera picture available, the closest is LFHN - Vouvray (17 NM NW)"
+     }
+    ]
+   },
+   {
+    "libelle": "WEBCAM_arrivee",
+    "envoye_utc": "2026-12-09T16:08:21+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T16:08:22+00:00",
+      "texte": "LFLJ - Courchevel"
+     },
+     {
+      "recu_utc": "2026-12-09T16:08:22+00:00",
+      "texte": "",
+      "fichier": "20261209T1601Z_11_WEBCAM_arrivee_2.jpg"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-09T15:45:56.311615+00:00",
+  "commandes": [
+   {
+    "commande": "GRAMET DEP18 EET130 LFPN LFLP LFLJ",
+    "envoye_utc": "2026-12-09T15:44:23+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:44:27+00:00",
+      "texte": "",
+      "fichier": "20261209T1544Z_01_GRAMET_DEP18_EET130_LFPN_LFLP_LFLJ_1.jpg"
+     }
+    ]
+   },
+   {
+    "commande": "WEBCAM LFLP",
+    "envoye_utc": "2026-12-09T15:44:59+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:44:59+00:00",
+      "texte": "No camera picture available, the closest is LFHN - Vouvray (17 NM NW)"
+     }
+    ]
+   },
+   {
+    "commande": "WEBCAM LFPN",
+    "envoye_utc": "2026-12-09T15:45:27+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:45:28+00:00",
+      "texte": "LFPN - Toussus Le Noble"
+     },
+     {
+      "recu_utc": "2026-12-09T15:45:28+00:00",
+      "texte": "Error while fetching webcam image."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-09T15:40:45.056069+00:00",
+  "commandes": [
+   {
+    "commande": "GRAMET HELP",
+    "envoye_utc": "2026-12-09T15:38:48+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:38:50+00:00",
+      "texte": "Command usage:\nGRAMET [option1] [option2] waypoint1 [waypoint2]\nSingle waypoint gives 24h location GRAMET.\nSupported options:\n  DEPXX - departure in XX hours from now, default 0\n  EETXXX - flight duration in minutes, default 60\nGRAMET UPDATE repeats the last command with an updated forecast.\nGRAMET PLAN <n> plots filed flight plan route (use PLANS to obtain list)\nGRAMET ROUTE <n> plots calculated route (use ROUTES to obtain list).\nGRAMET NEAR shows location GRAMET for current GPS position.\nMore information: https://www.autorouter.aero/wiki/instant-messenger-interface/#GRAMET",
+      "fichier": null
+     }
+    ]
+   },
+   {
+    "commande": "SWC HELP",
+    "envoye_utc": "2026-12-09T15:39:17+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:39:17+00:00",
+      "texte": "Available significant weather charts:\nNORDICS - Scandinavia\nFRANCE - TEMSI France\nCZECH - Czech Republic"
+     }
+    ]
+   },
+   {
+    "commande": "WEBCAM HELP",
+    "envoye_utc": "2026-12-09T15:39:46+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:39:47+00:00",
+      "texte": "Airport identifier not recognized."
+     }
+    ]
+   },
+   {
+    "commande": "BPACK HELP",
+    "envoye_utc": "2026-12-09T15:40:15+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:40:16+00:00",
+      "texte": "Invocation:\nBPACK PLAN [n] -- Briefing pack for next or n-th filed flight plan (use PLANS to get list)\nBPACK ROUTE [n] -- Briefing pack for most recent or n-th route (use ROUTES to get list)\nOptionally append SKYDEMON to receive SkyDemon flight plan for selected flight plan/route."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "lancement_utc": "2026-12-09T15:37:55.144239+00:00",
+  "commandes": [
+   {
+    "commande": "HELP",
+    "envoye_utc": "2026-12-09T15:33:48+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:33:48+00:00",
+      "texte": "Supported commands:\n/EOBT <HHMM> - delay or bring forward next flight plan to hour and minute UTC.\n/CANCEL - cancel the next flight plan.\n/ARRIVAL <HHMM> - send arrival message at hour and minute UTC.\n/FREEZE - freeze slot improvements.\n/UNFREEZE - restore slot improvements.\n/WX <ICAO> - METAR/TAF for airport with given ICAO ID.\n/BPACK - get briefing pack flight plan or route (add HELP for details)\n/PLANS - list active flight plans, number can be given to EOBT/CANCEL/BPACK/ARRIVAL\n/ROUTES - list last 5 routes, number can be given to GRAMET ROUTE\n/NEAR <ICAO|address> - get METAR/TAF near ICAO airport or address\n/NOTAM <ICAO> - NOTAMs for airport/FIR (add ordinal for details)\n/AIRPORT - lookup airport information (add HELP for details)\n/PLATES - AIP plates\n/SUBSCRIBE - subscription management\n/GRAMET - vertical route profile\n/SIGMET - European SIGMET\n/SFERICS - lightning strikes\n/RADAR - rain radar\n/SATIR - infrared satellite\n/MSLP - mean sea level pressure analysis\n/SIGWX - significant weather\n/TEMSI [FRANCE] - TEMSI forecast Europe or France\n/AIRSPACES - Active airspace information\n/GAFORSLOVENIA - Slovenian GAFOR\n/RADARSLOVENIA - Slovenian rain radar\n/SWC - Significant Weather Charts (HELP for more)\n/WEBCAM - Retrieve webcam image from select airfields\n/DWD - German Met Office products (subscription required)\n/NOP - Eurocontrol network status\nSend your location for METAR/TAF in the vicinity.\nMore information: https://www.autorouter.aero/wiki/instant-messenger-interface/",
+      "fichier": null
+     }
+    ]
+   },
+   {
+    "commande": "TEMSIFRANCE",
+    "envoye_utc": "2026-12-09T15:34:17+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:34:19+00:00",
+      "texte": "",
+      "fichier": "20261209T1533Z_02_TEMSIFRANCE_1.jpg"
+     }
+    ]
+   },
+   {
+    "commande": "TEMSI",
+    "envoye_utc": "2026-12-09T15:34:51+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:34:52+00:00",
+      "texte": "",
+      "fichier": "20261209T1533Z_03_TEMSI_1.jpg"
+     }
+    ]
+   },
+   {
+    "commande": "SIGWX",
+    "envoye_utc": "2026-12-09T15:35:22+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:35:23+00:00",
+      "texte": "",
+      "fichier": "20261209T1533Z_04_SIGWX_1.jpg"
+     }
+    ]
+   },
+   {
+    "commande": "SIGMET",
+    "envoye_utc": "2026-12-09T15:35:52+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:35:53+00:00",
+      "texte": "No reports available."
+     }
+    ]
+   },
+   {
+    "commande": "GRAMET LFPN LFLP LFLJ DEP18 EET130",
+    "envoye_utc": "2026-12-09T15:36:22+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:36:25+00:00",
+      "texte": "",
+      "fichier": "20261209T1533Z_06_GRAMET_LFPN_LFLP_LFLJ_DEP18_EET130_1.jpg"
+     }
+    ]
+   },
+   {
+    "commande": "LFPN",
+    "envoye_utc": "2026-12-09T15:36:56+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:36:56+00:00",
+      "texte": "METAR LFPN 091530Z AUTO 29011KT 9999 FEW012 OVC025 11/10 Q1025 TEMPO 4000 -DZ BKN006\nTAF LFPN 091400Z 0915/0924 28012KT 9999 SCT015 OVC020 TEMPO 0915/0916 BKN012 TEMPO 0916/0918 4000 -DZ BKN006 BECMG 0918/0921 3500 BR BKN003"
+     }
+    ]
+   },
+   {
+    "commande": "LFLP",
+    "envoye_utc": "2026-12-09T15:37:25+00:00",
+    "reponses": [
+     {
+      "recu_utc": "2026-12-09T15:37:26+00:00",
+      "texte": "METAR LFLP 091530Z AUTO VRB01KT 9999 BKN043 OVC049 02/M01 Q1028 TEMPO 4000 -RA BKN013\nTAF LFLP 091400Z 0915/1015 VRB03KT 9999 OVC045 TEMPO 0915/1015 4000 -RA BKN013 PROB30 TEMPO 0922/1009 OVC009"
+     }
+    ]
+   }
+  ]
+ }
+]
