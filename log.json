@@ -1,0 +1,13 @@
+{
+ "started_utc": "2026-12-18T18:12:00Z",
+ "models": {},
+ "errors": [],
+ "total_requetes": 0,
+ "fenetre_empreinte": "4cab5fd18aa67046b75e",
+ "fenetre_utc": null,
+ "modeles_par_donnees_ouvertes": [
+  "arome"
+ ],
+ "modeles_demandes": [],
+ "finished_utc": "2026-12-18T18:12:00Z"
+}
