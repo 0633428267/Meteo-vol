@@ -81,6 +81,29 @@ def get_field(var, horizon, ref="latest"):
     return run, np.asarray(da.transpose(*dims).values)
 
 
+def choisir_cycle(run_latest, horizons, essais=None):
+    """Cycle le plus récent dont la DERNIÈRE échéance voulue est déjà publiée (22/12/2026).
+
+    « latest » chez MétéoSuisse désigne le run le plus récent, même s'il n'a encore publié que ses premières
+    échéances : le 21/12 à 22:18Z, le run de 21Z n'avait que +0, et toutes les échéances suivantes ont
+    échoué (« list index out of range »). On recule donc de 3 h en 3 h jusqu'à un run complet.
+    Renvoie (ref ISO « AAAA-MM-JJTHH:MM:00Z », nombre de cycles reculés). Sans run complet : le plus récent."""
+    t0 = dt.datetime.strptime(run_latest[:16], "%Y-%m-%dT%H:%M")
+    for k in range(N_CYCLES):
+        ref = (t0 - dt.timedelta(hours=3 * k)).strftime("%Y-%m-%dT%H:%M") + ":00Z"
+        try:
+            ok = available("T", horizons[-1], ref)
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            log["errors"].append(f"test du cycle {ref} : {str(e)[:150]}")
+        if essais is not None:
+            essais.append({"cycle": ref, "derniere_echeance_publiee": bool(ok)})
+        if ok:
+            return ref, k
+    log["errors"].append(f"aucun des {N_CYCLES} derniers cycles n'a publié +{horizons[-1]} : run le plus récent, partiel")
+    return run_latest[:16] + ":00Z", 0
+
+
 def save_params_csv():
     """Liste officielle des paramètres (Overview of Parameters), archivée avec les données."""
     import urllib.request
