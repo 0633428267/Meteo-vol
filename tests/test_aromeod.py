@@ -124,3 +124,58 @@ def test_variable_incomplete_ecartee():
               "rh": {(v1, n): a for n in OD.LEVELS}}
     valid, cube = OD.assembler(champs, True)
     assert valid == [v1, v2] and set(cube) == {"t"}
+
+
+def test_aller_retour_de_plusieurs_jours_garde_arome():
+    # 21/12 22:15Z, vol mardi 11:00 Paris sur 56 h (aller, retour jeudi soir) : AROME pour le début, ARPEGE ensuite
+    now = dt.datetime(2026, 12, 21, 22, 15)
+    fen = OD.fenetre_vol("2026-12-22 11:00", 56)
+    assert OD.plan_modeles(fen, now) == ["arome", "arpege"]
+    run = dt.datetime(2026, 12, 21, 18)
+    assert OD.groupes_utiles(run, fen, AROME["groupes"]) is None                  # sans troncature : rien
+    assert OD.groupes_utiles(run, fen, AROME["groupes"], tronquer=True) == [
+        (13, 18), (19, 24), (25, 30), (31, 36), (37, 42), (43, 48), (49, 51)]
+    assert OD.fin_couverte(run, AROME) == dt.datetime(2026, 12, 23, 21)
+    # début du vol hors de portée d'AROME : ARPEGE seul, même tronqué
+    assert OD.plan_modeles(OD.fenetre_vol("2026-12-24 11:00", 3), now) == ["arpege"]
+    assert OD.groupes_utiles(run, OD.fenetre_vol("2026-12-24 11:00", 3), AROME["groupes"], tronquer=True) is None
+
+
+def test_choisir_run_arome_tronque(monkeypatch):
+    publies = {dt.datetime(2026, 12, 21, 18)}
+    monkeypatch.setattr(OD, "existe", lambda url: (any(f"{r:%Y-%m-%dT%H}:00:00Z/arome" in url for r in publies), 404))
+    run, gr = OD.choisir_run("arome", AROME, OD.fenetre_vol("2026-12-22 11:00", 56), dt.datetime(2026, 12, 21, 22, 15))
+    assert run == dt.datetime(2026, 12, 21, 18) and gr[0] == (13, 18) and gr[-1] == (49, 51)
+
+
+def _main_simule(monkeypatch, tmp_path, depart, duree, now):
+    appels = []
+    monkeypatch.setattr(OD, "OUT", tmp_path)
+    monkeypatch.setenv("VOL_DEPART", depart)
+    monkeypatch.setenv("VOL_DUREE_H", str(duree))
+    monkeypatch.delenv("GITHUB_ENV", raising=False)
+
+    class FauxDT(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.replace(tzinfo=OD.UTC) if tz else now
+    monkeypatch.setattr(OD.dt, "datetime", FauxDT)
+
+    def traiter(nom, conf, fen, n, tmp):
+        appels.append(nom)
+        OD.log["modeles"].setdefault(nom, {})
+        return (dt.datetime(2026, 12, 21, 18) if nom == "arome" else dt.datetime(2026, 12, 21, 12)), {}
+    monkeypatch.setattr(OD, "traiter", traiter)
+    monkeypatch.setattr(OD, "ecrire", lambda nom, conf, run, s: {"files": [f"{nom}_route.npz"]})
+    OD.main()
+    return appels
+
+
+def test_arpege_prend_la_suite_si_arome_ne_couvre_pas_tout(monkeypatch, tmp_path):
+    now = dt.datetime(2026, 12, 21, 22, 15)
+    assert _main_simule(monkeypatch, tmp_path, "2026-12-22 11:00", 56, now) == ["arome", "arpege"]
+
+
+def test_arpege_inutile_si_arome_couvre_tout(monkeypatch, tmp_path):
+    now = dt.datetime(2026, 12, 21, 22, 15)
+    assert _main_simule(monkeypatch, tmp_path, "2026-12-22 11:00", 8, now) == ["arome"]
