@@ -98,7 +98,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Météo-France données ouvertes (AROME, ARPEGE, sans clé ni portail)
-        timeout-minutes: 40
+        # 55 min (22/12/2026) : AROME couvre désormais tout le début d'un vol de plusieurs jours (jusqu'à ~36 h)
+        timeout-minutes: 55
         if: env.QUOI == 'tout' || env.QUOI == 'meteofrance'
         continue-on-error: true
         run: python scripts/fetch_aromeod.py
