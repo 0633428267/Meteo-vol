@@ -28,6 +28,7 @@ from points import ALT_FT, route_points, save_points, to_altitudes  # noqa: E402
 OUT = Path(os.environ.get("OUT_DIR", "out"))
 STEP_H = int(os.environ.get("CH1_STEP_H", 3))
 MAX_H = int(os.environ.get("CH1_MAX_H", 33))
+N_CYCLES = int(os.environ.get("CH1_N_CYCLES", 4))   # cycles essayés en reculant de 3 h (22/12/2026)
 ALPES = ((45.2, 46.4), (5.7, 7.1), 0.05)  # petite grille autour d'Annecy-Courchevel
 COLL = "ogd-forecasting-icon-ch1"
 STAC_ID = "ch.meteoschweiz.ogd-forecasting-icon-ch1"
