@@ -374,16 +374,26 @@ def main():
     man_f = OUT / "manifest.json"
     manifest = json.loads(man_f.read_text()) if man_f.exists() else {}
     faits = []
+    couvert = None                    # fin de la couverture AROME obtenue
     for nom in noms:
-        if nom == "arpege" and "arome" in faits and fen[1] - now <= dt.timedelta(hours=45):
-            break                     # AROME suffit : ARPEGE ne sert qu'au-delà de 45 h ou en secours
+        if nom == "arpege" and "arome" in faits and couvert is not None and fen[1] <= couvert:
+            break                     # AROME couvre toute la fenêtre : ARPEGE inutile
         try:
             run, sorties = traiter(nom, MODELES[nom], fen, now, tmp)
+            if nom == "arome":
+                couvert = fin_couverte(run, MODELES[nom])
+                log["modeles"][nom]["couvre_jusqua"] = f"{couvert:%Y-%m-%dT%H}:00Z"
             meta = ecrire(nom, MODELES[nom], run, sorties)
             if meta["files"]:
                 manifest[nom] = meta
                 faits.append(nom)
                 print(f"  -> {', '.join(meta['files'])}", flush=True)
+                # manifest écrit après chaque modèle (22/12/2026) : si l'étape est coupée par son délai
+                # pendant le modèle suivant, ce qui est déjà fait reste daté et utilisable
+                manifest["updated_utc"] = dt.datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+                man_f.write_text(json.dumps(manifest, indent=1, default=str))
+                log["faits"] = list(faits)
+                (OUT / "log_aromeod.json").write_text(json.dumps(log, indent=1, default=str, ensure_ascii=False))
             else:
                 log["erreurs"].append(f"{nom} : aucun fichier produit")
         except Exception as e:  # noqa: BLE001
