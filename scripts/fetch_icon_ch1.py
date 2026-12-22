@@ -185,7 +185,7 @@ def main():
     for ti, h in enumerate(horizons):
         for var in wanted:
             try:
-                if var == "T" and ti == 0 and run is not None:
+                if var == "T" and ti == 0 and first is not None:
                     r, a = run, first
                 else:
                     r, a = get_field(var, h, ref)
