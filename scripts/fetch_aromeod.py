@@ -48,7 +48,7 @@ MODELES = {
     # n_runs : runs essayés en remontant (la publication ouverte a parfois des trous de plus d'un jour)
     "arome": {"chemin": "arome/0025", "prefixe": "arome__0025", "pas_run": 3, "retard_h": 2, "max_h": 51, "n_runs": 16,
               "groupes": [(0, 6), (7, 12), (13, 18), (19, 24), (25, 30), (31, 36), (37, 42), (43, 48), (49, 51)],
-              "format": "{a:02d}H{b:02d}H", "pas_grille": 2,
+              "format": "{a:02d}H{b:02d}H", "pas_grille": 2, "tronquer": True,
               "profil": os.environ.get("AROMEOD_PAQUETS_PROFIL", "IP1,IP2"),
               "surface": os.environ.get("AROMEOD_PAQUETS_SURFACE", "SP1,SP2,SP3")},
     "arpege": {"chemin": "arpege/01", "prefixe": "arpege__01", "pas_run": 6, "retard_h": 3, "max_h": 102, "n_runs": 8,
