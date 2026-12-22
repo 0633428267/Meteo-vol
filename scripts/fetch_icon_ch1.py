@@ -163,9 +163,13 @@ def main():
     # Verrouiller un seul cycle : le premier champ fixe le run, tous les autres le demandent explicitement
     run = None
     ref = "latest"
+    first = None
     try:
-        run, first = get_field("T", horizons[0])
-        ref = run[:16] + ":00Z"
+        run0, first = get_field("T", horizons[0])
+        ref, recul = choisir_cycle(run0, horizons, log.setdefault("cycles_essayes", []))
+        run = ref[:16] + "Z"
+        if recul:
+            first = None          # le T +0 lu vient du run trop récent : on relit celui du cycle retenu
         log["cycle_verrouille"] = ref
     except Exception as e:  # noqa: BLE001
         log["errors"].append(f"T +0 (choix du cycle) : {str(e)[:200]}")
