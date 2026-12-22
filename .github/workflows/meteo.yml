@@ -55,7 +55,7 @@ jobs:
     concurrency:
       group: meteo-grilles
       cancel-in-progress: false
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       PYTHONUNBUFFERED: "1"
       OUT_DIR: out
