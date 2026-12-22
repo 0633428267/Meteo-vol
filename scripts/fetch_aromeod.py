@@ -88,23 +88,37 @@ def runs_candidats(now, pas_h, retard_h, n=6):
     return [t - dt.timedelta(hours=pas_h * k) for k in range(n)]
 
 
-def groupes_utiles(run, fenetre, groupes):
-    """Groupes d'échéances (a, b) qui recouvrent la fenêtre, ou None si le run ne va pas assez loin."""
+def groupes_utiles(run, fenetre, groupes, tronquer=False):
+    """Groupes d'échéances (a, b) qui recouvrent la fenêtre, ou None si le run ne va pas assez loin.
+    tronquer=True (AROME, 22/12/2026) : une fenêtre qui dépasse la portée du run est coupée à sa dernière
+    échéance, pour avoir AROME sur le début d'un vol de plusieurs jours (ARPEGE prend la suite)."""
     debut, fin = fenetre
     h0 = (debut - run).total_seconds() / 3600
     h1 = (fin - run).total_seconds() / 3600
+    if tronquer and h1 > groupes[-1][1] + 0.999 and h0 <= groupes[-1][1]:
+        h1 = groupes[-1][1]
     if h1 < 0 or h1 > groupes[-1][1] + 0.999:
         return None
     return [(a, b) for a, b in groupes if b + 0.999 >= max(h0, 0) and a <= h1]
 
 
+PORTEE_AROME = dt.timedelta(hours=46)   # dernier run publié (~2-5 h d'âge) + 51 h d'échéances
+
+
 def plan_modeles(fenetre, now):
-    """AROME si le vol est à moins de 48 h ; ARPEGE au-delà de 45 h, et toujours en secours si AROME manque."""
+    """AROME dès que le DÉBUT de la fenêtre est à sa portée (~46 h) ; ARPEGE toujours en suite ou en secours.
+    Avant le 22/12/2026, AROME n'était demandé que si la FIN de la fenêtre tombait à moins de 48 h : une
+    demande aller-retour sur 2-3 jours sautait AROME même pour un vol le lendemain (rien depuis le 18/12)."""
     plan = []
-    if fenetre[1] - now <= dt.timedelta(hours=48):
+    if fenetre[0] - now <= PORTEE_AROME:
         plan.append("arome")
     plan.append("arpege")
     return plan
+
+
+def fin_couverte(run, conf):
+    """Dernière heure de validité (UTC naïf) couverte par un run."""
+    return run + dt.timedelta(hours=conf["groupes"][-1][1])
 
 
 def url_de(conf, run, paquet, groupe):
