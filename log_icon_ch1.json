@@ -1,0 +1,21 @@
+{
+ "started_utc": "2026-12-23T10:25:34Z",
+ "variables": {
+  "humidite": "calcul\u00e9e depuis QV, T, P"
+ },
+ "files": 72,
+ "errors": [],
+ "cycles_essayes": [
+  {
+   "cycle": "2026-12-23T09:00:00Z",
+   "derniere_echeance_publiee": false
+  },
+  {
+   "cycle": "2026-12-23T06:00:00Z",
+   "derniere_echeance_publiee": true
+  }
+ ],
+ "cycle_verrouille": "2026-12-23T06:00:00Z",
+ "last_step": "1 day, 9:00:00",
+ "finished_utc": "2026-12-23T10:40:25Z"
+}
